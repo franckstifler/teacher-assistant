@@ -70,6 +70,22 @@ defmodule TeacherAssistant.ExamPhotosTest do
              %{"x" => "1ERE_F3", "y" => "1ERE_F3_2"}
   end
 
+  test "4ème Année is an exam level whose pictures carry no text" do
+    assert "4ème Année" in ExamPhotos.exam_levels()
+    assert ExamPhotos.plain?("4ème Année")
+    refute ExamPhotos.plain?("1ère")
+    refute ExamPhotos.plain?("Terminale")
+    assert ExamPhotos.suggested_exam_code("4ème Année", "COME") == nil
+  end
+
+  test "a plain class's files are the name alone, the code first when one is typed" do
+    students = [%{id: "a", full_name: "Ngono Jean"}]
+
+    assert ExamPhotos.file_names(nil, students, plain: true) == %{"a" => "NGONO_JEAN.jpg"}
+    assert ExamPhotos.file_names("  ", students, plain: true) == %{"a" => "NGONO_JEAN.jpg"}
+    assert ExamPhotos.file_names("CAP", students, plain: true) == %{"a" => "CAP_NGONO_JEAN.jpg"}
+  end
+
   test "file_names/2 without an exam code" do
     assert ExamPhotos.file_names(nil, [%{id: "a", full_name: "Ngono Jean"}]) ==
              %{"a" => "SANS-CODE_NGONO_JEAN.jpg"}

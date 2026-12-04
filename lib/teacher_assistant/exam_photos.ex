@@ -5,7 +5,10 @@ defmodule TeacherAssistant.ExamPhotos do
   and the file names. Pure rules; the picture itself is drawn in the browser.
   """
 
-  @exam_levels ["1ère", "Terminale"]
+  @exam_levels ["4ème Année", "1ère", "Terminale"]
+
+  # Their pictures carry no text (user, 2026-12-04): the bare photo, the name in the file.
+  @plain_levels ["4ème Année"]
 
   # Observed on the user's school (spec « How »): only a suggestion, the user edits it.
   @prefixes %{
@@ -29,6 +32,9 @@ defmodule TeacherAssistant.ExamPhotos do
   @utc_offset_seconds 3600
 
   def exam_levels, do: @exam_levels
+
+  @doc "Whether the level's exam picture is the bare photo: no date, name or codes on it."
+  def plain?(level), do: level in @plain_levels
 
   def suggested_exam_code(level, serie) do
     case @prefixes[{level, serie}] do
@@ -61,12 +67,20 @@ defmodule TeacherAssistant.ExamPhotos do
     |> Enum.map_join("  ", &String.upcase/1)
   end
 
-  @doc "Student id → `<exam code>_<NAME>.jpg`, unique within the list (`_2`, `_3`…)."
-  def file_names(exam_code, students) do
-    prefix = safe_segment(exam_code || "SANS-CODE")
+  @doc """
+  Student id → `<exam code>_<NAME>.jpg`, unique within the list (`_2`, `_3`…). Without a
+  code it is `SANS-CODE_<NAME>.jpg`, or `<NAME>.jpg` for a plain class (`plain: true`).
+  """
+  def file_names(exam_code, students, opts \\ []) do
+    prefix =
+      case {safe_segment(exam_code || ""), Keyword.get(opts, :plain, false)} do
+        {"", true} -> ""
+        {"", false} -> "SANS-CODE_"
+        {code, _plain} -> code <> "_"
+      end
 
     students
-    |> Enum.map(&{&1.id, prefix <> "_" <> safe_segment(&1.full_name)})
+    |> Enum.map(&{&1.id, prefix <> safe_segment(&1.full_name)})
     |> unique()
     |> Map.new(fn {id, name} -> {id, name <> ".jpg"} end)
   end

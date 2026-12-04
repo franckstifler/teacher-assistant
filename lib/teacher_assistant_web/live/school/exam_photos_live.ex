@@ -1,8 +1,10 @@
 defmodule TeacherAssistantWeb.School.ExamPhotosLive do
   @moduledoc """
-  Spec 2026-10-29: the candidates' exam pictures. One line per 1ère/Terminale class with
-  its two codes; the ticked students with a photo are drawn and zipped in the browser
-  (`ExamPhotos`/`ExamCard` hooks). The stored photos are only read.
+  Spec 2026-10-29: the candidates' exam pictures. One line per exam class (4ème Année,
+  1ère, Terminale) with its codes; the ticked students with a photo are drawn and zipped
+  in the browser (`ExamPhotos`/`ExamCard` hooks). A 4ème Année picture is the bare photo
+  (`ExamPhotos.plain?/1`), the student's name only in the file name. The stored photos
+  are only read.
   """
   use TeacherAssistantWeb, :live_view
 
@@ -170,7 +172,7 @@ defmodule TeacherAssistantWeb.School.ExamPhotosLive do
 
   defp export_items(classes, ticked, folders) do
     for %{cg: cg, students: students} <- classes,
-        files = ExamPhotos.file_names(exam_code(cg), students),
+        files = ExamPhotos.file_names(exam_code(cg), students, plain: plain?(cg)),
         s <- students,
         MapSet.member?(ticked, s.id) and has_photo?(s) do
       Map.merge(card(cg, s), %{folder: folders[cg.id], file: files[s.id]})
@@ -180,6 +182,7 @@ defmodule TeacherAssistantWeb.School.ExamPhotosLive do
   # What the picture shows (the preview canvas and the exported file draw the same).
   defp card(cg, student) do
     %{
+      plain: plain?(cg),
       photo_url: student_photo_url(student),
       date: ExamPhotos.photo_date(student.photo_taken_at),
       names: ExamPhotos.name_variants(student.full_name),
@@ -189,6 +192,8 @@ defmodule TeacherAssistantWeb.School.ExamPhotosLive do
 
   # Until the user types one, the class's suggested code is the one used.
   defp exam_code(cg), do: cg.exam_code || ExamPhotos.suggested_exam_code(cg.level, cg.serie)
+
+  defp plain?(cg), do: ExamPhotos.plain?(cg.level)
 
   defp has_photo?(student), do: is_binary(student.photo_path)
 
@@ -231,7 +236,9 @@ defmodule TeacherAssistantWeb.School.ExamPhotosLive do
               {gettext("Photos examen")}
             </h1>
             <p class="mt-2 text-sm text-base-content/70">
-              {gettext("Les photos des candidats de 1ère et de Terminale, au format de l'examen.")}
+              {gettext(
+                "Les photos des candidats de 4ème Année, de 1ère et de Terminale, au format de l'examen."
+              )}
             </p>
           </div>
           <button
@@ -292,7 +299,7 @@ defmodule TeacherAssistantWeb.School.ExamPhotosLive do
         </p>
 
         <p :if={@classes == []} class="text-sm text-base-content/70">
-          {gettext("Aucune classe de 1ère ou de Terminale cette année.")}
+          {gettext("Aucune classe d'examen (4ème Année, 1ère, Terminale) cette année.")}
         </p>
 
         <ul class="space-y-3">
@@ -325,7 +332,7 @@ defmodule TeacherAssistantWeb.School.ExamPhotosLive do
                     phx-debounce="600"
                   />
                 </div>
-                <div class="w-28">
+                <div :if={!plain?(cg)} class="w-28">
                   <.input
                     name="exam_center_code"
                     value={cg.exam_center_code}
@@ -397,7 +404,7 @@ defmodule TeacherAssistantWeb.School.ExamPhotosLive do
                     data-card={Jason.encode!(card(cg, s))}
                     data-unreadable={gettext("Photo illisible")}
                     width="300"
-                    height="512"
+                    height={if plain?(cg), do: "400", else: "512"}
                     class={[
                       "h-auto w-full rounded border border-base-300 bg-white transition",
                       !MapSet.member?(@ticked, s.id) && "opacity-40"
@@ -406,7 +413,10 @@ defmodule TeacherAssistantWeb.School.ExamPhotosLive do
                   <.link
                     :if={!has_photo?(s)}
                     navigate={~p"/school/classes/#{cg.id}/photos"}
-                    class="grid aspect-[600/1024] place-items-center rounded border border-dashed border-warning p-2 text-center text-sm text-warning"
+                    class={[
+                      "grid place-items-center rounded border border-dashed border-warning p-2 text-center text-sm text-warning",
+                      if(plain?(cg), do: "aspect-[600/800]", else: "aspect-[600/1024]")
+                    ]}
                   >
                     <span>
                       {gettext("Sans photo")}<br />

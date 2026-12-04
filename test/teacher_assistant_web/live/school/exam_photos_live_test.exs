@@ -156,6 +156,33 @@ defmodule TeacherAssistantWeb.School.ExamPhotosLiveTest do
     })
   end
 
+  test "a 4ème Année class exports the bare photo, named after the student", %{
+    scope: scope,
+    sg: sg,
+    ws: ws
+  } do
+    {:ok, come4} =
+      Enrollment.create_class_group(scope, scope.current_academic_year, %{
+        label: "COME 4",
+        level: "4ème Année",
+        serie: "COME"
+      })
+
+    {:ok, eve} = Enrollment.add_student(scope, come4, %{full_name: "Eve Mballa Ndzié", sex: :f})
+    {:ok, _} = StudentPhotos.store(scope, eve, @jpeg)
+
+    {:ok, view, _} = live(conn_for(sg, ws), ~p"/school/exam-photos")
+    assert has_element?(view, "#exam-class-#{come4.id}")
+    # Nothing is written on the picture, so no centre code to type.
+    refute has_element?(view, "#exam-class-#{come4.id} input[name=exam_center_code]")
+
+    view |> element("#exam-zip-#{come4.id}") |> render_click()
+
+    assert_push_event(view, "exam-photos:build", %{
+      items: [%{file: "EVE_MBALLA_NDZIE.jpg", plain: true}]
+    })
+  end
+
   test "a failed export tells the user how many photos were skipped", %{sg: sg, ws: ws} do
     {:ok, view, _} = live(conn_for(sg, ws), ~p"/school/exam-photos")
     assert render_hook(view, "export_failed", %{"count" => 2}) =~ "2 photos n&#39;ont pas pu"

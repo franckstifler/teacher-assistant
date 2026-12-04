@@ -1,6 +1,7 @@
 // Spec 2026-10-29: the exam picture — date band, the student's photo as stored, then the
-// name and the codes in bold blue on white. Sizes and colours live here, so the
-// directorate's official format, once known, is a change in one place.
+// name and the codes in bold blue on white. A `plain` picture (4ème Année) is the photo
+// alone. Sizes and colours live here, so the directorate's official format, once known,
+// is a change in one place.
 import {drawCover} from "../hooks/photo_studio"
 
 const W = 600, TOP = 64, PHOTO_H = 800, BOTTOM = 160, H = TOP + PHOTO_H + BOTTOM
@@ -47,20 +48,22 @@ function centred(ctx, text, px, y) {
 }
 
 // `scale` < 1 draws a smaller copy (previews), so a class of previews stays light.
-export async function drawExamCard(canvas, {photo_url, date, names, codes}, scale = 1) {
+export async function drawExamCard(canvas, {plain, photo_url, date, names, codes}, scale = 1) {
   const bitmap = await createImageBitmap(await loadPhoto(photo_url))
+  const top = plain ? 0 : TOP
   canvas.width = W * scale
-  canvas.height = H * scale
+  canvas.height = (plain ? PHOTO_H : H) * scale
   const ctx = canvas.getContext("2d")
   ctx.scale(scale, scale)
   ctx.fillStyle = "#fff"
-  ctx.fillRect(0, 0, W, H)
+  ctx.fillRect(0, 0, W, plain ? PHOTO_H : H)
 
   ctx.save()
-  ctx.translate(0, TOP)
+  ctx.translate(0, top)
   drawCover(ctx, bitmap, bitmap.width, bitmap.height)
   ctx.restore()
   bitmap.close()
+  if (plain) return
 
   ctx.fillStyle = BLUE
   ctx.textAlign = "center"
