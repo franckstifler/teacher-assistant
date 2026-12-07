@@ -439,6 +439,7 @@ defmodule TeacherAssistantWeb.School.SettingsLive do
           <.form
             for={to_form(%{}, as: :calendar)}
             id="calendar-form"
+            phx-change="calendar_change"
             phx-submit="save_calendar"
             phx-hook="DirtyForm"
             class="space-y-4"
@@ -469,16 +470,11 @@ defmodule TeacherAssistantWeb.School.SettingsLive do
                       errors={calendar_errors(@calendar_errors, seq.id, field)}
                     />
                     <p
-                      :if={field == :entry_opening_date and is_nil(seq.entry_opening_date)}
+                      :for={default <- calendar_default(@calendar_params, seq, field, @profile)}
+                      id={"#{default_hint_id(field)}-#{seq.id}"}
                       class="mt-1 text-xs text-base-content/70"
                     >
-                      {gettext("Par défaut : %{date}", date: Dates.short(seq.start_date))}
-                    </p>
-                    <p
-                      :if={field == :entry_deadline and is_nil(seq.entry_deadline)}
-                      class="mt-1 text-xs text-base-content/70"
-                    >
-                      {gettext("Par défaut : %{date}", date: Dates.short(seq.grade_entry_deadline))}
+                      {gettext("Par défaut : %{date}", date: Dates.short(default))}
                     </p>
                   </div>
                 </div>
@@ -1002,6 +998,12 @@ defmodule TeacherAssistantWeb.School.SettingsLive do
   def handle_event("close_subject", _params, socket),
     do: {:noreply, assign(socket, :editing_subject, nil)}
 
+  # Keeps the typed dates, so the « Par défaut » hints follow the start and end being typed.
+  def handle_event("calendar_change", %{"calendar" => params}, socket),
+    do: {:noreply, assign(socket, :calendar_params, params)}
+
+  def handle_event("calendar_change", _params, socket), do: {:noreply, socket}
+
   def handle_event("save_calendar", %{"calendar" => params}, socket) do
     case Organization.update_calendar(socket.assigns.scope, socket.assigns.active_year, params) do
       :ok ->
@@ -1325,6 +1327,48 @@ defmodule TeacherAssistantWeb.School.SettingsLive do
   # otherwise the stored date.
   defp calendar_value(params, kind, id, field, stored) do
     get_in(params, [kind, id, Atom.to_string(field)]) || stored
+  end
+
+  defp default_hint_id(:entry_opening_date), do: "opening-default"
+  defp default_hint_id(:entry_deadline), do: "deadline-default"
+  defp default_hint_id(_field), do: "default"
+
+  # `[date]` under a blank opening date or deadline: the date that applies instead,
+  # from the start or end the head is typing (else the stored one); `[]` otherwise.
+  defp calendar_default(params, seq, field, profile)
+       when field in [:entry_opening_date, :entry_deadline] do
+    if calendar_value(params, "sequences", seq.id, field, Map.get(seq, field)) in [nil, ""],
+      do: List.wrap(default_date(params, seq, field, profile)),
+      else: []
+  end
+
+  defp calendar_default(_params, _seq, _field, _profile), do: []
+
+  defp default_date(params, seq, :entry_opening_date, _profile),
+    do: typed_date(params, seq, :start_date)
+
+  defp default_date(params, seq, :entry_deadline, profile) do
+    case get_in(params, ["sequences", seq.id, "end_date"]) do
+      nil ->
+        seq.grade_entry_deadline
+
+      _typed ->
+        with %Date{} = d <- typed_date(params, seq, :end_date),
+             do: Date.add(d, grace_days(profile))
+    end
+  end
+
+  defp typed_date(params, seq, field) do
+    case get_in(params, ["sequences", seq.id, Atom.to_string(field)]) do
+      nil ->
+        Map.get(seq, field)
+
+      text ->
+        case Date.from_iso8601(text) do
+          {:ok, date} -> date
+          _ -> nil
+        end
+    end
   end
 
   defp calendar_errors(errors, id, field) do
