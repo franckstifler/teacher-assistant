@@ -128,6 +128,24 @@ defmodule TeacherAssistantWeb.Onboarding.SetupWizardLiveTest do
     assert has_element?(view, "#year-form")
   end
 
+  test "a year too short for its six séquences is refused, not crashed on", %{
+    conn: conn,
+    scope: scope
+  } do
+    {:ok, view, _} = live(conn, ~p"/school/setup")
+
+    html =
+      view
+      |> form("#year-form", %{
+        "year" => %{"name" => "Court", "start_date" => "2026-09-01", "end_date" => "2026-09-05"}
+      })
+      |> render_submit()
+
+    assert html =~ "au moins un mois"
+    assert TeacherAssistant.Organization.current_academic_year(scope) == nil
+    assert has_element?(view, "#year-form")
+  end
+
   describe "classes step" do
     setup %{conn: conn, scope: scope} do
       {:ok, view, _} = live(conn, ~p"/school/setup")

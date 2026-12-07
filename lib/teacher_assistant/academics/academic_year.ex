@@ -120,6 +120,8 @@ defmodule TeacherAssistant.Academics.AcademicYear do
   validations do
     validate compare(:end_date, greater_than: :start_date),
       message: "must be after the start date"
+
+    validate TeacherAssistant.Academics.AcademicYear.MinimumLength
   end
 
   multitenancy do

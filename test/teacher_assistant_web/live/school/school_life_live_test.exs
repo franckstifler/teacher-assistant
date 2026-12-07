@@ -433,6 +433,17 @@ defmodule TeacherAssistantWeb.School.SchoolLifeLiveTest do
       assert has_element?(view, "#roll-panel")
     end
 
+    test "« Autre cours » sent with no hour (none started yet) asks for one instead of crashing",
+         %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/school/today?other=1")
+
+      # Every hour greyed out (before the first period): the browser sends no « period ».
+      html = render_submit(view, "other_lesson", %{"date" => "2025-09-15"})
+
+      assert html =~ "Choisissez une heure"
+      assert has_element?(view, "#other-lesson-form")
+    end
+
     test "a moved roll call is saved with its vacated slot and shows both in the timeline",
          %{conn: conn} = ctx do
       {:ok, view, _} = live(conn, moved_path(ctx.cg.id, ctx.p3))

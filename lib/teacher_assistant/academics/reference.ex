@@ -58,6 +58,12 @@ defmodule TeacherAssistant.Academics.Reference do
   @sequence_weights [49, 35, 63, 35, 56, 40]
   @integration_weeks [false, true, false, true, false, true]
 
+  @doc """
+  The shortest academic year accepted, in days: long enough for six séquences of
+  sensible length (shorter dates are a typing mistake).
+  """
+  def min_year_days, do: 30
+
   @doc "A school's default number of days after a séquence's end during which marks may still be entered."
   def entry_grace_days, do: 5
 

@@ -177,6 +177,17 @@ defmodule TeacherAssistantWeb.School.MyDayLive do
         {:noreply,
          push_patch(socket, to: ~p"/school/today?#{[class: class, period: period, date: date]}")}
 
+  # No class or no hour sent: every hour of the day is still to come (or none is open),
+  # so the browser had nothing selectable to submit.
+  def handle_event("other_lesson", _params, socket),
+    do:
+      {:noreply,
+       put_flash(
+         socket,
+         :error,
+         gettext("Choisissez une heure de cours déjà commencée, ou un autre jour.")
+       )}
+
   # Every member class of the row (a combined course vacated one slot per class).
   def handle_event("unmark_moved", %{"classes" => cg_ids, "period" => period_id}, socket) do
     %{current_scope: scope, today: today, lesson_periods: periods} = socket.assigns
