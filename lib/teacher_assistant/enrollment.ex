@@ -711,6 +711,31 @@ defmodule TeacherAssistant.Enrollment do
   end
 
   @doc """
+  `list_roster/3` for several classes in one read: `%{class_group_id => roster}`, every
+  class present. `on:` is required (a period's first day).
+  """
+  def list_rosters(%Scope{} = scope, class_group_ids, on: %Date{} = on) do
+    rosters =
+      if class_group_ids == [] do
+        %{}
+      else
+        Enrollment
+        |> Ash.Query.for_read(
+          :for_class_groups,
+          %{class_group_ids: class_group_ids, current_on: on},
+          scope: scope
+        )
+        |> Ash.read!()
+        |> Enum.group_by(& &1.class_group_id, &%{student: &1.student, enrollment: &1})
+      end
+
+    Map.new(class_group_ids, fn id ->
+      roster = rosters |> Map.get(id, []) |> Enum.sort_by(&String.downcase(&1.student.full_name))
+      {id, roster}
+    end)
+  end
+
+  @doc """
   Spec KLM1 (L3): one page (50) of `year`'s enrollments, class order then name,
   with the student's main contact. `opts`: `query` (name fragment or exact
   matricule), `class_group_id`, `no_contact` (only students with no main contact),

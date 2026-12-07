@@ -227,6 +227,15 @@ defmodule TeacherAssistantWeb.School.ResultsLiveTest do
     assert render(element(view, "#distinction-avertissement_travail")) =~ "Bob"
   end
 
+  test "success rates are counted as the school report counts them", %{conn: conn, cg: cg} do
+    {:ok, view, _html} = live(conn, ~p"/school/classes/#{cg.id}/results")
+
+    assert has_element?(view, "#results-stats", "100 %")
+    assert has_element?(view, "#results-sex-f", "100 % de réussite")
+    # No boy has an average: no rate, as on the school report.
+    assert has_element?(view, "#results-sex-m", "— de réussite")
+  end
+
   defp with_year(scope) do
     %{scope | current_academic_year: TeacherAssistant.Organization.current_academic_year(scope)}
   end

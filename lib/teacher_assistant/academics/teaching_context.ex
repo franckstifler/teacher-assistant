@@ -50,6 +50,15 @@ defmodule TeacherAssistant.Academics.TeachingContext do
     end
   end
 
+  @class_loads [
+    :teacher,
+    :combined_course,
+    :catalog_subject,
+    :grid_coefficient,
+    :effective_coefficient,
+    :taught_here?
+  ]
+
   actions do
     defaults [
       :read,
@@ -83,18 +92,14 @@ defmodule TeacherAssistant.Academics.TeachingContext do
     read :for_class_group do
       argument :class_group_id, :uuid, allow_nil?: false
       filter expr(class_group_id == ^arg(:class_group_id))
+      prepare build(load: @class_loads, sort: [subject: :asc])
+    end
 
-      prepare build(
-                load: [
-                  :teacher,
-                  :combined_course,
-                  :catalog_subject,
-                  :grid_coefficient,
-                  :effective_coefficient,
-                  :taught_here?
-                ],
-                sort: [subject: :asc]
-              )
+    # `for_class_group` for several classes in one read (the school results report).
+    read :for_class_groups do
+      argument :class_group_ids, {:array, :uuid}, allow_nil?: false
+      filter expr(class_group_id in ^arg(:class_group_ids))
+      prepare build(load: @class_loads, sort: [subject: :asc])
     end
 
     # Owner-scoped single-context lookup (IDOR guard): tenant scoping

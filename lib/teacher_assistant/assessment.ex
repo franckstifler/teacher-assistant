@@ -1221,8 +1221,26 @@ defmodule TeacherAssistant.Assessment do
   `%{sequence_id => subjects}`. A fixed number of reads (courses, assessments,
   marks, exemptions), whatever the number of subjects or séquences.
   """
-  def class_subjects_by_sequence(%Scope{} = scope, %ClassGroup{} = cg, seqs) do
+  def class_subjects_by_sequence(%Scope{} = scope, %ClassGroup{id: cg_id} = cg, seqs) do
     contexts = TeacherAssistant.Curriculum.list_assignments_for_class(scope, cg)
+    scope |> subjects_by_class(contexts, seqs) |> Map.get(cg_id, no_subjects(seqs))
+  end
+
+  @doc """
+  `class_subjects_by_sequence/3` for several classes in the same fixed number of reads:
+  `%{class_group_id => %{sequence_id => subjects}}` (every class present).
+  """
+  def class_subjects_by_class(%Scope{} = scope, classes, seqs) do
+    contexts =
+      TeacherAssistant.Curriculum.list_assignments_for_classes(scope, Enum.map(classes, & &1.id))
+
+    by_class = subjects_by_class(scope, contexts, seqs)
+    Map.new(classes, &{&1.id, Map.get(by_class, &1.id, no_subjects(seqs))})
+  end
+
+  defp no_subjects(seqs), do: Map.new(seqs, &{&1.id, []})
+
+  defp subjects_by_class(scope, contexts, seqs) do
     ctx_ids = Enum.map(contexts, & &1.id)
     assessments = class_assessments(scope, ctx_ids, Enum.map(seqs, & &1.id))
     marks_by_assessment = scope |> class_marks(assessments) |> Enum.group_by(& &1.assessment_id)
@@ -1231,6 +1249,15 @@ defmodule TeacherAssistant.Assessment do
     assessments_by =
       Enum.group_by(assessments, &{&1.teaching_context_id, &1.sequence_id})
 
+    contexts
+    |> Enum.group_by(& &1.class_group_id)
+    |> Map.new(fn {cg_id, class_contexts} ->
+      {cg_id,
+       sequence_subjects(class_contexts, seqs, assessments_by, marks_by_assessment, exempt)}
+    end)
+  end
+
+  defp sequence_subjects(contexts, seqs, assessments_by, marks_by_assessment, exempt) do
     Map.new(seqs, fn seq ->
       {seq.id,
        Enum.map(contexts, fn tc ->
@@ -1281,10 +1308,12 @@ defmodule TeacherAssistant.Assessment do
   defp class_marks(_scope, []), do: []
 
   defp class_marks(scope, assessments) do
+    # Only what the averages use: a year of a school's marks is many rows (C2).
     Mark
     |> Ash.Query.for_read(:for_assessments, %{assessment_ids: Enum.map(assessments, & &1.id)},
       scope: scope
     )
+    |> Ash.Query.select([:student_id, :assessment_id, :score, :status])
     |> Ash.read!()
   end
 
@@ -1295,7 +1324,13 @@ defmodule TeacherAssistant.Assessment do
     do: sequence_results(scope, cg, seq, nil)
 
   defp sequence_results(scope, cg, seq, inputs) do
-    case class_subjects(scope, cg, seq) do
+    subjects =
+      case inputs do
+        %{subjects_by_seq: by_seq} -> Map.fetch!(by_seq, seq.id)
+        _ -> class_subjects(scope, cg, seq)
+      end
+
+    case subjects do
       [] ->
         nil
 

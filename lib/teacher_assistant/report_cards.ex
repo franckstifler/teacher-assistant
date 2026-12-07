@@ -32,6 +32,7 @@ defmodule TeacherAssistant.ReportCards do
     BulletinTemplate,
     ClassGroup,
     EntryProgress,
+    PassCounts,
     Reference,
     SchoolTemplates,
     Sequence,
@@ -188,6 +189,168 @@ defmodule TeacherAssistant.ReportCards do
     end
   end
 
+  # Live classes computed at a time by `class_pupils/4`: a fixed number of reads per
+  # batch, and at most this many classes' marks in memory at once.
+  @live_batch 10
+
+  @doc """
+  What Classes → Résultats shows for the class and period: the publication's
+  results and roster when the period is published, else live figures — the class's
+  results and its roster on the period's first day (A7), as `live_view/3` computes them.
+
+      %{source: :published | :live, publication: pub | nil, results: results | nil, roster: roster}
+
+  The school results report counts the same pupils (`class_pupils/4`).
+  """
+  def results_and_roster(%Scope{} = scope, %ClassGroup{} = cg, period) do
+    case current_publication(scope, cg, period, snapshot: true) do
+      nil -> scope |> live_results([cg], period, []) |> Map.fetch!(cg.id)
+      pub -> published_results(pub)
+    end
+  end
+
+  @doc """
+  `results_and_roster/3` as `scope` may see it (`view_for/3`'s rules): `:forbidden`,
+  `:not_published` for a teacher before publication, else the results and roster.
+  """
+  def results_for(%Scope{} = scope, %ClassGroup{} = cg, period) do
+    case access(scope, cg) do
+      :none ->
+        :forbidden
+
+      :full ->
+        results_and_roster(scope, cg, period)
+
+      :published ->
+        case current_publication(scope, cg, period, snapshot: true) do
+          nil -> :not_published
+          pub -> published_results(pub)
+        end
+    end
+  end
+
+  defp published_results(%BulletinPublication{snapshot: snapshot} = pub),
+    do: %{
+      source: :published,
+      publication: pub,
+      results: snapshot.results,
+      roster: snapshot.roster
+    }
+
+  @doc """
+  The pupils behind each class's `results_and_roster/3`, for the school results report:
+  `%{class_group_id => %{source: :published | :live, pupils: [%{id, sex, average}]}}`.
+  A published class is read from its publication's `pupil_results`, without the
+  snapshot (only publications made before that field read their snapshot); live
+  classes are computed in batches, a fixed number of reads each. `opts`: the period's
+  `:sequences` and `:first_day` when the caller has them.
+  """
+  def class_pupils(%Scope{} = scope, classes, period, opts \\ []) do
+    publications = current_publications(scope, Enum.map(classes, & &1.id), period)
+
+    published =
+      Map.new(publication_pupils(scope, Map.values(publications)), fn {id, pupils} ->
+        {id, %{source: :published, pupils: pupils}}
+      end)
+
+    live =
+      case Enum.reject(classes, &Map.has_key?(publications, &1.id)) do
+        [] -> []
+        live_classes -> live_pupils(scope, live_classes, period, opts)
+      end
+
+    Map.merge(published, Map.new(live))
+  end
+
+  # The period's rules, séquences and first day are read once for every batch.
+  defp live_pupils(scope, classes, period, opts) do
+    opts =
+      opts
+      |> Keyword.put_new_lazy(:rules, fn -> Assessment.grading_rules(scope) end)
+      |> Keyword.put_new_lazy(:sequences, fn -> Organization.period_sequences(scope, period) end)
+      |> Keyword.put_new_lazy(:first_day, fn -> Organization.period_first_day(scope, period) end)
+      |> Keyword.put(:conduct?, false)
+
+    classes
+    |> Enum.chunk_every(@live_batch)
+    |> Enum.flat_map(fn batch ->
+      scope
+      |> live_results(batch, period, opts)
+      |> Enum.map(fn {id, %{results: results, roster: roster}} ->
+        {id, %{source: :live, pupils: PassCounts.pupils(results, roster)}}
+      end)
+    end)
+  end
+
+  defp current_publications(_scope, _ids, {:sequence, _}), do: %{}
+  defp current_publications(_scope, [], _period), do: %{}
+
+  defp current_publications(scope, ids, period) do
+    BulletinPublication
+    |> Ash.Query.for_read(
+      :current_for_classes,
+      %{class_group_ids: ids, period_key: Organization.period_param(period)},
+      scope: scope
+    )
+    |> Ash.read!()
+    |> Map.new(&{&1.class_group_id, &1})
+  end
+
+  # `pupil_results` where stored; publications made before it read their snapshot once.
+  defp publication_pupils(scope, publications) do
+    {stored, legacy} = Enum.split_with(publications, &is_list(&1.pupil_results))
+
+    legacy_pupils =
+      if legacy == [] do
+        []
+      else
+        legacy
+        |> Ash.load!(:snapshot, scope: scope)
+        |> Enum.map(
+          &{&1.class_group_id, PassCounts.pupils(&1.snapshot.results, &1.snapshot.roster)}
+        )
+      end
+
+    Enum.map(stored, &{&1.class_group_id, &1.pupil_results}) ++ legacy_pupils
+  end
+
+  # The live results and roster of `classes` for the period, in a fixed number of reads:
+  # the rules, the rosters and every class's subjects and marks are read once for all.
+  # The figures are those `live_view/3` computes. `conduct?: false` skips the conduct
+  # notes the distinctions may need (the school report counts averages only).
+  defp live_results(scope, classes, period, opts) do
+    rules = Keyword.get_lazy(opts, :rules, fn -> Assessment.grading_rules(scope) end)
+
+    seqs =
+      Keyword.get_lazy(opts, :sequences, fn -> Organization.period_sequences(scope, period) end)
+
+    first_day =
+      Keyword.get_lazy(opts, :first_day, fn -> Organization.period_first_day(scope, period) end)
+
+    rosters = Enrollment.list_rosters(scope, Enum.map(classes, & &1.id), on: first_day)
+    subjects = Assessment.class_subjects_by_class(scope, classes, seqs)
+    # With the conduct gate on, the distinctions need each pupil's conduct note: the
+    # bulletin then reads its students itself.
+    own_students? = rules.distinctions_require_conduct? and Keyword.get(opts, :conduct?, true)
+
+    Map.new(classes, fn cg ->
+      roster = Map.fetch!(rosters, cg.id)
+
+      inputs = %{
+        rules: rules,
+        subjects_by_seq: Map.fetch!(subjects, cg.id),
+        sequences: seqs,
+        first_day: first_day,
+        students: if(own_students?, do: nil, else: Enum.map(roster, &bulletin_student/1))
+      }
+
+      results = Assessment.class_results_for_period(scope, cg, period, inputs: inputs)
+      {cg.id, %{source: :live, publication: nil, results: results, roster: roster}}
+    end)
+  end
+
+  defp bulletin_student(%{student: s}), do: %{id: s.id, sex: s.sex, name: s.full_name}
+
   @doc """
   The publication in force for the class and period, or nil (always nil for a
   séquence). Read without its `snapshot` (A3) — a status check needs none; pass
@@ -259,6 +422,8 @@ defmodule TeacherAssistant.ReportCards do
         {:error, :annual_council_not_held}
 
       true ->
+        view = live_view(scope, cg, period)
+
         BulletinPublication
         |> Ash.Changeset.for_create(
           :publish,
@@ -268,7 +433,8 @@ defmodule TeacherAssistant.ReportCards do
             term_id: term_id(period),
             period_kind: kind,
             period_key: Organization.period_param(period),
-            snapshot: live_view(scope, cg, period)
+            snapshot: view,
+            pupil_results: PassCounts.pupils(view.results, view.roster)
           },
           scope: scope
         )
