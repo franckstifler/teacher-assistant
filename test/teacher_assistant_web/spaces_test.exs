@@ -16,7 +16,8 @@ defmodule TeacherAssistantWeb.SpacesTest do
       form_master?: form_master?,
       form_master_classes: classes,
       pending_corrections: Keyword.get(opts, :pending_corrections, 0),
-      decided_corrections: Keyword.get(opts, :decided_corrections, 0)
+      decided_corrections: Keyword.get(opts, :decided_corrections, 0),
+      pending_staff_changes: Keyword.get(opts, :pending_staff_changes)
     }
   end
 
@@ -298,6 +299,13 @@ defmodule TeacherAssistantWeb.SpacesTest do
     refute item(:enseignant, facts([:teacher], teaches?: true), "nav-school-school-results")
     refute item(:surveillant, facts([:discipline_master]), "nav-school-school-results")
   end
+
+  test "Gestion des notes shows the staff changes awaiting the reader's approval" do
+    for key <- [:proviseur, :censeur] do
+      assert {_, %{badge: 2, path: "/school/marks-management"}} =
+               item(key, facts([:head], pending_staff_changes: 2), "nav-school-staff-marks")
+    end
+  end
 end
 
 defmodule TeacherAssistantWeb.SpacesCountsTest do
@@ -306,6 +314,39 @@ defmodule TeacherAssistantWeb.SpacesCountsTest do
   alias TeacherAssistant.{Attendance, Curriculum, Enrollment, TeacherFixtures}
   alias TeacherAssistant.Academics.Reference
   alias TeacherAssistantWeb.Spaces
+
+  test "the staff-marks badge counts pending requests of another censeur or head" do
+    c = TeacherAssistant.MarksFixtures.marks_world()
+
+    :ok =
+      TeacherAssistant.Assessment.upsert_marks(c.t, c.a, [
+        %{student_id: c.s1.id, score: Decimal.new(9)}
+      ])
+
+    term =
+      Enum.find(
+        TeacherAssistant.Organization.list_terms(c.head, c.year),
+        &(&1.id == c.seq.term_id)
+      )
+
+    {:ok, _} = TeacherFixtures.publish_trimester(c.head, c.cg, term)
+    TeacherAssistant.MarksFixtures.lock!(c, Date.add(Reference.today(), -1))
+    reviewer = TeacherFixtures.member_scope_fixture(c.head, %{roles: [:vice_principal]})
+
+    request = %{
+      operation: "marks",
+      context_id: c.tc.id,
+      sequence_id: c.seq.id,
+      assessment_id: c.a.id,
+      marks: %{c.a.id => %{c.s1.id => "14"}}
+    }
+
+    {:ok, preview} = TeacherAssistant.Academics.StaffMarks.preview(c.head, request)
+    {:ok, _} = TeacherAssistant.Academics.StaffMarks.submit(c.head, preview, "Correction")
+
+    assert Spaces.counts(:censeur, reviewer).pending_staff_changes == 1
+    assert Spaces.counts(:proviseur, c.head).pending_staff_changes == 0
+  end
 
   test "the Absences badge is the count of absences to justify, as before" do
     %{scope: scope, year: year, head_user: head} = TeacherFixtures.setup_complete_school_fixture()

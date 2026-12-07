@@ -6,6 +6,8 @@ defmodule TeacherAssistant.Accounts.NotificationKind do
       :correction_decided,
       :entry_reminder,
       :staff_mark_change,
+      :staff_mark_approval_requested,
+      :staff_mark_decided,
       :roll_call_reminder,
       :bulletins_published,
       :missed_roll_calls,

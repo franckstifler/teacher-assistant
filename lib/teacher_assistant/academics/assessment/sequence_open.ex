@@ -46,7 +46,7 @@ defmodule TeacherAssistant.Academics.Assessment.SequenceOpen do
              StaffMarkChange.permits?(
                changeset,
                context.actor,
-               "create",
+               :create,
                {context_id, sequence_id}
              ),
            do: :ok,

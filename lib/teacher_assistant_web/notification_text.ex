@@ -22,6 +22,18 @@ defmodule TeacherAssistantWeb.NotificationText do
     staff_mark_action(p["operation"])
   end
 
+  def title(%{kind: :staff_mark_approval_requested, params: p}) do
+    gettext("%{name} demande une validation", name: get(p, "by"))
+  end
+
+  def title(%{kind: :staff_mark_decided, params: %{"decision" => "approved"}}),
+    do: gettext("Modification validée")
+
+  def title(%{kind: :staff_mark_decided, params: %{"decision" => "closed"}}),
+    do: gettext("Demande clôturée")
+
+  def title(%{kind: :staff_mark_decided}), do: gettext("Modification refusée")
+
   def title(%{kind: :entry_reminder}), do: gettext("Saisie en retard")
   def title(%{kind: :roll_call_reminder}), do: gettext("Appel non fait")
 
@@ -71,7 +83,35 @@ defmodule TeacherAssistantWeb.NotificationText do
   end
 
   def detail(%{kind: :staff_mark_change, params: p}) do
-    join([present(p, "subject"), present(p, "assessment"), by_text(p), present(p, "reason")])
+    join([
+      present(p, "subject"),
+      present(p, "assessment"),
+      present(p, "classes"),
+      sequence_text(p),
+      marks_summary(p),
+      by_text(p),
+      approved_by_text(p),
+      present(p, "reason")
+    ])
+  end
+
+  def detail(%{kind: :staff_mark_approval_requested, params: p}) do
+    join([
+      staff_mark_action(p["operation"]),
+      present(p, "subject"),
+      present(p, "assessment"),
+      present(p, "classes")
+    ])
+  end
+
+  def detail(%{kind: :staff_mark_decided, params: p}) do
+    join([
+      staff_mark_action(p["operation"]),
+      present(p, "subject"),
+      present(p, "assessment"),
+      by_text(p),
+      present(p, "reason")
+    ])
   end
 
   def detail(%{kind: :entry_reminder, params: p}) do
@@ -139,6 +179,49 @@ defmodule TeacherAssistantWeb.NotificationText do
     case present(params, "by") do
       nil -> nil
       by -> gettext("par %{name}", name: by)
+    end
+  end
+
+  defp approved_by_text(params) do
+    case present(params, "approved_by") do
+      nil -> nil
+      name -> gettext("validé par %{name}", name: name)
+    end
+  end
+
+  defp sequence_text(params) do
+    case {present(params, "sequence"), present(params, "destination")} do
+      {nil, _} ->
+        nil
+
+      {source, nil} ->
+        gettext("Séquence %{n}", n: source)
+
+      {source, destination} ->
+        gettext("Séquence %{from} → Séquence %{to}", from: source, to: destination)
+    end
+  end
+
+  defp marks_summary(params) do
+    case {number(params, "changed"), number(params, "marks"), number(params, "absences")} do
+      {changed, _, _} when is_integer(changed) ->
+        ngettext("%{count} note modifiée", "%{count} notes modifiées", changed)
+
+      {nil, marks, absences} when is_integer(marks) and is_integer(absences) ->
+        ngettext("%{count} note", "%{count} notes", marks) <>
+          " · " <> ngettext("%{count} absence", "%{count} absences", absences)
+
+      _ ->
+        nil
+    end
+  end
+
+  defp number(params, key) do
+    with value when is_binary(value) <- present(params, key),
+         {n, ""} <- Integer.parse(value) do
+      n
+    else
+      _ -> nil
     end
   end
 
