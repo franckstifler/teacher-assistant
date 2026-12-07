@@ -26,7 +26,7 @@ defmodule TeacherAssistant.Academics.Mark.AssessmentOpen do
     case lock_state(assessment_id, context) do
       :locked ->
         if approved_correction?(changeset) or
-             StaffMarkChange.permits?(changeset, context.actor, "marks", {
+             StaffMarkChange.permits?(changeset, context.actor, :marks, {
                assessment_id,
                mark_value(changeset, :student_id)
              }),

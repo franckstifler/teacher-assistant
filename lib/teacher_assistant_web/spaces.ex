@@ -17,7 +17,7 @@ defmodule TeacherAssistantWeb.Spaces do
     Organization
   }
 
-  alias TeacherAssistant.Academics.Reference
+  alias TeacherAssistant.Academics.{Reference, StaffMarks}
   alias TeacherAssistant.{Modules, Scope}
 
   @order [:proviseur, :censeur, :surveillant, :intendant, :enseignant, :ecole]
@@ -140,20 +140,19 @@ defmodule TeacherAssistantWeb.Spaces do
   @doc """
   The menu counts of the space `key` (mockup badges), computed only for the space
   shown: late teachers on "Suivi des séquences", missed roll calls on "Aujourd'hui"
-  and "Ma journée", unjustified absences on "Absences".
+  and "Ma journée", unjustified absences on "Absences", staff grading requests awaiting
+  the reader's approval on "Gestion des notes".
   """
   # Badges are counted only for the modules the school has (operator console spec §1).
-  def counts(key, %{current_academic_year: %{} = year} = scope)
-      when key in [:proviseur, :censeur] do
-    with true <- Scope.module?(scope, :notes),
-         %{} = seq <-
-           Assessment.default_sequence(
-             Organization.list_sequences(scope, year),
-             Reference.today()
-           ) do
-      %{late_teachers: Assessment.sequence_entry_grid(scope, year, seq).late_teacher_count}
+  def counts(key, scope) when key in [:proviseur, :censeur] do
+    if Scope.module?(scope, :notes) do
+      Map.put(
+        late_teachers(scope),
+        :pending_staff_changes,
+        StaffMarks.awaiting_count(scope)
+      )
     else
-      _ -> %{}
+      %{}
     end
   end
 
@@ -188,6 +187,18 @@ defmodule TeacherAssistantWeb.Spaces do
 
   def counts(_key, _scope), do: %{}
 
+  defp late_teachers(%{current_academic_year: %{} = year} = scope) do
+    case Assessment.default_sequence(Organization.list_sequences(scope, year), Reference.today()) do
+      %{} = seq ->
+        %{late_teachers: Assessment.sequence_entry_grid(scope, year, seq).late_teacher_count}
+
+      _ ->
+        %{}
+    end
+  end
+
+  defp late_teachers(_scope), do: %{}
+
   def label(:proviseur), do: gettext("Proviseur")
   def label(:censeur), do: gettext("Censeur")
   def label(:surveillant), do: gettext("Surveillant général")
@@ -207,7 +218,7 @@ defmodule TeacherAssistantWeb.Spaces do
           school_results(),
           bulletins(),
           councils(),
-          staff_marks(),
+          staff_marks(facts[:pending_staff_changes]),
           correction_review(facts.pending_corrections)
         ]),
         section(gettext("Scolarité"), [classes(), students(), conduct()]),
@@ -228,7 +239,7 @@ defmodule TeacherAssistantWeb.Spaces do
           school_results(),
           bulletins(),
           councils(),
-          staff_marks(),
+          staff_marks(facts[:pending_staff_changes]),
           correction_review(facts.pending_corrections)
         ]),
         section(gettext("Scolarité"), [classes(), students(), conduct()]),
@@ -448,13 +459,14 @@ defmodule TeacherAssistantWeb.Spaces do
         ~p"/school/results"
       )
 
-  defp staff_marks,
+  defp staff_marks(pending),
     do:
       item(
         "staff-marks",
         gettext("Gestion des notes"),
         "hero-pencil-square",
-        ~p"/school/marks-management"
+        ~p"/school/marks-management",
+        pending
       )
 
   defp correction_review(pending),

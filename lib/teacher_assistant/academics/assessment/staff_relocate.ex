@@ -14,15 +14,15 @@ defmodule TeacherAssistant.Academics.Assessment.StaffRelocate do
       cond do
         sequence_id != assessment.sequence_id and is_nil(archive_id) and
             is_nil(assessment.archive_batch_id) ->
-          {"move", {assessment.id, sequence_id}}
+          {:move, {assessment.id, sequence_id}}
 
         sequence_id == assessment.sequence_id and is_nil(archive_id) and
             not is_nil(assessment.archive_batch_id) ->
-          {"restore", assessment.id}
+          {:restore, assessment.id}
 
         sequence_id == assessment.sequence_id and is_nil(assessment.archive_batch_id) and
           not is_nil(archive_id) and archive_id == changeset.context[:staff_mark_change_id] ->
-          {"archive", assessment.id}
+          {:archive, assessment.id}
 
         true ->
           {nil, nil}

@@ -34,6 +34,61 @@ defmodule TeacherAssistantWeb.NotificationTextTest do
     assert NotificationText.detail(ok) == "Awa · Devoir 1 · 3e A"
   end
 
+  test "staff grading change: the summary, who asked and who approved" do
+    note =
+      n(:staff_mark_change, %{
+        "operation" => "move",
+        "subject" => "SVT",
+        "assessment" => "Devoir 1",
+        "classes" => "4e A, 4e B",
+        "sequence" => "1",
+        "destination" => "2",
+        "marks" => "12",
+        "absences" => "1",
+        "by" => "Awa Nji",
+        "approved_by" => "Paul Eto",
+        "reason" => "Mauvaise séquence"
+      })
+
+    assert NotificationText.title(note) == "Évaluation déplacée"
+
+    assert NotificationText.detail(note) ==
+             "SVT · Devoir 1 · 4e A, 4e B · Séquence 1 → Séquence 2 · 12 notes · 1 absence · " <>
+               "par Awa Nji · validé par Paul Eto · Mauvaise séquence"
+
+    marks = n(:staff_mark_change, %{"operation" => "marks", "changed" => "3", "sequence" => "2"})
+    assert NotificationText.detail(marks) == "Séquence 2 · 3 notes modifiées"
+
+    old = n(:staff_mark_change, %{"operation" => "marks", "assessment" => "Devoir 1"})
+    assert NotificationText.detail(old) == "Devoir 1"
+  end
+
+  test "staff grading approval: requested and decided" do
+    asked =
+      n(:staff_mark_approval_requested, %{
+        "operation" => "archive",
+        "by" => "Awa Nji",
+        "subject" => "SVT",
+        "assessment" => "Devoir 1",
+        "classes" => "4e A"
+      })
+
+    assert NotificationText.title(asked) == "Awa Nji demande une validation"
+    assert NotificationText.detail(asked) == "Évaluation archivée · SVT · Devoir 1 · 4e A"
+
+    p = %{"operation" => "marks", "assessment" => "Devoir 1", "by" => "Paul Eto"}
+
+    assert NotificationText.title(n(:staff_mark_decided, Map.put(p, "decision", "approved"))) ==
+             "Modification validée"
+
+    refused = n(:staff_mark_decided, Map.merge(p, %{"decision" => "refused", "reason" => "Non"}))
+    assert NotificationText.title(refused) == "Modification refusée"
+    assert NotificationText.detail(refused) == "Notes modifiées · Devoir 1 · par Paul Eto · Non"
+
+    assert NotificationText.title(n(:staff_mark_decided, Map.put(p, "decision", "closed"))) ==
+             "Demande clôturée"
+  end
+
   test "reminders" do
     reminder = n(:entry_reminder, %{"subject" => "Maths", "class" => "3e A", "sequence" => "2"})
     assert NotificationText.title(reminder) == "Saisie en retard"
