@@ -21,7 +21,7 @@ msgstr "Academic year"
 #: lib/teacher_assistant_web/live/admin/school_live.ex:308
 #: lib/teacher_assistant_web/live/school/class_live.ex:243
 #: lib/teacher_assistant_web/live/school/discipline_live.ex:254
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1698
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1751
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Actions"
@@ -113,7 +113,7 @@ msgstr "Teacher"
 #: lib/teacher_assistant_web/live/school/rooms_live.ex:191
 #: lib/teacher_assistant_web/live/school/rooms_live.ex:262
 #: lib/teacher_assistant_web/live/school/sanctions_live.ex:562
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1972
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2025
 #, elixir-autogen, elixir-format
 msgid "Type"
 msgstr "Type"
@@ -189,12 +189,12 @@ msgstr "Roster"
 #: lib/teacher_assistant_web/live/school/discipline_live.ex:228
 #: lib/teacher_assistant_web/live/school/results_live.ex:124
 #: lib/teacher_assistant_web/live/school/roll_call_history_live.ex:88
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:464
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:473
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:221
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:314
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1368
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1923
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:251
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1411
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1976
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:271
 #, elixir-autogen, elixir-format
 msgid "Séquence"
 msgstr "Sequence"
@@ -217,7 +217,7 @@ msgstr "Very good"
 #: lib/teacher_assistant_web/live/school/results_live.ex:127
 #: lib/teacher_assistant_web/live/school/school_results_live.ex:86
 #: lib/teacher_assistant_web/live/school/student_live.ex:463
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:285
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:305
 #: lib/teacher_assistant_web/notification_text.ex:131
 #, elixir-autogen, elixir-format
 msgid "Année"
@@ -245,8 +245,8 @@ msgstr "Year"
 #: lib/teacher_assistant_web/live/school/councils_live.ex:330
 #: lib/teacher_assistant_web/live/school/enroll_drawer.ex:107
 #: lib/teacher_assistant_web/live/school/fees_overview_live.ex:146
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:852
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:727
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:858
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:736
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:246
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:445
 #: lib/teacher_assistant_web/live/school/students_live.ex:358
@@ -269,8 +269,8 @@ msgstr "Class"
 #: lib/teacher_assistant_web/live/school/enroll_import_live.ex:66
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:203
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:370
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:672
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:927
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:681
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:936
 #: lib/teacher_assistant_web/live/school/settings_live.ex:271
 #: lib/teacher_assistant_web/spaces.ex:542
 #, elixir-autogen, elixir-format
@@ -328,7 +328,7 @@ msgstr "Grade"
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:78
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:1001
 #: lib/teacher_assistant_web/live/school/council_live.ex:460
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:311
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:331
 #: lib/teacher_assistant_web/live/teacher/statistics_live.ex:240
 #, elixir-autogen, elixir-format
 msgid "Moyenne"
@@ -341,7 +341,7 @@ msgstr "Average"
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:999
 #: lib/teacher_assistant_web/live/school/council_live.ex:458
 #: lib/teacher_assistant_web/live/school/results_live.ex:222
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:402
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:422
 #, elixir-autogen, elixir-format
 msgid "Rang"
 msgstr "Position"
@@ -387,7 +387,7 @@ msgstr "students"
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:245
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:444
 #: lib/teacher_assistant_web/live/school/students_live.ex:356
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1692
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1745
 #, elixir-autogen, elixir-format
 msgid "Élève"
 msgstr "Student"
@@ -429,7 +429,7 @@ msgstr "Class size"
 #: lib/teacher_assistant_web/live/school/discipline_live.ex:231
 #: lib/teacher_assistant_web/live/school/results_live.ex:127
 #: lib/teacher_assistant_web/live/school/school_results_live.ex:86
-#: lib/teacher_assistant_web/live/school/settings_live.ex:711
+#: lib/teacher_assistant_web/live/school/settings_live.ex:707
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:272
 #, elixir-autogen, elixir-format
 msgid "Année scolaire"
@@ -445,7 +445,7 @@ msgstr "School year"
 #: lib/teacher_assistant_web/controllers/timetable_print_html/show.html.heex:62
 #: lib/teacher_assistant_web/live/school/correction_review_live.ex:546
 #: lib/teacher_assistant_web/live/school/members_components.ex:603
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:835
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:844
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:217
 #: lib/teacher_assistant_web/live/school/teachings_live.ex:189
 #: lib/teacher_assistant_web/live/school/teachings_live.ex:286
@@ -523,7 +523,7 @@ msgid "Documentaliste"
 msgstr "Librarian (Documentaliste)"
 
 #: lib/teacher_assistant_web/live/school/rooms_live.ex:227
-#: lib/teacher_assistant_web/live/school/settings_live.ex:638
+#: lib/teacher_assistant_web/live/school/settings_live.ex:634
 #, elixir-autogen, elixir-format
 msgid "Désactiver"
 msgstr "Deactivate"
@@ -558,12 +558,12 @@ msgstr "Email"
 #: lib/teacher_assistant_web/live/school/periods_live.ex:296
 #: lib/teacher_assistant_web/live/school/rooms_live.ex:272
 #: lib/teacher_assistant_web/live/school/sanctions_live.ex:632
-#: lib/teacher_assistant_web/live/school/settings_live.ex:661
+#: lib/teacher_assistant_web/live/school/settings_live.ex:657
 #: lib/teacher_assistant_web/live/school/student_live.ex:619
 #: lib/teacher_assistant_web/live/school/student_live.ex:767
 #: lib/teacher_assistant_web/live/school/teachings_live.ex:451
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2103
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2216
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2156
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2269
 #, elixir-autogen, elixir-format
 msgid "Enregistrer"
 msgstr "Save"
@@ -621,12 +621,12 @@ msgstr "Members"
 msgid "Membres"
 msgstr "Members"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:300
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:301
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:312
 #: lib/teacher_assistant_web/live/school/rooms_live.ex:257
-#: lib/teacher_assistant_web/live/school/settings_live.ex:597
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1988
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2086
+#: lib/teacher_assistant_web/live/school/settings_live.ex:593
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2041
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2139
 #, elixir-autogen, elixir-format
 msgid "Nom"
 msgstr "Name"
@@ -640,7 +640,7 @@ msgstr "School name"
 #: lib/teacher_assistant_web/live/school/assignments_live.ex:176
 #: lib/teacher_assistant_web/live/school/bulletin_template_live.ex:124
 #: lib/teacher_assistant_web/live/school/coefficients_live.ex:43
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:61
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:62
 #: lib/teacher_assistant_web/live/school/fee_settings_live.ex:383
 #: lib/teacher_assistant_web/live/school/holidays_live.ex:149
 #: lib/teacher_assistant_web/live/school/member_profile_components.ex:85
@@ -653,7 +653,7 @@ msgstr "School name"
 #: lib/teacher_assistant_web/live/school/settings_live.ex:72
 #: lib/teacher_assistant_web/live/school/settings_live.ex:163
 #: lib/teacher_assistant_web/live/school/settings_live.ex:361
-#: lib/teacher_assistant_web/live/school/settings_live.ex:524
+#: lib/teacher_assistant_web/live/school/settings_live.ex:520
 #: lib/teacher_assistant_web/spaces.ex:413
 #: lib/teacher_assistant_web/spaces.ex:414
 #, elixir-autogen, elixir-format
@@ -666,7 +666,7 @@ msgstr "Settings"
 #: lib/teacher_assistant_web/live/school/class_overview_live.ex:368
 #: lib/teacher_assistant_web/live/school/class_overview_live.ex:378
 #: lib/teacher_assistant_web/live/school/classes_live.ex:231
-#: lib/teacher_assistant_web/live/school/courses_live.ex:333
+#: lib/teacher_assistant_web/live/school/courses_live.ex:344
 #: lib/teacher_assistant_web/live/school/member_profile_components.ex:330
 #: lib/teacher_assistant_web/live/school/teachings_live.ex:90
 #, elixir-autogen, elixir-format
@@ -827,7 +827,7 @@ msgstr "Delete this class?"
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:313
 #: lib/teacher_assistant_web/live/school/periods_live.ex:202
 #: lib/teacher_assistant_web/live/school/periods_live.ex:253
-#: lib/teacher_assistant_web/live/school/settings_live.ex:990
+#: lib/teacher_assistant_web/live/school/settings_live.ex:986
 #, elixir-autogen, elixir-format
 msgid "Début"
 msgstr "Start date"
@@ -840,7 +840,7 @@ msgstr "Teaching assignments"
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:314
 #: lib/teacher_assistant_web/live/school/periods_live.ex:208
 #: lib/teacher_assistant_web/live/school/periods_live.ex:259
-#: lib/teacher_assistant_web/live/school/settings_live.ex:991
+#: lib/teacher_assistant_web/live/school/settings_live.ex:987
 #, elixir-autogen, elixir-format
 msgid "Fin"
 msgstr "End date"
@@ -861,7 +861,7 @@ msgid "Impossible de créer l'année scolaire."
 msgstr "Could not create the academic year."
 
 #: lib/teacher_assistant_web/live/school/settings_live.ex:390
-#: lib/teacher_assistant_web/live/school/settings_live.ex:570
+#: lib/teacher_assistant_web/live/school/settings_live.ex:566
 #, elixir-autogen, elixir-format
 msgid "Inactive"
 msgstr "Inactive"
@@ -890,8 +890,8 @@ msgstr "Male"
 #: lib/teacher_assistant_web/controllers/class_list_print_html/working.html.heex:48
 #: lib/teacher_assistant_web/controllers/entry_report_print_html/show.html.heex:123
 #: lib/teacher_assistant_web/live/school/coefficients_live.ex:85
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:926
-#: lib/teacher_assistant_web/live/school/settings_live.ex:583
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:935
+#: lib/teacher_assistant_web/live/school/settings_live.ex:579
 #: lib/teacher_assistant_web/live/school/teachings_live.ex:180
 #, elixir-autogen, elixir-format
 msgid "Matière"
@@ -1058,7 +1058,7 @@ msgid "Coefficient updated."
 msgstr "Coefficient updated."
 
 #: lib/teacher_assistant_web/live/school/council_live.ex:36
-#: lib/teacher_assistant_web/live/school/settings_live.ex:487
+#: lib/teacher_assistant_web/live/school/settings_live.ex:483
 #, elixir-autogen, elixir-format
 msgid "Conseil de classe"
 msgstr "Class council"
@@ -1221,8 +1221,8 @@ msgstr "Form master cleared."
 
 #: lib/teacher_assistant_web/live/school/classes_live.ex:731
 #: lib/teacher_assistant_web/live/school/dashboard_live.ex:356
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:895
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:897
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:901
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:903
 #, elixir-autogen, elixir-format
 msgid "Mes classes"
 msgstr "My classes"
@@ -1237,7 +1237,7 @@ msgstr "Annual avg."
 msgid "Moy. trim."
 msgstr "Term avg."
 
-#: lib/teacher_assistant_web/components/bulletin_timeline.ex:177
+#: lib/teacher_assistant_web/components/bulletin_timeline.ex:179
 #: lib/teacher_assistant_web/controllers/bulletin_verify_html/show.html.heex:25
 #: lib/teacher_assistant_web/controllers/council_print_html/show.html.heex:59
 #: lib/teacher_assistant_web/controllers/mark_sheet_print_html/show.html.heex:44
@@ -1259,7 +1259,7 @@ msgstr "Period"
 #: lib/teacher_assistant_web/live/school/discipline_live.ex:227
 #: lib/teacher_assistant_web/live/school/results_live.ex:123
 #: lib/teacher_assistant_web/live/school/school_results_live.ex:76
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1331
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1374
 #, elixir-autogen, elixir-format
 msgid "Séquences"
 msgstr "Sequences"
@@ -1298,7 +1298,7 @@ msgstr "This period has timetable entries and cannot be deleted."
 
 #: lib/teacher_assistant/academics/period_kind.ex:5
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:73
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:836
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:845
 #: lib/teacher_assistant_web/live/teacher/statistics_live.ex:238
 #, elixir-autogen, elixir-format
 msgid "Cours"
@@ -1402,8 +1402,8 @@ msgstr "Saturday"
 #: lib/teacher_assistant_web/live/school/periods_live.ex:293
 #: lib/teacher_assistant_web/live/school/rooms_live.ex:238
 #: lib/teacher_assistant_web/live/school/sanctions_live.ex:433
-#: lib/teacher_assistant_web/live/school/settings_live.ex:648
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1602
+#: lib/teacher_assistant_web/live/school/settings_live.ex:644
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1655
 #, elixir-autogen, elixir-format
 msgid "Supprimer"
 msgstr "Delete"
@@ -1448,7 +1448,7 @@ msgstr "Unjustified absences"
 #: lib/teacher_assistant_web/live/school/register_live.ex:204
 #: lib/teacher_assistant_web/live/school/roll_call.ex:734
 #: lib/teacher_assistant_web/live/school/roll_call.ex:1014
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:603
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:605
 #, elixir-autogen, elixir-format
 msgid "Absent"
 msgstr "Absent"
@@ -1488,7 +1488,7 @@ msgstr "Access denied."
 #: lib/teacher_assistant_web/live/school/council_live.ex:438
 #: lib/teacher_assistant_web/live/school/councils_live.ex:450
 #: lib/teacher_assistant_web/live/school/enroll_import_live.ex:118
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:317
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:318
 #: lib/teacher_assistant_web/live/school/fee_control_components.ex:162
 #: lib/teacher_assistant_web/live/school/fee_control_components.ex:237
 #: lib/teacher_assistant_web/live/school/fee_settings_live.ex:748
@@ -1533,9 +1533,9 @@ msgid "Conduite"
 msgstr "Conduct"
 
 #: lib/teacher_assistant_web/controllers/page_html/home.html.heex:235
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:402
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:683
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:918
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:408
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:689
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:924
 #: lib/teacher_assistant_web/live/school/my_timetable_live.ex:301
 #: lib/teacher_assistant_web/live/school/my_timetable_live.ex:380
 #, elixir-autogen, elixir-format
@@ -1803,7 +1803,7 @@ msgstr "Address"
 #: lib/teacher_assistant_web/live/school/fee_settings_live.ex:740
 #: lib/teacher_assistant_web/live/school/holidays_live.ex:220
 #: lib/teacher_assistant_web/live/school/rooms_live.ex:272
-#: lib/teacher_assistant_web/live/school/settings_live.ex:551
+#: lib/teacher_assistant_web/live/school/settings_live.ex:547
 #, elixir-autogen, elixir-format
 msgid "Ajouter"
 msgstr "Add"
@@ -1825,7 +1825,7 @@ msgstr "Roll call saved"
 #: lib/teacher_assistant_web/live/school/day_live.ex:613
 #: lib/teacher_assistant_web/live/school/day_live.ex:763
 #: lib/teacher_assistant_web/live/school/day_live.ex:791
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:702
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:708
 #: lib/teacher_assistant_web/notification_text.ex:26
 #, elixir-autogen, elixir-format
 msgid "Appel non fait"
@@ -1939,12 +1939,12 @@ msgstr "Could not save the roll call"
 msgid "Impossible de créer l'établissement — vérifiez les champs."
 msgstr "Could not create the school — check the fields."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1213
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1215
 #, elixir-autogen, elixir-format
 msgid "Impossible de mettre à jour le logo."
 msgstr "Could not update the logo."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1176
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1178
 #, elixir-autogen, elixir-format
 msgid "Impossible de mettre à jour le profil."
 msgstr "Could not update the profile."
@@ -1959,7 +1959,7 @@ msgstr "Littoral"
 msgid "Logo de l'école"
 msgstr "School logo"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1205
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1207
 #, elixir-autogen, elixir-format
 msgid "Logo mis à jour."
 msgstr "Logo updated."
@@ -1976,10 +1976,10 @@ msgstr "Technical high school"
 
 #: lib/teacher_assistant_web/controllers/entry_report_print_html/show.html.heex:92
 #: lib/teacher_assistant_web/live/school/classes_live.ex:232
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:673
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:682
 #: lib/teacher_assistant_web/live/school/settings_live.ex:53
-#: lib/teacher_assistant_web/live/school/settings_live.ex:525
-#: lib/teacher_assistant_web/live/school/settings_live.ex:738
+#: lib/teacher_assistant_web/live/school/settings_live.ex:521
+#: lib/teacher_assistant_web/live/school/settings_live.ex:734
 #: lib/teacher_assistant_web/live/school/teachings_live.ex:108
 #, elixir-autogen, elixir-format
 msgid "Matières"
@@ -1996,7 +1996,7 @@ msgstr "Reason for rejection"
 msgid "Nom court"
 msgstr "Short name"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:541
+#: lib/teacher_assistant_web/live/school/settings_live.ex:537
 #, elixir-autogen, elixir-format
 msgid "Nom de la matière"
 msgstr "Subject name"
@@ -2051,7 +2051,7 @@ msgstr "Private (faith-based)"
 msgid "Privé laïc"
 msgstr "Private (lay)"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1170
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1172
 #, elixir-autogen, elixir-format
 msgid "Profil de l'école mis à jour."
 msgstr "School profile updated."
@@ -2212,7 +2212,7 @@ msgid "Vérifié"
 msgstr "Verified"
 
 #: lib/teacher_assistant_web/live/school/roll_call.ex:413
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1080
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1144
 #, elixir-autogen, elixir-format
 msgid "École en attente de vérification — enregistrement indisponible."
 msgstr "School awaiting verification — saving unavailable."
@@ -2223,12 +2223,12 @@ msgstr "School awaiting verification — saving unavailable."
 msgid "École en attente de vérification — impression indisponible."
 msgstr "School awaiting verification — printing unavailable."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:530
+#: lib/teacher_assistant_web/live/school/settings_live.ex:526
 #, elixir-autogen, elixir-format
 msgid "Ajouter une matière"
 msgstr "Add a subject"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:575
+#: lib/teacher_assistant_web/live/school/settings_live.ex:571
 #, elixir-autogen, elixir-format
 msgid "Aucune matière pour l'instant"
 msgstr "No subjects at this time"
@@ -2244,13 +2244,13 @@ msgstr "Could not combine these classes."
 msgid "Enseigner ensemble"
 msgstr "Teach together"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1120
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1148
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1122
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1150
 #, elixir-autogen, elixir-format
 msgid "Impossible de mettre à jour la matière."
 msgstr "Could not update the subject."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1113
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1115
 #, elixir-autogen, elixir-format
 msgid "Matière mise à jour."
 msgstr "Subject updated."
@@ -2267,7 +2267,7 @@ msgstr "Pick at least one other class."
 
 #: lib/teacher_assistant_web/live/admin/school_live.ex:453
 #: lib/teacher_assistant_web/live/school/rooms_live.ex:227
-#: lib/teacher_assistant_web/live/school/settings_live.ex:638
+#: lib/teacher_assistant_web/live/school/settings_live.ex:634
 #, elixir-autogen, elixir-format
 msgid "Réactiver"
 msgstr "Reactivate"
@@ -2303,14 +2303,14 @@ msgstr "These classes are now taught together."
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:604
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:779
 #: lib/teacher_assistant_web/live/school/classes_live.ex:748
-#: lib/teacher_assistant_web/live/school/courses_live.ex:183
+#: lib/teacher_assistant_web/live/school/courses_live.ex:194
 #: lib/teacher_assistant_web/live/school/dashboard_live.ex:321
 #: lib/teacher_assistant_web/live/school/dashboard_live.ex:358
 #: lib/teacher_assistant_web/live/school/fee_settings_live.ex:595
 #: lib/teacher_assistant_web/live/school/lesson_components.ex:51
 #: lib/teacher_assistant_web/live/school/my_timetable_live.ex:134
 #: lib/teacher_assistant_web/live/school/timetable_editor_live.ex:594
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2150
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2203
 #, elixir-autogen, elixir-format
 msgid "%{count} classe"
 msgid_plural "%{count} classes"
@@ -2356,7 +2356,7 @@ msgstr "Add a class"
 msgid "Add class"
 msgstr "Add class"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:254
+#: lib/teacher_assistant_web/live/school/courses_live.ex:265
 #, elixir-autogen, elixir-format
 msgid "Aucun cours attribué"
 msgstr "No courses assigned"
@@ -2366,7 +2366,7 @@ msgstr "No courses assigned"
 msgid "Bon à savoir"
 msgstr "Good to know"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1036
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1038
 #, elixir-autogen, elixir-format
 msgid "Calendrier généré."
 msgstr "Calendar generated."
@@ -2387,7 +2387,7 @@ msgid "Connectez-vous ici : %{url}"
 msgstr "Sign in here: %{url}"
 
 #: lib/teacher_assistant_web/live/onboarding/setup_wizard_live.ex:621
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:881
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:887
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:299
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:321
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:362
@@ -2410,7 +2410,7 @@ msgstr "Create the academic year to unlock classes and enrollment."
 msgid "Créer un compte pour accepter"
 msgstr "Create an account to accept"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:203
+#: lib/teacher_assistant_web/live/school/courses_live.ex:214
 #: lib/teacher_assistant_web/live/school/teachings_live.ex:276
 #: lib/teacher_assistant_web/live/teacher/statistics_live.ex:167
 #: lib/teacher_assistant_web/spaces.ex:295
@@ -2496,10 +2496,10 @@ msgstr "Lycée bilingue de Nkolbisson"
 #: lib/teacher_assistant_web/controllers/page_html.ex:275
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:884
 #: lib/teacher_assistant_web/live/school/courses_live.ex:33
-#: lib/teacher_assistant_web/live/school/courses_live.ex:205
+#: lib/teacher_assistant_web/live/school/courses_live.ex:216
 #: lib/teacher_assistant_web/live/school/dashboard_live.ex:342
 #: lib/teacher_assistant_web/live/school/roll_call_history_live.ex:71
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1344
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1387
 #: lib/teacher_assistant_web/spaces.ex:523
 #, elixir-autogen, elixir-format
 msgid "Mes cours"
@@ -2522,7 +2522,7 @@ msgstr "Not specified"
 #: lib/teacher_assistant_web/components/teaching_nav.ex:30
 #: lib/teacher_assistant_web/controllers/page_html.ex:187
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:754
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:692
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:698
 #: lib/teacher_assistant_web/live/teacher/marks_live.ex:44
 #: lib/teacher_assistant_web/live/teacher/marks_live.ex:108
 #, elixir-autogen, elixir-format
@@ -2568,7 +2568,7 @@ msgstr "Reset your password here: %{url}"
 #: lib/teacher_assistant_web/live/school/class_shell.ex:281
 #: lib/teacher_assistant_web/live/school/year_live.ex:53
 #: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:32
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:130
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:137
 #, elixir-autogen, elixir-format
 msgid "Résultats"
 msgstr "Results"
@@ -2631,18 +2631,17 @@ msgstr "Summary"
 #: lib/teacher_assistant_web/live/school/conduct_live.ex:274
 #: lib/teacher_assistant_web/live/school/dashboard_live.ex:426
 #: lib/teacher_assistant_web/live/school/dashboard_live.ex:454
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:248
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:249
 #: lib/teacher_assistant_web/live/school/school_results_live.ex:79
-#: lib/teacher_assistant_web/live/school/settings_live.ex:452
+#: lib/teacher_assistant_web/live/school/settings_live.ex:453
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:166
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:223
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:226
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:516
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1359
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1413
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1931
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1959
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2227
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1402
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1456
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1984
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2012
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2280
 #: lib/teacher_assistant_web/notification_text.ex:81
 #, elixir-autogen, elixir-format
 msgid "Séquence %{n}"
@@ -2675,7 +2674,7 @@ msgstr "Town / borough"
 #: lib/teacher_assistant_web/live/school/councils_live.ex:262
 #: lib/teacher_assistant_web/live/school/dashboard_live.ex:262
 #: lib/teacher_assistant_web/live/school/school_results_live.ex:84
-#: lib/teacher_assistant_web/live/school/settings_live.ex:449
+#: lib/teacher_assistant_web/live/school/settings_live.ex:450
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:271
 #: lib/teacher_assistant_web/notification_text.ex:134
 #, elixir-autogen, elixir-format
@@ -2687,7 +2686,7 @@ msgstr "Term %{n}"
 msgid "Trimestres et séquences"
 msgstr "Terms and sequences"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:256
+#: lib/teacher_assistant_web/live/school/courses_live.ex:267
 #, elixir-autogen, elixir-format
 msgid "Un administrateur de l'établissement doit vous attribuer une matière dans une classe."
 msgstr "A school administrator must assign you a subject in a class."
@@ -2752,7 +2751,7 @@ msgstr "verified"
 #: lib/teacher_assistant_web/live/school/classes_live.ex:230
 #: lib/teacher_assistant_web/live/school/exam_photos_live.ex:231
 #: lib/teacher_assistant_web/live/school/fees_overview_live.ex:147
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:674
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:683
 #: lib/teacher_assistant_web/live/school/student_live.ex:484
 #: lib/teacher_assistant_web/live/school/students_live.ex:33
 #: lib/teacher_assistant_web/live/school/students_live.ex:39
@@ -2847,22 +2846,22 @@ msgstr "Done"
 msgid "Évaluation"
 msgstr "Assessment"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1012
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1014
 #, elixir-autogen, elixir-format
 msgid "Calendrier enregistré."
 msgstr "Calendar saved."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1020
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1022
 #, elixir-autogen, elixir-format
 msgid "Calendrier non enregistré : corrigez les dates signalées."
 msgstr "Calendar not saved: fix the highlighted dates."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1027
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1029
 #, elixir-autogen, elixir-format
 msgid "Calendrier non enregistré."
 msgstr "Calendar not saved."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1340
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1384
 #, elixir-autogen, elixir-format
 msgid "Commence avant la fin de la séquence précédente."
 msgstr "Starts before the previous sequence ends."
@@ -2872,22 +2871,22 @@ msgstr "Starts before the previous sequence ends."
 msgid "Could not assign the teacher."
 msgstr "Could not assign the teacher."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1335
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1379
 #, elixir-autogen, elixir-format
 msgid "Date invalide."
 msgstr "Invalid date."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1334
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1378
 #, elixir-autogen, elixir-format
 msgid "Date obligatoire."
 msgstr "Date required."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1337
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1381
 #, elixir-autogen, elixir-format
 msgid "En dehors de l'année scolaire."
 msgstr "Outside the academic year."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:510
+#: lib/teacher_assistant_web/live/school/settings_live.ex:506
 #, elixir-autogen, elixir-format
 msgid "Enregistrer le calendrier"
 msgstr "Save calendar"
@@ -2903,28 +2902,27 @@ msgstr "Could not save the decision."
 msgid "Impossible d'envoyer l'invitation."
 msgstr "Could not send the invitation."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1336
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1380
 #, elixir-autogen, elixir-format
 msgid "La fin est avant le début."
 msgstr "End is before start."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1343
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1387
 #, elixir-autogen, elixir-format
 msgid "La limite de saisie est avant la fin de la séquence."
 msgstr "Mark entry deadline is before the sequence end."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1352
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1396
 #, elixir-autogen, elixir-format
 msgid "Le conseil est avant la fin du trimestre."
 msgstr "Council is before the end of the term."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:993
+#: lib/teacher_assistant_web/live/school/settings_live.ex:989
 #, elixir-autogen, elixir-format
 msgid "Limite de saisie"
 msgstr "Mark entry deadline"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:475
-#: lib/teacher_assistant_web/live/school/settings_live.ex:481
+#: lib/teacher_assistant_web/live/school/settings_live.ex:477
 #, elixir-autogen, elixir-format
 msgid "Par défaut : %{date}"
 msgstr "Default: %{date}"
@@ -2954,8 +2952,8 @@ msgstr "Group 2 · Sciences"
 msgid "Groupe 3 · Autres"
 msgstr "Group 3 · Other"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:547
-#: lib/teacher_assistant_web/live/school/settings_live.ex:609
+#: lib/teacher_assistant_web/live/school/settings_live.ex:543
+#: lib/teacher_assistant_web/live/school/settings_live.ex:605
 #, elixir-autogen, elixir-format
 msgid "Groupe du bulletin"
 msgstr "Bulletin group"
@@ -3010,7 +3008,7 @@ msgstr "Group"
 msgid "Groupe invalide."
 msgstr "Invalid group."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1078
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1080
 #, elixir-autogen, elixir-format
 msgid "Matière utilisée par des classes : désactivez-la plutôt."
 msgstr "Subject used by classes: deactivate it instead."
@@ -3031,8 +3029,8 @@ msgstr "Editable from the class page."
 #: lib/teacher_assistant_web/live/school/bulletin_template_live.ex:114
 #: lib/teacher_assistant_web/live/school/coefficients_live.ex:264
 #: lib/teacher_assistant_web/live/school/coefficients_live.ex:274
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:464
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:502
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:469
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:521
 #: lib/teacher_assistant_web/live/school/passage_live.ex:50
 #: lib/teacher_assistant_web/live/school/periods_live.ex:333
 #: lib/teacher_assistant_web/live/school/register_live.ex:122
@@ -3095,7 +3093,7 @@ msgstr "1 decimal"
 msgid "2 décimales"
 msgstr "2 decimals"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:508
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:527
 #, elixir-autogen, elixir-format
 msgid "Arrondi"
 msgstr "Rounding"
@@ -3105,13 +3103,13 @@ msgstr "Rounding"
 msgid "Au quart de point"
 msgstr "To the quarter point"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:273
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:274
 #, elixir-autogen, elixir-format
 msgid "Désactivé : départage par la moyenne non arrondie, puis par le nom."
 msgstr "Off: ties broken by the unrounded average, then by name."
 
 #: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:356
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:507
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:526
 #, elixir-autogen, elixir-format
 msgid "Moyenne annuelle"
 msgstr "Annual average"
@@ -3131,7 +3129,7 @@ msgstr "Mean of the 3 terms"
 msgid "Moyenne des 6 séquences"
 msgstr "Mean of the 6 sequences"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:506
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:525
 #, elixir-autogen, elixir-format
 msgid "Moyenne trimestrielle"
 msgstr "Term average"
@@ -3141,7 +3139,7 @@ msgstr "Term average"
 msgid "Pondérée (2e séquence ×2)"
 msgstr "Weighted (2nd sequence ×2)"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:271
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:272
 #, elixir-autogen, elixir-format
 msgid "Rang ex æquo"
 msgstr "Tied ranks"
@@ -3150,8 +3148,8 @@ msgstr "Tied ranks"
 #: lib/teacher_assistant_web/live/school/appreciations_live.ex:565
 #: lib/teacher_assistant_web/live/school/assignments_live.ex:106
 #: lib/teacher_assistant_web/live/school/bulletin_template_live.ex:100
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:455
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:496
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:457
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:515
 #: lib/teacher_assistant_web/live/school/passage_live.ex:37
 #: lib/teacher_assistant_web/live/school/periods_live.ex:318
 #: lib/teacher_assistant_web/live/school/school_life_settings_live.ex:43
@@ -3161,7 +3159,7 @@ msgstr "Tied ranks"
 msgid "Réglage enregistré."
 msgstr "Setting saved."
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:262
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:263
 #, elixir-autogen, elixir-format
 msgid "règle officielle"
 msgstr "official rule"
@@ -3171,12 +3169,12 @@ msgstr "official rule"
 msgid "Non noté (exclu du calcul)"
 msgstr "Not graded (left out)"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:176
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:177
 #, elixir-autogen, elixir-format
 msgid "Note maximale"
 msgstr "Maximum mark"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2356
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2507
 #, elixir-autogen, elixir-format
 msgid "Rattrapage attendu :"
 msgstr "Make-up expected:"
@@ -3191,32 +3189,32 @@ msgstr "Make-up required"
 msgid "Zéro"
 msgstr "Zero"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:292
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:293
 #, elixir-autogen, elixir-format
 msgid "Nouveau type"
 msgstr "New type"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:353
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:354
 #, elixir-autogen, elixir-format
 msgid "Type enregistré."
 msgstr "Type saved."
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:359
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:360
 #, elixir-autogen, elixir-format
 msgid "Type non enregistré."
 msgstr "Type not saved."
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:427
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:428
 #, elixir-autogen, elixir-format
 msgid "Type utilisé par des évaluations : il est conservé."
 msgstr "Type used by assessments: it is kept."
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:261
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:262
 #, elixir-autogen, elixir-format
 msgid "pratique courante"
 msgstr "common practice"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:509
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:528
 #, elixir-autogen, elixir-format
 msgid "Élève absent à une évaluation"
 msgstr "Student absent from an assessment"
@@ -3462,7 +3460,7 @@ msgid "S%{n} · toutes les classes (date limite dépassée)"
 msgstr "S%{n} · all classes (deadline passed)"
 
 #: lib/teacher_assistant_web/live/school/correction_review_live.ex:275
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:174
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:175
 #, elixir-autogen, elixir-format
 msgid "Saisie"
 msgstr "Entry"
@@ -3474,11 +3472,7 @@ msgstr "Entry"
 msgid "Système"
 msgstr "System"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:671
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:748
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:875
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1050
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1134
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2396
 #, elixir-autogen, elixir-format
 msgid "Séquence verrouillée."
 msgstr "Sequence locked."
@@ -3493,35 +3487,35 @@ msgstr "Decided"
 msgid "Verrouillage"
 msgstr "Lock"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2230
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:147
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2283
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:158
 #, elixir-autogen, elixir-format
 msgid "verrouillée"
 msgstr "locked"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:594
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:603
 #, elixir-autogen, elixir-format
 msgid "Aucun cours n'est encore attribué pour cette année."
 msgstr "No course has been assigned yet for this year."
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:506
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:515
 #, elixir-autogen, elixir-format
 msgid "Aucune séquence pour l'année en cours. Définissez le calendrier dans les paramètres pour suivre la saisie des notes."
 msgstr "No sequence for the current year. Set up the calendar in the settings to follow mark entry."
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:458
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:467
 #, elixir-autogen, elixir-format
 msgid "Censorat"
 msgstr "Vice-principal's office"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:998
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1007
 #, elixir-autogen, elixir-format
 msgid "Classes × disciplines"
 msgstr "Classes × subjects"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1001
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1029
-#: lib/teacher_assistant_web/live/school/settings_live.ex:968
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1010
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1038
+#: lib/teacher_assistant_web/live/school/settings_live.ex:964
 #, elixir-autogen, elixir-format
 msgid "Complet"
 msgstr "Complete"
@@ -3536,9 +3530,9 @@ msgid "Conseils de classe"
 msgstr "Class councils"
 
 #: lib/teacher_assistant_web/controllers/entry_report_print_html/show.html.heex:127
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:841
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:933
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1150
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:850
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:942
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1159
 #, elixir-autogen, elixir-format
 msgid "Dernière saisie"
 msgstr "Last entry"
@@ -3548,7 +3542,7 @@ msgstr "Last entry"
 #: lib/teacher_assistant_web/live/school/day_live.ex:762
 #: lib/teacher_assistant_web/live/school/day_live.ex:794
 #: lib/teacher_assistant_web/live/school/lesson_components.ex:112
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1004
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1013
 #: lib/teacher_assistant_web/live/teacher/statistics_live.ex:204
 #, elixir-autogen, elixir-format
 msgid "En cours"
@@ -3560,17 +3554,17 @@ msgid "Le suivi des séquences est réservé à l'administration."
 msgstr "Sequence tracking is reserved for the administration."
 
 #: lib/teacher_assistant_web/live/school/assignments_live.ex:243
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1199
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1208
 #, elixir-autogen, elixir-format
 msgid "Non enseignée"
 msgstr "Not taught"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1138
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1147
 #, elixir-autogen, elixir-format
 msgid "Notes saisies"
 msgstr "Marks entered"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1007
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1016
 #, elixir-autogen, elixir-format
 msgid "Rien saisi"
 msgstr "Nothing entered"
@@ -3580,9 +3574,9 @@ msgstr "Nothing entered"
 msgid "Suivi des séquences"
 msgstr "Sequence tracking"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:895
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:955
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1209
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:904
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:964
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1218
 #, elixir-autogen, elixir-format
 msgid "aucun élève"
 msgstr "no students"
@@ -3590,25 +3584,25 @@ msgstr "no students"
 #: lib/teacher_assistant/workers/telegram_digest.ex:119
 #: lib/teacher_assistant_web/live/school/my_timetable_live.ex:224
 #: lib/teacher_assistant_web/live/school/my_timetable_live.ex:256
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1317
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1326
 #, elixir-autogen, elixir-format
 msgid "aujourd'hui"
 msgstr "today"
 
 #: lib/teacher_assistant_web/dates.ex:32
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1318
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1327
 #, elixir-autogen, elixir-format
 msgid "hier"
 msgstr "yesterday"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1319
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1328
 #, elixir-autogen, elixir-format
 msgid "il y a %{n} j"
 msgstr "%{n} d ago"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1142
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1438
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1463
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1151
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1491
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1516
 #, elixir-autogen, elixir-format
 msgid "Évaluations"
 msgstr "Assessments"
@@ -3638,9 +3632,9 @@ msgstr "No absences for this filter."
 #: lib/teacher_assistant_web/live/school/absences_live.ex:163
 #: lib/teacher_assistant_web/live/school/day_live.ex:26
 #: lib/teacher_assistant_web/live/school/day_live.ex:131
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:345
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:347
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:861
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:351
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:353
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:867
 #: lib/teacher_assistant_web/live/school/register_live.ex:375
 #: lib/teacher_assistant_web/spaces.ex:490
 #, elixir-autogen, elixir-format
@@ -3668,8 +3662,8 @@ msgstr "School life is reserved for the administration."
 #: lib/teacher_assistant_web/controllers/page_html.ex:275
 #: lib/teacher_assistant_web/live/school/corrections_live.ex:281
 #: lib/teacher_assistant_web/live/school/my_day_live.ex:39
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:740
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:745
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:746
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:751
 #: lib/teacher_assistant_web/spaces.ex:484
 #, elixir-autogen, elixir-format
 msgid "Ma journée"
@@ -3774,7 +3768,7 @@ msgstr "+ Split the last band"
 #: lib/teacher_assistant_web/live/school/appreciations_live.ex:214
 #: lib/teacher_assistant_web/live/school/council_live.ex:656
 #: lib/teacher_assistant_web/live/school/council_live.ex:660
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1697
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1750
 #, elixir-autogen, elixir-format
 msgid "Appréciation"
 msgstr "Remark"
@@ -4059,8 +4053,8 @@ msgstr "These report cards were already unpublished."
 #: lib/teacher_assistant_web/live/school/day_live.ex:611
 #: lib/teacher_assistant_web/live/school/day_live.ex:771
 #: lib/teacher_assistant_web/live/school/day_live.ex:788
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:710
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:979
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:716
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:985
 #: lib/teacher_assistant_web/live/school/roll_call.ex:834
 #: lib/teacher_assistant_web/live/school/roll_call.ex:877
 #, elixir-autogen, elixir-format
@@ -4108,7 +4102,7 @@ msgstr "Roll calls by period · number absent"
 msgid "Appréciation automatique selon la note, et seuils des distinctions et sanctions de travail."
 msgstr "Automatic appreciation from the mark, and the thresholds for distinctions and work sanctions."
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1308
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1317
 #, elixir-autogen, elixir-format
 msgid "Censorat · Séquence %{n}"
 msgstr "Studies office · Sequence %{n}"
@@ -4506,7 +4500,7 @@ msgstr "Class results"
 
 #: lib/teacher_assistant_web/live/school/council_live.ex:618
 #: lib/teacher_assistant_web/live/school/dashboard_live.ex:414
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1359
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1402
 #, elixir-autogen, elixir-format
 msgid "Saisie des notes"
 msgstr "Mark entry"
@@ -4800,7 +4794,7 @@ msgstr "Invalid verification link"
 
 #: lib/teacher_assistant_web/live/school/bulletin_template_live.ex:30
 #: lib/teacher_assistant_web/live/school/bulletin_template_live.ex:125
-#: lib/teacher_assistant_web/live/school/settings_live.ex:774
+#: lib/teacher_assistant_web/live/school/settings_live.ex:770
 #, elixir-autogen, elixir-format
 msgid "Modèle de bulletin"
 msgstr "Report card template"
@@ -5013,7 +5007,7 @@ msgstr "%{load} h / %{service} h after"
 #: lib/teacher_assistant/accounts/school_role.ex:124
 #: lib/teacher_assistant_web/live/school/assignments_live.ex:22
 #: lib/teacher_assistant_web/live/school/assignments_live.ex:177
-#: lib/teacher_assistant_web/live/school/settings_live.ex:810
+#: lib/teacher_assistant_web/live/school/settings_live.ex:806
 #, elixir-autogen, elixir-format
 msgid "Affectations"
 msgstr "Teaching assignments"
@@ -5045,12 +5039,12 @@ msgstr "Combined course: change it from the class page."
 #: lib/teacher_assistant_web/live/admin/reset_modal.ex:45
 #: lib/teacher_assistant_web/live/school/assignments_live.ex:299
 #: lib/teacher_assistant_web/live/school/fee_control_components.ex:73
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:846
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:852
 #: lib/teacher_assistant_web/live/school/register_live.ex:574
 #: lib/teacher_assistant_web/live/school/sanctions_live.ex:381
-#: lib/teacher_assistant_web/live/school/settings_live.ex:654
+#: lib/teacher_assistant_web/live/school/settings_live.ex:650
 #: lib/teacher_assistant_web/live/school/teachings_live.ex:448
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1617
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1670
 #, elixir-autogen, elixir-format
 msgid "Fermer"
 msgstr "Close"
@@ -5210,18 +5204,18 @@ msgstr "Swap with %{subject} on %{day} %{period}"
 #: lib/teacher_assistant_web/live/school/classes_live.ex:749
 #: lib/teacher_assistant_web/live/school/conduct_live.ex:267
 #: lib/teacher_assistant_web/live/school/courses_live.ex:167
-#: lib/teacher_assistant_web/live/school/courses_live.ex:193
+#: lib/teacher_assistant_web/live/school/courses_live.ex:204
 #: lib/teacher_assistant_web/live/school/enroll_drawer.ex:36
 #: lib/teacher_assistant_web/live/school/enroll_import_live.ex:240
 #: lib/teacher_assistant_web/live/school/lesson_components.ex:47
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:907
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:913
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:213
 #: lib/teacher_assistant_web/live/school/roll_call.ex:757
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1035
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1714
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2145
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2151
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:239
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1102
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1767
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2198
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2204
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:259
 #: lib/teacher_assistant_web/live/teacher/roster_live.ex:96
 #, elixir-autogen, elixir-format
 msgid "%{count} élève"
@@ -5376,8 +5370,9 @@ msgstr "Second phone"
 #: lib/teacher_assistant_web/live/school/correction_review_live.ex:400
 #: lib/teacher_assistant_web/live/school/corrections_live.ex:73
 #: lib/teacher_assistant_web/live/school/student_live.ex:876
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1331
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:152
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:521
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1374
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:172
 #, elixir-autogen, elixir-format
 msgid "Séq. %{n}"
 msgstr "Seq. %{n}"
@@ -5388,7 +5383,7 @@ msgstr "Seq. %{n}"
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:876
 #: lib/teacher_assistant_web/live/school/sanctions_live.ex:328
 #: lib/teacher_assistant_web/live/school/school_life_settings_live.ex:323
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:730
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:739
 #: lib/teacher_assistant_web/live/school/students_live.ex:295
 #, elixir-autogen, elixir-format
 msgid "Toutes les classes"
@@ -5709,7 +5704,7 @@ msgid "Rôles et droits"
 msgstr "Roles and rights"
 
 #: lib/teacher_assistant/accounts/school_role.ex:54
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:472
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:493
 #, elixir-autogen, elixir-format
 msgid "Saisir les notes"
 msgstr "Enter marks"
@@ -5840,8 +5835,8 @@ msgstr "No new reminder: every late course was already reminded today."
 #: lib/teacher_assistant_web/live/admin/overview_live.ex:376
 #: lib/teacher_assistant_web/live/school/day_live.ex:427
 #: lib/teacher_assistant_web/live/school/members_components.ex:276
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:655
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1176
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:664
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1185
 #, elixir-autogen, elixir-format
 msgid "Envoi…"
 msgstr "Sending…"
@@ -5877,13 +5872,13 @@ msgstr "Reminder sent to %{name}."
 
 #: lib/teacher_assistant_web/live/school/dashboard_live.ex:248
 #: lib/teacher_assistant_web/live/school/day_live.ex:429
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1065
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1180
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1074
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1189
 #, elixir-autogen, elixir-format
 msgid "Relancer"
 msgstr "Send a reminder"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1164
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1173
 #, elixir-autogen, elixir-format
 msgid "Relancé"
 msgstr "Reminded"
@@ -5899,8 +5894,8 @@ msgstr "Mark all as read"
 msgid "Tout voir"
 msgstr "See all"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1049
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1230
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1058
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1239
 #, elixir-autogen, elixir-format
 msgid "relancé le %{date}"
 msgstr "reminded on %{date}"
@@ -6061,7 +6056,7 @@ msgstr "Not re-enrolled"
 
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:202
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:310
-#: lib/teacher_assistant_web/live/school/settings_live.ex:828
+#: lib/teacher_assistant_web/live/school/settings_live.ex:824
 #, elixir-autogen, elixir-format
 msgid "Nouvelle année"
 msgstr "New year"
@@ -6069,8 +6064,8 @@ msgstr "New year"
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:39
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:229
 #: lib/teacher_assistant_web/live/school/settings_live.ex:373
-#: lib/teacher_assistant_web/live/school/settings_live.ex:877
-#: lib/teacher_assistant_web/live/school/settings_live.ex:882
+#: lib/teacher_assistant_web/live/school/settings_live.ex:873
+#: lib/teacher_assistant_web/live/school/settings_live.ex:878
 #, elixir-autogen, elixir-format
 msgid "Préparer l'année suivante"
 msgstr "Prepare next year"
@@ -6828,7 +6823,7 @@ msgstr "Invalid parent phone number."
 #: lib/teacher_assistant_web/controllers/mark_sheet_print_html/show.html.heex:78
 #: lib/teacher_assistant_web/controllers/roll_sheet_print_html/show.html.heex:51
 #: lib/teacher_assistant_web/live/school/class_live.ex:238
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1691
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1744
 #, elixir-autogen, elixir-format
 msgid "N°"
 msgstr "No."
@@ -6908,7 +6903,7 @@ msgstr "Delete class %{label}?"
 
 #: lib/teacher_assistant_web/live/admin/overview_live.ex:203
 #: lib/teacher_assistant_web/live/school/class_live.ex:543
-#: lib/teacher_assistant_web/live/school/courses_live.ex:280
+#: lib/teacher_assistant_web/live/school/courses_live.ex:291
 #: lib/teacher_assistant_web/live/school/exam_photos_live.ex:375
 #: lib/teacher_assistant_web/live/school/members_live.ex:74
 #, elixir-autogen, elixir-format
@@ -7298,7 +7293,7 @@ msgstr "Sex missing or unknown (M or F)"
 
 #: lib/teacher_assistant_web/live/admin/journal_live.ex:86
 #: lib/teacher_assistant_web/live/school/students_live.ex:442
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:614
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:616
 #, elixir-autogen, elixir-format
 msgid "Suivant"
 msgstr "Next"
@@ -7309,7 +7304,7 @@ msgid "Séparateur : point-virgule ou tabulation. Seuls le nom et le sexe sont o
 msgstr "Separator: semicolon or tab. Only the name and the sex are required."
 
 #: lib/teacher_assistant_web/live/school/student_live.ex:464
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:274
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:294
 #, elixir-autogen, elixir-format
 msgid "Trim. %{n}"
 msgstr "Term %{n}"
@@ -7587,7 +7582,7 @@ msgstr "students absent from at least one slot"
 msgid "Une consigne dure de 1 à 40 heures."
 msgstr "A detention lasts 1 to 40 hours."
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:755
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:761
 #, elixir-autogen, elixir-format
 msgid "%{count} appel à faire maintenant"
 msgid_plural "%{count} appels à faire maintenant"
@@ -7595,29 +7590,29 @@ msgstr[0] "%{count} roll call to take now"
 msgstr[1] "%{count} roll calls to take now"
 
 #: lib/teacher_assistant_web/live/school/courses_live.ex:166
-#: lib/teacher_assistant_web/live/school/courses_live.ex:315
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:890
+#: lib/teacher_assistant_web/live/school/courses_live.ex:326
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:899
 #, elixir-autogen, elixir-format
 msgid "%{count} cours"
 msgid_plural "%{count} cours"
 msgstr[0] "%{count} course"
 msgstr[1] "%{count} courses"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:749
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:755
 #, elixir-autogen, elixir-format
 msgid "%{count} cours aujourd'hui"
 msgid_plural "%{count} cours aujourd'hui"
 msgstr[0] "%{count} lesson today"
 msgstr[1] "%{count} lessons today"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:239
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:259
 #, elixir-autogen, elixir-format
 msgid "%{count} note"
 msgid_plural "%{count} notes"
 msgstr[0] "%{count} mark"
 msgstr[1] "%{count} marks"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2278
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2429
 #, elixir-autogen, elixir-format
 msgid "%{count} note à saisir avant le %{date}"
 msgid_plural "%{count} notes à saisir avant le %{date}"
@@ -7633,15 +7628,15 @@ msgstr "%{n} h per week"
 #: lib/teacher_assistant_web/live/school/roll_call_history_live.ex:364
 #: lib/teacher_assistant_web/live/teacher/marks_components.ex:187
 #: lib/teacher_assistant_web/live/teacher/marks_components.ex:498
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:605
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:728
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:607
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:730
 #, elixir-autogen, elixir-format
 msgid "Absence justifiée"
 msgstr "Justified absence"
 
 #: lib/teacher_assistant_web/live/teacher/marks_components.ex:184
 #: lib/teacher_assistant_web/live/teacher/marks_components.ex:497
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:727
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:729
 #, elixir-autogen, elixir-format
 msgid "Absent — rattrapage possible"
 msgstr "Absent — make-up possible"
@@ -7666,12 +7661,12 @@ msgstr "Paper found"
 msgid "Demande envoyée à %{name} (censeur)."
 msgstr "Request sent to %{name} (vice-principal)."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2325
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2476
 #, elixir-autogen, elixir-format
 msgid "Demander une correction →"
 msgstr "Request a correction →"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:775
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:781
 #, elixir-autogen, elixir-format
 msgid "En cours · %{from} – %{to}"
 msgstr "In progress · %{from} – %{to}"
@@ -7681,7 +7676,7 @@ msgstr "In progress · %{from} – %{to}"
 msgid "Enregistré · %{time}"
 msgstr "Saved · %{time}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1798
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1851
 #, elixir-autogen, elixir-format
 msgid "Entrée"
 msgstr "Enter"
@@ -7708,13 +7703,13 @@ msgstr "Calculation error"
 msgid "Le bulletin n'est recalculé qu'après validation."
 msgstr "The report card is only recalculated after approval."
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:700
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:703
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:706
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:709
 #, elixir-autogen, elixir-format
 msgid "Maintenant"
 msgstr "Now"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:682
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:688
 #: lib/teacher_assistant_web/live/school/roll_call.ex:863
 #, elixir-autogen, elixir-format
 msgid "Modifier l'appel"
@@ -7725,12 +7720,12 @@ msgstr "Edit roll call"
 msgid "Moyenne provisoire :"
 msgstr "Provisional average:"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1165
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1214
 #, elixir-autogen, elixir-format
 msgid "Non enregistrée"
 msgstr "Not saved"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1174
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1223
 #, elixir-autogen, elixir-format
 msgid "Note entre 0 et %{max}"
 msgstr "Mark between 0 and %{max}"
@@ -7741,9 +7736,9 @@ msgid "Notes Séq. %{n}"
 msgstr "Marks Seq. %{n}"
 
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:381
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1483
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1636
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1960
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1536
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1689
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2013
 #, elixir-autogen, elixir-format
 msgid "Nouvelle évaluation"
 msgstr "New assessment"
@@ -7753,7 +7748,7 @@ msgstr "New assessment"
 msgid "Par %{name} le %{date}"
 msgstr "By %{name} on %{date}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1796
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1849
 #, elixir-autogen, elixir-format
 msgid "Raccourcis"
 msgstr "Shortcuts"
@@ -7763,12 +7758,12 @@ msgstr "Shortcuts"
 msgid "Rattrapage"
 msgstr "Make-up"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:335
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:355
 #, elixir-autogen, elixir-format
 msgid "Répartition des notes"
 msgstr "Mark distribution"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:127
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:134
 #, elixir-autogen, elixir-format
 msgid "Résultats · Séquence %{n}"
 msgstr "Results · Sequence %{n}"
@@ -7778,7 +7773,7 @@ msgstr "Results · Sequence %{n}"
 msgid "Semaine type"
 msgstr "Typical week"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2314
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2465
 #, elixir-autogen, elixir-format
 msgid "Séquence %{n} verrouillée depuis le %{date}"
 msgstr "Sequence %{n} locked since %{date}"
@@ -7790,7 +7785,7 @@ msgstr "Sequence %{n} locked since %{date}"
 msgid "Tous présents"
 msgstr "All present"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2274
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2425
 #, elixir-autogen, elixir-format
 msgid "Toutes les notes sont saisies."
 msgstr "All marks are entered."
@@ -7800,12 +7795,12 @@ msgstr "All marks are entered."
 msgid "Valider l'appel"
 msgstr "Submit roll call"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:340
+#: lib/teacher_assistant_web/live/school/courses_live.ex:351
 #, elixir-autogen, elixir-format
 msgid "coef. %{n}"
 msgstr "coef. %{n}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2232
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2285
 #, elixir-autogen, elixir-format
 msgid "ouverte"
 msgstr "open"
@@ -7815,12 +7810,12 @@ msgstr "open"
 msgid "service attendu : %{m} h"
 msgstr "expected service: %{m} h"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1799
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1852
 #, elixir-autogen, elixir-format
 msgid "élève suivant"
 msgstr "next student"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:590
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:601
 #, elixir-autogen, elixir-format
 msgid "%{count} note non enregistrée abandonnée (valeur invalide)."
 msgid_plural "%{count} notes non enregistrées abandonnées (valeurs invalides)."
@@ -7833,7 +7828,7 @@ msgstr[1] "%{count} unsaved marks dropped (invalid values)."
 msgid "La note dépasse 500 caractères."
 msgstr "The note is longer than 500 characters."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1168
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1217
 #, elixir-autogen, elixir-format
 msgid "Non enregistrée : cette évaluation manque pour sa classe"
 msgstr "Not saved: this assessment is missing for their class"
@@ -7971,7 +7966,7 @@ msgstr "Absences to justify"
 msgid "Appels aujourd'hui"
 msgstr "Roll calls today"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:741
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:747
 #, elixir-autogen, elixir-format
 msgid "Bonjour, %{name}"
 msgstr "Hello, %{name}"
@@ -8096,7 +8091,7 @@ msgstr "Student record"
 #: lib/teacher_assistant_web/live/school/council_live.ex:565
 #: lib/teacher_assistant_web/live/school/councils_live.ex:443
 #: lib/teacher_assistant_web/live/school/member_profile_components.ex:411
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:866
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:872
 #, elixir-autogen, elixir-format
 msgid "Heure"
 msgstr "Time"
@@ -8241,12 +8236,12 @@ msgstr "Marks entry Seq. %{n}"
 msgid "Saisie en retard"
 msgstr "Late marks entry"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:387
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:389
 #, elixir-autogen, elixir-format
 msgid "Séq. %{n} · close"
 msgstr "Seq. %{n} · closed"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:388
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:390
 #, elixir-autogen, elixir-format
 msgid "Séq. %{n} · en cours"
 msgstr "Seq. %{n} · in progress"
@@ -8256,12 +8251,12 @@ msgstr "Seq. %{n} · in progress"
 msgid "Séquence %{n} · clôture le %{date}"
 msgstr "Sequence %{n} · closes on %{date}"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1304
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1313
 #, elixir-autogen, elixir-format
 msgid "Séquence %{n} · clôturée le %{date}"
 msgstr "Sequence %{n} · closed on %{date}"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1297
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1306
 #, elixir-autogen, elixir-format
 msgid "Séquence %{n} · saisie jusqu'au %{date} (J-%{d})"
 msgstr "Sequence %{n} · entry until %{date} (D-%{d})"
@@ -8582,7 +8577,7 @@ msgid_plural "%{count} appels manquants aujourd'hui"
 msgstr[0] "%{count} roll call missing today"
 msgstr[1] "%{count} roll calls missing today"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1031
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1040
 #, elixir-autogen, elixir-format
 msgid "%{count} matière à compléter"
 msgid_plural "%{count} matières à compléter"
@@ -8594,14 +8589,14 @@ msgstr[1] "%{count} subjects to complete"
 msgid "%{hours} h / sem."
 msgstr "%{hours} h/wk"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:979
+#: lib/teacher_assistant_web/live/school/settings_live.ex:975
 #, elixir-autogen, elixir-format
 msgid "%{name} · 1 séquence"
 msgid_plural "%{name} · %{count} séquences"
 msgstr[0] "%{name} · 1 sequence"
 msgstr[1] "%{name} · %{count} sequences"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:974
+#: lib/teacher_assistant_web/live/school/settings_live.ex:970
 #, elixir-autogen, elixir-format
 msgid "%{name} · pas de calendrier"
 msgstr "%{name} · no calendar"
@@ -8613,7 +8608,7 @@ msgid_plural "%{count} comptes en attente de première connexion"
 msgstr[0] "1 account awaiting first sign-in"
 msgstr[1] "%{count} accounts awaiting first sign-in"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:969
+#: lib/teacher_assistant_web/live/school/settings_live.ex:965
 #, elixir-autogen, elixir-format
 msgid "1 information manquante"
 msgid_plural "%{count} informations manquantes"
@@ -8660,12 +8655,12 @@ msgstr "Shown when space is tight (headers, phone)."
 msgid "Ajouter le créneau"
 msgstr "Add the slot"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:320
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:321
 #, elixir-autogen, elixir-format
 msgid "Ajouter le type"
 msgstr "Add the type"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:88
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:89
 #, elixir-autogen, elixir-format
 msgid "Ajouter un type"
 msgstr "Add a type"
@@ -8699,20 +8694,20 @@ msgid "Années scolaires"
 msgstr "School years"
 
 #: lib/teacher_assistant_web/live/school/lesson_components.ex:105
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:709
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:715
 #: lib/teacher_assistant_web/live/school/roll_sheet_live.ex:463
 #, elixir-autogen, elixir-format
 msgid "Appel fait"
 msgstr "Roll call done"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:373
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:379
 #, elixir-autogen, elixir-format
 msgid "Appel manquant cette semaine"
 msgid_plural "Appels manquants cette semaine"
 msgstr[0] "Roll call missing this week"
 msgstr[1] "Roll calls missing this week"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:712
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:718
 #, elixir-autogen, elixir-format
 msgid "Appel à faire"
 msgstr "Roll call to do"
@@ -8722,12 +8717,12 @@ msgstr "Roll call to do"
 msgid "Appels du jour"
 msgstr "Today's roll calls"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:198
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:199
 #, elixir-autogen, elixir-format
 msgid "Après la fin de la séquence, quand aucune date limite n'est fixée."
 msgstr "After the sequence ends, when no deadline is set."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:489
+#: lib/teacher_assistant_web/live/school/settings_live.ex:485
 #, elixir-autogen, elixir-format
 msgid "Après la fin du trimestre."
 msgstr "After the term ends."
@@ -8757,7 +8752,7 @@ msgstr "No classes on Wednesday from 1 pm."
 msgid "Aucun membre ne correspond à la recherche"
 msgstr "No member matches the search"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:151
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:152
 #, elixir-autogen, elixir-format
 msgid "Aucun type d'évaluation pour l'instant."
 msgstr "No assessment types yet."
@@ -8772,7 +8767,7 @@ msgstr "No absences that day: nothing to justify."
 msgid "Aucune absence à justifier ce jour-là."
 msgstr "No absences to justify that day."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:973
+#: lib/teacher_assistant_web/live/school/settings_live.ex:969
 #, elixir-autogen, elixir-format
 msgid "Aucune année active"
 msgstr "No active year"
@@ -8787,17 +8782,17 @@ msgstr "No other class has this subject with the same teacher."
 msgid "Aucune séquence en cours à cette date : pas de totaux."
 msgstr "No sequence in progress on this date: no totals."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1626
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1679
 #, elixir-autogen, elixir-format
 msgid "Aucune évaluation pour la séquence %{n}"
 msgstr "No assessments for sequence %{n}"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:222
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:223
 #, elixir-autogen, elixir-format
 msgid "Calcul des moyennes"
 msgstr "Average calculation"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:556
+#: lib/teacher_assistant_web/live/school/settings_live.ex:552
 #, elixir-autogen, elixir-format
 msgid "Catalogue"
 msgstr "Catalog"
@@ -8807,17 +8802,17 @@ msgstr "Catalog"
 msgid "Ce cours"
 msgstr "This course"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:628
+#: lib/teacher_assistant_web/live/school/settings_live.ex:624
 #, elixir-autogen, elixir-format
 msgid "Cette matière est désactivée."
 msgstr "This subject is disabled."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2264
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2415
 #, elixir-autogen, elixir-format
 msgid "Cette séquence est verrouillée."
 msgstr "This sequence is locked."
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:223
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:224
 #, elixir-autogen, elixir-format
 msgid "Chaque choix est enregistré dès que vous le touchez."
 msgstr "Each choice is saved as soon as you touch it."
@@ -8832,12 +8827,12 @@ msgstr "Head"
 msgid "Choisir une date"
 msgstr "Choose a date"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:601
+#: lib/teacher_assistant_web/live/school/settings_live.ex:597
 #, elixir-autogen, elixir-format
 msgid "Coefficient par défaut"
 msgstr "Default coefficient"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:747
+#: lib/teacher_assistant_web/live/school/settings_live.ex:743
 #, elixir-autogen, elixir-format
 msgid "Coefficients"
 msgstr "Coefficients"
@@ -8878,7 +8873,7 @@ msgstr "Slot added."
 msgid "Créneau supprimé."
 msgstr "Slot deleted."
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:713
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:719
 #, elixir-autogen, elixir-format
 msgid "Créneau terminé, appel non fait"
 msgstr "Slot ended, roll call not done"
@@ -8903,7 +8898,7 @@ msgstr "Decision for %{name}"
 msgid "Décisions du conseil"
 msgstr "Council decisions"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:196
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:197
 #, elixir-autogen, elixir-format
 msgid "Délai de saisie (jours)"
 msgstr "Entry deadline (days)"
@@ -8957,8 +8952,8 @@ msgstr "Example: 6 h unjustified, 2 lates, 1 warning"
 msgid "Fait (nb d'absents)"
 msgstr "Done (no. absent)"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:308
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:309
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:314
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:315
 #, elixir-autogen, elixir-format
 msgid "Fermer l'appel"
 msgstr "Close the roll call"
@@ -8987,7 +8982,7 @@ msgstr "Hours per week"
 
 #: lib/teacher_assistant_web/live/school/periods_live.ex:32
 #: lib/teacher_assistant_web/live/school/periods_live.ex:53
-#: lib/teacher_assistant_web/live/school/settings_live.ex:729
+#: lib/teacher_assistant_web/live/school/settings_live.ex:725
 #, elixir-autogen, elixir-format
 msgid "Horaires des cours"
 msgstr "Class schedule"
@@ -9002,7 +8997,7 @@ msgstr "Could not save the changes."
 msgid "Injustifiées %{unjustified} · justifiées %{justified}"
 msgstr "Unjustified %{unjustified} · justified %{justified}"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:301
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:302
 #, elixir-autogen, elixir-format
 msgid "Interrogation orale, TP noté…"
 msgstr "Oral quiz, graded lab…"
@@ -9023,7 +9018,7 @@ msgid "Jour suivant"
 msgstr "Next day"
 
 #: lib/teacher_assistant_web/live/school/day_live.ex:443
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:334
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:340
 #, elixir-autogen, elixir-format
 msgid "Journée terminée"
 msgstr "Day over"
@@ -9043,12 +9038,12 @@ msgstr "Justification for the day cancelled."
 msgid "Justifier les absences du jour"
 msgstr "Justify the day's absences"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:718
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:724
 #, elixir-autogen, elixir-format
 msgid "L'appel s'ouvrira à %{time}"
 msgstr "Roll call opens at %{time}"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:854
+#: lib/teacher_assistant_web/live/school/settings_live.ex:850
 #, elixir-autogen, elixir-format
 msgid "L'établissement"
 msgstr "The school"
@@ -9068,7 +9063,7 @@ msgstr "This person has not opened the link received by email yet."
 msgid "Laissez vide pour appliquer le service par défaut de l'école."
 msgstr "Leave empty to apply the school's default workload."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:531
+#: lib/teacher_assistant_web/live/school/settings_live.ex:527
 #, elixir-autogen, elixir-format
 msgid "Le coefficient se règle ensuite par niveau dans Coefficients."
 msgstr "The coefficient is then set per level in Coefficients."
@@ -9083,7 +9078,7 @@ msgstr "The council may grant promotion from this average."
 msgid "Le logo apparaît sur les bulletins, les cartes et les impressions."
 msgstr "The logo appears on report cards, cards and printouts."
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:76
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:77
 #, elixir-autogen, elixir-format
 msgid "Le poids par défaut est repris à chaque nouvelle évaluation. Exemple : 12 (×0,5) et 14 (×1) → moyenne 13,33."
 msgstr "The default weight is reused for each new assessment. Example: 12 (×0.5) and 14 (×1) → average 13.33."
@@ -9134,13 +9129,13 @@ msgstr "Pass-by-compensation average"
 msgid "Moyennes"
 msgstr "Averages"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:102
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:103
 #, elixir-autogen, elixir-format
 msgid "Nom du type"
 msgstr "Type name"
 
 #: lib/teacher_assistant/modules.ex:130
-#: lib/teacher_assistant_web/live/school/settings_live.ex:856
+#: lib/teacher_assistant_web/live/school/settings_live.ex:852
 #, elixir-autogen, elixir-format
 msgid "Notes et bulletins"
 msgstr "Marks and report cards"
@@ -9171,7 +9166,7 @@ msgstr "No roll call"
 msgid "Pas de cours"
 msgstr "No class"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:438
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:458
 #, elixir-autogen, elixir-format
 msgid "Pas de note"
 msgstr "No mark"
@@ -9191,13 +9186,13 @@ msgstr "More actions"
 msgid "Plus d'actions sur le conseil"
 msgstr "More actions on the council"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:119
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:308
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:120
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:309
 #, elixir-autogen, elixir-format
 msgid "Poids par défaut"
 msgstr "Default weight"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:701
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:707
 #, elixir-autogen, elixir-format
 msgid "Prochain cours"
 msgstr "Next class"
@@ -9209,12 +9204,12 @@ msgstr "Profile and header"
 
 #: lib/teacher_assistant_web/live/school/official_header_live.ex:140
 #: lib/teacher_assistant_web/live/school/settings_live.ex:164
-#: lib/teacher_assistant_web/live/school/settings_live.ex:693
+#: lib/teacher_assistant_web/live/school/settings_live.ex:689
 #, elixir-autogen, elixir-format
 msgid "Profil et en-tête officiel"
 msgstr "Profile and official header"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:178
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:179
 #, elixir-autogen, elixir-format
 msgid "Proposée pour chaque nouvelle évaluation."
 msgstr "Suggested for each new assessment."
@@ -9246,9 +9241,9 @@ msgstr "Collapse"
 msgid "République, ministère, délégation, signature du chef d'établissement."
 msgstr "Republic, ministry, regional delegation, head of school's signature."
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:299
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:300
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:693
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:305
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:306
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:699
 #, elixir-autogen, elixir-format
 msgid "Saisir des notes"
 msgstr "Enter marks"
@@ -9284,17 +9279,17 @@ msgstr "Only the checked sanctions are offered."
 msgid "Suit la classe et prépare le conseil de classe."
 msgstr "Follows the class and prepares the class council."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:645
+#: lib/teacher_assistant_web/live/school/settings_live.ex:641
 #, elixir-autogen, elixir-format
 msgid "Supprimer cette matière ?"
 msgstr "Delete this subject?"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:131
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:132
 #, elixir-autogen, elixir-format
 msgid "Supprimer le type %{name}"
 msgstr "Delete the type %{name}"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:129
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:130
 #, elixir-autogen, elixir-format
 msgid "Supprimer le type « %{name} » ?"
 msgstr "Delete the type “%{name}”?"
@@ -9334,7 +9329,7 @@ msgstr "Tap a slot to edit it."
 msgid "Touchez un élève pour justifier sa journée."
 msgstr "Tap a student to justify their day."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:557
+#: lib/teacher_assistant_web/live/school/settings_live.ex:553
 #, elixir-autogen, elixir-format
 msgid "Touchez une matière pour la modifier."
 msgstr "Tap a subject to edit it."
@@ -9344,23 +9339,23 @@ msgstr "Tap a subject to edit it."
 msgid "Tous les appels sont faits"
 msgstr "All roll calls are done"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:336
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:342
 #, elixir-autogen, elixir-format
 msgid "Tous vos appels du jour sont faits."
 msgstr "All your roll calls for today are done."
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:74
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:291
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:75
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:292
 #, elixir-autogen, elixir-format
 msgid "Types d'évaluation"
 msgstr "Assessment types"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:401
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:402
 #, elixir-autogen, elixir-format
 msgid "Types enregistrés."
 msgstr "Types saved."
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:411
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:412
 #, elixir-autogen, elixir-format
 msgid "Types non enregistrés : deux types ne peuvent pas porter le même nom."
 msgstr "Types not saved: two types cannot have the same name."
@@ -9370,17 +9365,17 @@ msgstr "Types not saved: two types cannot have the same name."
 msgid "Un membre désactivé n'a plus accès à l'école. Ses notes et son historique sont conservés."
 msgstr "A deactivated member no longer has access to the school. Their marks and history are kept."
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:389
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:390
 #, elixir-autogen, elixir-format
 msgid "Un nom et un poids positif (0,5, 1, 2…) pour chaque type."
 msgstr "A name and a positive weight (0.5, 1, 2…) for each type."
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:213
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:214
 #, elixir-autogen, elixir-format
 msgid "Un nombre de jours entre 0 et 30."
 msgstr "A number of days between 0 and 30."
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:192
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:193
 #, elixir-autogen, elixir-format
 msgid "Un nombre positif, par exemple 20."
 msgstr "A positive number, for example 20."
@@ -9410,12 +9405,12 @@ msgstr "Only one repeat per cycle"
 msgid "Une affectation qui a déjà des notes ou une progression ne peut pas être retirée."
 msgstr "An assignment that already has marks or progression cannot be removed."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:627
+#: lib/teacher_assistant_web/live/school/settings_live.ex:623
 #, elixir-autogen, elixir-format
 msgid "Une matière désactivée n'est plus proposée aux classes."
 msgstr "A deactivated subject is no longer offered to classes."
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:139
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:140
 #, elixir-autogen, elixir-format
 msgid "Utilisé par 1 évaluation : il ne peut pas être supprimé."
 msgid_plural "Utilisé par %{count} évaluations : il ne peut pas être supprimé."
@@ -9438,13 +9433,13 @@ msgstr "See all %{count}"
 msgid "avec %{classes}"
 msgstr "with %{classes}"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:566
+#: lib/teacher_assistant_web/live/school/settings_live.ex:562
 #: lib/teacher_assistant_web/live/school/teachings_live.ex:241
 #, elixir-autogen, elixir-format
 msgid "coef. %{c}"
 msgstr "coef. %{c}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1989
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2042
 #, elixir-autogen, elixir-format
 msgid "ex. Devoir 1"
 msgstr "e.g. Homework 1"
@@ -9460,7 +9455,7 @@ msgstr "expires on %{date}"
 msgid "h/sem."
 msgstr "h/wk"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:205
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:206
 #: lib/teacher_assistant_web/live/school/school_life_settings_live.ex:218
 #, elixir-autogen, elixir-format
 msgid "jours"
@@ -9478,14 +9473,14 @@ msgstr "specific to the class"
 msgid "pt"
 msgstr "pt"
 
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:184
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:185
 #, elixir-autogen, elixir-format
 msgid "pts"
 msgstr "pts"
 
 #: lib/teacher_assistant_web/live/school/evaluations_live.ex:38
-#: lib/teacher_assistant_web/live/school/evaluations_live.ex:62
-#: lib/teacher_assistant_web/live/school/settings_live.ex:756
+#: lib/teacher_assistant_web/live/school/evaluations_live.ex:63
+#: lib/teacher_assistant_web/live/school/settings_live.ex:752
 #, elixir-autogen, elixir-format
 msgid "Évaluations et moyennes"
 msgstr "Assessments and averages"
@@ -9579,7 +9574,7 @@ msgid "Faut-il un ordinateur ?"
 msgstr "Do we need a computer?"
 
 #: lib/teacher_assistant/modules.ex:134
-#: lib/teacher_assistant_web/live/school/settings_live.ex:936
+#: lib/teacher_assistant_web/live/school/settings_live.ex:932
 #, elixir-autogen, elixir-format
 msgid "Frais de scolarité"
 msgstr "School fees"
@@ -10021,14 +10016,14 @@ msgstr "Room saved."
 msgid "Salle informatique"
 msgstr "Computer room"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:621
+#: lib/teacher_assistant_web/live/school/settings_live.ex:617
 #, elixir-autogen, elixir-format
 msgid "Salle par défaut"
 msgstr "Default room"
 
 #: lib/teacher_assistant_web/live/school/rooms_live.ex:20
 #: lib/teacher_assistant_web/live/school/rooms_live.ex:182
-#: lib/teacher_assistant_web/live/school/settings_live.ex:801
+#: lib/teacher_assistant_web/live/school/settings_live.ex:797
 #, elixir-autogen, elixir-format
 msgid "Salles"
 msgstr "Rooms"
@@ -10316,7 +10311,7 @@ msgstr "Payment not saved."
 #: lib/teacher_assistant_web/live/school/fees_live.ex:505
 #: lib/teacher_assistant_web/live/school/fees_live.ex:506
 #: lib/teacher_assistant_web/live/school/fees_overview_live.ex:62
-#: lib/teacher_assistant_web/live/school/settings_live.ex:702
+#: lib/teacher_assistant_web/live/school/settings_live.ex:698
 #: lib/teacher_assistant_web/spaces.ex:585
 #, elixir-autogen, elixir-format
 msgid "Paramètres des frais"
@@ -10974,13 +10969,13 @@ msgid "Colonne visa de l'enseignant"
 msgstr "Teacher's signature column"
 
 #: lib/teacher_assistant_web/live/teacher/marks_live.ex:436
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1208
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1257
 #, elixir-autogen, elixir-format
 msgid "Compétence non enregistrée."
 msgstr "Competence not saved."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2019
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2211
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2072
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2264
 #, elixir-autogen, elixir-format
 msgid "Compétence évaluée (séquence %{n})"
 msgstr "Competence assessed (sequence %{n})"
@@ -11161,7 +11156,7 @@ msgstr "school year over"
 msgid "inscrit(e) cette année"
 msgstr "enrolled this year"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1612
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1665
 #, elixir-autogen, elixir-format
 msgid "Écrivez la compétence évaluée — elle figure sur le bulletin"
 msgstr "Write the competence assessed — it is printed on the report card"
@@ -11236,7 +11231,7 @@ msgstr "Issue the warnings"
 msgid "Émis par : %{name}"
 msgstr "Issued by: %{name}"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1198
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1200
 #, elixir-autogen, elixir-format
 msgid "Ce fichier n'est pas une image PNG ou JPEG."
 msgstr "This file is not a PNG or JPEG image."
@@ -11462,27 +11457,27 @@ msgstr "Secondary schools · Cameroon"
 msgid "Ouverture de votre établissement…"
 msgstr "Opening your school…"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:769
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:863
 #, elixir-autogen, elixir-format
 msgid "Cette évaluation a déjà des notes : effacez-les avant de la supprimer."
 msgstr "This assessment already has marks: clear them before deleting it."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:776
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:870
 #, elixir-autogen, elixir-format
 msgid "Impossible de supprimer l'évaluation."
 msgstr "Could not delete the assessment."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2295
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2446
 #, elixir-autogen, elixir-format
 msgid "Supprimer l'évaluation « %{label} » ?"
 msgstr "Delete the assessment “%{label}”?"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2299
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2450
 #, elixir-autogen, elixir-format
 msgid "Supprimer l'évaluation « %{label} » de toutes les classes du cours ?"
 msgstr "Delete the assessment “%{label}” from every class of the course?"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:761
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:855
 #, elixir-autogen, elixir-format
 msgid "Évaluation supprimée."
 msgstr "Assessment deleted."
@@ -11554,14 +11549,14 @@ msgstr "%{average} average"
 msgid "%{rate} de réussite"
 msgstr "%{rate} pass rate"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2261
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2398
 #, elixir-autogen, elixir-format
 msgid "La saisie de cette séquence n'est pas encore ouverte."
 msgstr "Mark entry for this sequence is not open yet."
 
 #: lib/teacher_assistant_web/live/school/day_live.ex:683
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2231
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:148
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2284
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:161
 #, elixir-autogen, elixir-format
 msgid "à venir"
 msgstr "upcoming"
@@ -11615,7 +11610,7 @@ msgstr "Roll call taken in the app"
 msgid "Appel sur feuille"
 msgstr "Paper roll call"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:714
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:720
 #, elixir-autogen, elixir-format
 msgid "Appel sur la feuille, à saisir"
 msgstr "Roll call on paper, to type in"
@@ -11642,8 +11637,8 @@ msgid "Cliquez une case : vide → A → R. Cochez « Appel fait » quand le vis
 msgstr "Click a cell: empty → A → R (late). Tick “Roll call done” when the teacher's initials are there."
 
 #: lib/teacher_assistant_web/live/school/day_live.ex:806
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:705
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:715
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:711
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:721
 #: lib/teacher_assistant_web/live/school/roll_sheet_live.ex:472
 #: lib/teacher_assistant_web/live/school/roll_sheet_live.ex:473
 #, elixir-autogen, elixir-format
@@ -11740,7 +11735,7 @@ msgstr "Next week"
 #: lib/teacher_assistant_web/live/school/day_live.ex:616
 #: lib/teacher_assistant_web/live/school/day_live.ex:765
 #: lib/teacher_assistant_web/live/school/lesson_components.ex:121
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:704
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:710
 #, elixir-autogen, elixir-format
 msgid "Sur feuille"
 msgstr "On paper"
@@ -11773,29 +11768,29 @@ msgid_plural "%{count} cours sans compétence"
 msgstr[0] "%{count} course without a competence"
 msgstr[1] "%{count} courses without a competence"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:297
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1154
+#: lib/teacher_assistant_web/live/school/courses_live.ex:308
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1163
 #, elixir-autogen, elixir-format
 msgid "Compétence"
 msgstr "Competence"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:356
+#: lib/teacher_assistant_web/live/school/courses_live.ex:367
 #, elixir-autogen, elixir-format
 msgid "Compétence Séq. %{n} : à saisir"
 msgstr "Seq. %{n} competence: to enter"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:358
+#: lib/teacher_assistant_web/live/school/courses_live.ex:369
 #, elixir-autogen, elixir-format
 msgid "Compétence Séq. %{n} ✓"
 msgstr "Seq. %{n} competence ✓"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1054
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1233
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1063
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1242
 #, elixir-autogen, elixir-format
 msgid "compétence à saisir"
 msgstr "competence to enter"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1158
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1167
 #, elixir-autogen, elixir-format
 msgid "à saisir"
 msgstr "to enter"
@@ -12805,7 +12800,7 @@ msgid "Service"
 msgstr "Workload"
 
 #: lib/teacher_assistant_web/live/school/members_live.ex:156
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:864
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:873
 #, elixir-autogen, elixir-format
 msgid "Sélectionner %{name}"
 msgstr "Select %{name}"
@@ -12822,14 +12817,14 @@ msgid_plural "%{count} notes à corriger (%{names})"
 msgstr[0] "%{count} mark to correct (%{names})"
 msgstr[1] "%{count} marks to correct (%{names})"
 
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:555
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:557
 #, elixir-autogen, elixir-format
 msgid "%{count} restant dans %{class}"
 msgid_plural "%{count} restants dans %{class}"
 msgstr[0] "%{count} left in %{class}"
 msgstr[1] "%{count} left in %{class}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:522
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:524
 #, elixir-autogen, elixir-format
 msgid "%{done}/%{total} saisies"
 msgstr "%{done}/%{total} entered"
@@ -12839,18 +12834,18 @@ msgstr "%{done}/%{total} entered"
 msgid "%{label} · sur %{max}"
 msgstr "%{label} · out of %{max}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1822
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1875
 #, elixir-autogen, elixir-format
 msgid "%{total} saisies"
 msgstr "%{total} entered"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:424
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1912
+#: lib/teacher_assistant_web/live/school/courses_live.ex:443
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1965
 #, elixir-autogen, elixir-format
 msgid "0 éval."
 msgstr "0 assess."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1806
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1859
 #, elixir-autogen, elixir-format
 msgid "12,5 ou 12.5"
 msgstr "12,5 or 12.5"
@@ -12861,84 +12856,84 @@ msgid "Aller à la prochaine note vide"
 msgstr "Go to the next empty mark"
 
 #: lib/teacher_assistant_web/live/school/roll_call.ex:686
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1491
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1544
 #, elixir-autogen, elixir-format
 msgid "Aller à une classe"
 msgstr "Go to a class"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1808
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1861
 #, elixir-autogen, elixir-format
 msgid "Chaque note est enregistrée dès que vous quittez la case."
 msgstr "Each mark is saved as soon as you leave its box."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1893
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1946
 #, elixir-autogen, elixir-format
 msgid "Classe ou cours (ex. 6ème)"
 msgstr "Class or course (e.g. 6ème)"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2158
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2211
 #, elixir-autogen, elixir-format
 msgid "Clôture %{date}"
 msgstr "Closes %{date}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2161
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2214
 #, elixir-autogen, elixir-format
 msgid "Clôture %{date} · %{left}"
 msgstr "Closes %{date} · %{left}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1556
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1609
 #, elixir-autogen, elixir-format
 msgid "Compétence : %{text}"
 msgstr "Competence: %{text}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1557
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1610
 #, elixir-autogen, elixir-format
 msgid "Compétence à renseigner — elle figure sur le bulletin"
 msgstr "Competence to fill in — it is printed on the report card"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1942
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2192
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1995
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2245
 #, elixir-autogen, elixir-format
 msgid "Compétence évaluée"
 msgstr "Competence assessed"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:657
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2148
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:663
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2201
 #, elixir-autogen, elixir-format
 msgid "Cours groupé"
 msgstr "Combined course"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2067
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2120
 #, elixir-autogen, elixir-format
 msgid "Créer et commencer la saisie"
 msgstr "Create and start entering"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2268
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2419
 #, elixir-autogen, elixir-format
 msgid "Créez la première : son type, un nom (« Devoir 1 »), la note maximale. La liste des élèves s'affiche ensuite pour la saisie."
 msgstr "Create the first one: its type, a name (“Homework 1”), the maximum mark. The student list then appears for mark entry."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:970
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1037
 #, elixir-autogen, elixir-format
 msgid "Des notes déjà saisies dépassent ce barème : corrigez-les d'abord."
 msgstr "Marks already entered are above this maximum: correct them first."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:924
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:991
 #, elixir-autogen, elixir-format
 msgid "Donnez un nom à l'évaluation."
 msgstr "Give the assessment a name."
 
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:601
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:603
 #, elixir-autogen, elixir-format
 msgid "Effacer"
 msgstr "Delete"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1946
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1999
 #, elixir-autogen, elixir-format
 msgid "Elle figure sur le bulletin, une par séquence."
 msgstr "It is printed on the report card, one per sequence."
 
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:612
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:614
 #, elixir-autogen, elixir-format
 msgid "Enregistrer et passer à l'élève suivant"
 msgstr "Save and go to the next student"
@@ -12949,17 +12944,17 @@ msgstr "Save and go to the next student"
 msgid "Enregistrée"
 msgstr "Saved"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:932
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:999
 #, elixir-autogen, elixir-format
 msgid "Le barème doit être un nombre positif (ex. 20)."
 msgstr "The maximum must be a positive number (e.g. 20)."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2100
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2153
 #, elixir-autogen, elixir-format
 msgid "Le changement vaut pour toutes les classes du cours."
 msgstr "The change applies to every class of the course."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2004
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2057
 #, elixir-autogen, elixir-format
 msgid "Le nom se remplit d'après le type ; modifiable."
 msgstr "The name follows the type; you can change it."
@@ -12969,44 +12964,44 @@ msgstr "The name follows the type; you can change it."
 msgid "Marquer absent"
 msgstr "Mark absent"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2076
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2129
 #, elixir-autogen, elixir-format
 msgid "Modifier l'évaluation"
 msgstr "Edit the assessment"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1829
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1882
 #, elixir-autogen, elixir-format
 msgid "Moy. prov."
 msgstr "Prov. avg."
 
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:399
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1996
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2090
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2049
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2143
 #, elixir-autogen, elixir-format
 msgid "Noté sur"
 msgstr "Out of"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1457
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1510
 #, elixir-autogen, elixir-format
 msgid "Nouvelle"
 msgstr "New"
 
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:551
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:553
 #, elixir-autogen, elixir-format
 msgid "N° %{n}"
 msgstr "No. %{n}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1584
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1637
 #, elixir-autogen, elixir-format
 msgid "Options de l'évaluation"
 msgstr "Assessment options"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2248
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2301
 #, elixir-autogen, elixir-format
 msgid "Ouverte · %{deadline}"
 msgstr "Open · %{deadline}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:597
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:599
 #, elixir-autogen, elixir-format
 msgid "Pavé de saisie"
 msgstr "Keypad"
@@ -13016,12 +13011,12 @@ msgstr "Keypad"
 msgid "Plus d'options pour %{name}"
 msgstr "More options for %{name}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1888
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1941
 #, elixir-autogen, elixir-format
 msgid "Rechercher un cours"
 msgstr "Search for a course"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1592
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1645
 #, elixir-autogen, elixir-format
 msgid "Renommer ou changer le barème"
 msgstr "Rename or change the maximum"
@@ -13032,7 +13027,7 @@ msgid "Retirer l'absence"
 msgstr "Remove the absence"
 
 #: lib/teacher_assistant_web/components/teaching_nav.ex:41
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1304
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1347
 #, elixir-autogen, elixir-format
 msgid "Retour à Mes cours"
 msgstr "Back to My courses"
@@ -13042,14 +13037,14 @@ msgstr "Back to My courses"
 msgid "Revenir à la liste"
 msgstr "Back to the list"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1855
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1908
 #, elixir-autogen, elixir-format
 msgid "Saisir la note manquante"
 msgid_plural "Saisir les %{count} notes manquantes"
 msgstr[0] "Enter the missing mark"
 msgstr[1] "Enter the %{count} missing marks"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1882
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1935
 #, elixir-autogen, elixir-format
 msgid "Saisir les notes de…"
 msgstr "Enter marks for…"
@@ -13059,35 +13054,35 @@ msgstr "Enter marks for…"
 msgid "Tout est enregistré · %{time}"
 msgstr "Everything is saved · %{time}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:927
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:994
 #, elixir-autogen, elixir-format
 msgid "Une autre évaluation de la séquence porte déjà ce nom."
 msgstr "Another assessment of the sequence already has this name."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2240
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2293
 #, elixir-autogen, elixir-format
 msgid "Verrouillée"
 msgstr "Locked"
 
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:606
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:608
 #, elixir-autogen, elixir-format
 msgid "Virgule"
 msgstr "Comma"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1804
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1857
 #, elixir-autogen, elixir-format
 msgid "absence justifiée"
 msgstr "excused absence"
 
 #: lib/teacher_assistant_web/live/school/day_live.ex:502
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1803
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1856
 #, elixir-autogen, elixir-format
 msgid "absent"
 msgid_plural "absents"
 msgstr[0] "absent"
 msgstr[1] ""
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1800
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1853
 #, elixir-autogen, elixir-format
 msgid "précédent"
 msgstr "previous"
@@ -13097,33 +13092,33 @@ msgstr "previous"
 msgid "saisies"
 msgstr "entered"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2202
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2255
 #, elixir-autogen, elixir-format
 msgid "À renseigner — figure sur le bulletin"
 msgstr "To fill in — printed on the report card"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2243
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2296
 #, elixir-autogen, elixir-format
 msgid "À venir · la saisie ouvre le %{date}"
 msgstr "Upcoming · entry opens on %{date}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:546
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:548
 #, elixir-autogen, elixir-format
 msgid "Élève en cours"
 msgstr "Current student"
 
-#: lib/teacher_assistant_web/live/teacher/marks_components.ex:608
+#: lib/teacher_assistant_web/live/teacher/marks_components.ex:610
 #, elixir-autogen, elixir-format
 msgid "Élève précédent"
 msgstr "Previous student"
 
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:760
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1696
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1749
 #, elixir-autogen, elixir-format
 msgid "État"
 msgstr "Status"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:962
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1029
 #, elixir-autogen, elixir-format
 msgid "Évaluation modifiée."
 msgstr "Assessment updated."
@@ -13212,7 +13207,7 @@ msgid_plural "%{count} expirés"
 msgstr[0] "%{count} expired"
 msgstr[1] "%{count} expired"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:518
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:527
 #, elixir-autogen, elixir-format
 msgid "%{count} note saisie"
 msgid_plural "%{count} notes saisies"
@@ -13226,14 +13221,14 @@ msgid_plural "%{count} types de frais"
 msgstr[0] "%{count} fee type"
 msgstr[1] "%{count} fee types"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:525
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:534
 #, elixir-autogen, elixir-format
 msgid "%{count} à relancer"
 msgid_plural "%{count} à relancer"
 msgstr[0] "%{count} to remind"
 msgstr[1] "%{count} to remind"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:986
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:995
 #, elixir-autogen, elixir-format
 msgid "%{count} à saisir"
 msgid_plural "%{count} à saisir"
@@ -13272,19 +13267,19 @@ msgstr "+ Other"
 msgid "Ajuster une classe"
 msgstr "Adjust a class"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:847
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:856
 #, elixir-autogen, elixir-format
 msgid "Aucun enseignant ne correspond."
 msgstr "No teacher matches."
 
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:766
 #: lib/teacher_assistant_web/live/school/councils_live.ex:311
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1016
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1025
 #, elixir-autogen, elixir-format
 msgid "Aucune classe ne correspond."
 msgstr "No class matches."
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:939
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:948
 #, elixir-autogen, elixir-format
 msgid "Aucune matière ne correspond."
 msgstr "No subject matches."
@@ -13311,7 +13306,7 @@ msgstr[1] "Classes without a form master"
 msgid "Cochez ceux que l'établissement perçoit."
 msgstr "Tick the ones the school collects."
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:929
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:938
 #, elixir-autogen, elixir-format
 msgid "Complets"
 msgstr "Complete"
@@ -13328,13 +13323,13 @@ msgid_plural "Comptes jamais connectés"
 msgstr[0] "Account never signed in"
 msgstr[1] "Accounts never signed in"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1010
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:1019
 #, elixir-autogen, elixir-format
 msgid "Compétence à saisir"
 msgstr "Competence to write"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:839
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:931
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:848
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:940
 #, elixir-autogen, elixir-format
 msgid "Compétences"
 msgstr "Competences"
@@ -13354,18 +13349,18 @@ msgstr "%{class} council"
 msgid "Continuer la mise en place"
 msgstr "Continue the setup"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:837
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:928
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:846
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:937
 #, elixir-autogen, elixir-format
 msgid "Cours commencés"
 msgstr "Courses started"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:542
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:551
 #, elixir-autogen, elixir-format
 msgid "Cours relancés"
 msgstr "Courses reminded"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:529
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:538
 #, elixir-autogen, elixir-format
 msgid "Cours sans compétence"
 msgstr "Courses without a competence"
@@ -13380,12 +13375,12 @@ msgstr "Lesson under way"
 msgid "Créneaux du jour"
 msgstr "Today's lessons"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:584
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:593
 #, elixir-autogen, elixir-format
 msgid "Enseignant, classe ou matière"
 msgstr "Teacher, class or subject"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:522
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:531
 #, elixir-autogen, elixir-format
 msgid "Enseignants ayant commencé"
 msgstr "Teachers who have started"
@@ -13451,12 +13446,12 @@ msgstr "Mean of each level's courses; the per-class detail is in the tracking pa
 msgid "Ordre de paiement et noms"
 msgstr "Payment order and names"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:672
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:681
 #, elixir-autogen, elixir-format
 msgid "Par classe"
 msgstr "By class"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:671
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:680
 #, elixir-autogen, elixir-format
 msgid "Par enseignant"
 msgstr "By teacher"
@@ -13466,7 +13461,7 @@ msgstr "By teacher"
 msgid "Par exemple 3 tranches : rentrée, janvier, avril. Chaque tranche dit quelle part du total chaque élève doit avoir payée à sa date (cumulée) ; les retards se calculent à partir de ces dates."
 msgstr "For example 3 instalments: back to school, January, April. Each says what share of the total every student must have paid by its date (cumulative); arrears are computed from these dates."
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:673
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:682
 #, elixir-autogen, elixir-format
 msgid "Par matière"
 msgstr "By subject"
@@ -13543,12 +13538,12 @@ msgstr "Published"
 msgid "Publiées"
 msgstr "Published"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:586
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:595
 #, elixir-autogen, elixir-format
 msgid "Rechercher"
 msgstr "Search"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:555
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:564
 #, elixir-autogen, elixir-format
 msgid "Regrouper par"
 msgstr "Group by"
@@ -13560,12 +13555,12 @@ msgid_plural "Relancer les %{count} appels non faits"
 msgstr[0] "Remind the missed roll call"
 msgstr[1] "Remind the %{count} missed roll calls"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:658
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:667
 #, elixir-autogen, elixir-format
 msgid "Relancer la sélection · %{n}"
 msgstr "Remind selection · %{n}"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:880
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:889
 #, elixir-autogen, elixir-format
 msgid "Relancé aujourd'hui ✓"
 msgstr "Reminded today ✓"
@@ -13580,17 +13575,17 @@ msgstr "Seq. %{n} entry by level"
 msgid "Saisir la feuille d'appel · %{class}"
 msgstr "Type in the roll sheet · %{class}"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:459
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:468
 #, elixir-autogen, elixir-format
 msgid "Suivi de la saisie"
 msgstr "Entry tracking"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:832
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:841
 #, elixir-autogen, elixir-format
 msgid "Sélectionner tous les enseignants à relancer"
 msgstr "Select every teacher to remind"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:389
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:391
 #, elixir-autogen, elixir-format
 msgid "Séq. %{n} · à venir"
 msgstr "Seq. %{n} · upcoming"
@@ -13620,12 +13615,12 @@ msgstr "Held"
 msgid "Tous les appels de ce cours sont faits."
 msgstr "Every roll call of this lesson is done."
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:886
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:895
 #, elixir-autogen, elixir-format
 msgid "Tout est saisi ✓"
 msgstr "All entered ✓"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:983
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:992
 #, elixir-autogen, elixir-format
 msgid "Toutes ✓"
 msgstr "All ✓"
@@ -13680,18 +13675,18 @@ msgstr "blocks report cards and councils"
 msgid "bulletins de séquence en consultation, jamais publiés"
 msgstr "sequence report cards are for viewing, never published"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:537
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:546
 #, elixir-autogen, elixir-format
 msgid "bulletins sans APC"
 msgstr "report cards without CBA"
 
 #: lib/teacher_assistant_web/live/school/dashboard_live.ex:431
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:433
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:439
 #, elixir-autogen, elixir-format
 msgid "clôture des notes le %{date}"
 msgstr "marks close on %{date}"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:536
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:545
 #, elixir-autogen, elixir-format
 msgid "compétence APC de la séquence"
 msgstr "the sequence's CBA competence"
@@ -13723,7 +13718,7 @@ msgid_plural "dans %{count} classes"
 msgstr[0] "in %{count} class"
 msgstr[1] "in %{count} classes"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:545
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:554
 #, elixir-autogen, elixir-format
 msgid "dont %{count} aujourd'hui"
 msgid_plural "dont %{count} aujourd'hui"
@@ -13750,7 +13745,7 @@ msgstr "marks closed on %{date}"
 msgid "professeur principal"
 msgstr "form master"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:947
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:956
 #, elixir-autogen, elixir-format
 msgid "sans enseignant"
 msgstr "no teacher"
@@ -13776,7 +13771,7 @@ msgstr "every class is published"
 msgid "varie"
 msgstr "varies"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:516
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:525
 #, elixir-autogen, elixir-format
 msgid "Évaluations créées"
 msgstr "Assessments created"
@@ -14045,7 +14040,7 @@ msgstr "%{name} is now the class's form master."
 msgid "%{rate} % saisi"
 msgstr "%{rate} % entered"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:947
+#: lib/teacher_assistant_web/live/school/settings_live.ex:943
 #, elixir-autogen, elixir-format
 msgid "%{state} · imprimées sur chaque bulletin"
 msgstr "%{state} · printed on every report card"
@@ -14113,12 +14108,12 @@ msgid_plural "Approuver les %{count} demandes motivées par une erreur de saisie
 msgstr[0] "Approve the request made for a typing error? The decision is logged."
 msgstr[1] "Approve the %{count} requests made for a typing error? Each decision is logged."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:765
+#: lib/teacher_assistant_web/live/school/settings_live.ex:761
 #, elixir-autogen, elixir-format
 msgid "Appréciations et distinctions"
 msgstr "Comments and distinctions"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:792
+#: lib/teacher_assistant_web/live/school/settings_live.ex:788
 #, elixir-autogen, elixir-format
 msgid "Assiduité et discipline"
 msgstr "Attendance and discipline"
@@ -14138,22 +14133,22 @@ msgstr "No parent contact"
 msgid "Aucun réglage ne correspond à « %{q} »."
 msgstr "No setting matches « %{q} »."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:885
+#: lib/teacher_assistant_web/live/school/settings_live.ex:881
 #, elixir-autogen, elixir-format
 msgid "Aucun type"
 msgstr "No type"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:937
+#: lib/teacher_assistant_web/live/school/settings_live.ex:933
 #, elixir-autogen, elixir-format
 msgid "Aucun type de frais · l'encaissement s'active ensuite"
 msgstr "No fee type · payments open once there is one"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:855
+#: lib/teacher_assistant_web/live/school/settings_live.ex:851
 #, elixir-autogen, elixir-format
 msgid "Calendrier"
 msgstr "Calendar"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:820
+#: lib/teacher_assistant_web/live/school/settings_live.ex:816
 #, elixir-autogen, elixir-format
 msgid "Ce que chaque rôle peut voir et faire"
 msgstr "What each role can see and do"
@@ -14183,17 +14178,17 @@ msgstr "Previous class: %{label}"
 msgid "Classe suivante : %{label}"
 msgstr "Next class: %{label}"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:926
+#: lib/teacher_assistant_web/live/school/settings_live.ex:922
 #, elixir-autogen, elixir-format
 msgid "Compléter"
 msgstr "Complete"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:938
+#: lib/teacher_assistant_web/live/school/settings_live.ex:934
 #, elixir-autogen, elixir-format
 msgid "Configurer"
 msgstr "Set up"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:720
+#: lib/teacher_assistant_web/live/school/settings_live.ex:716
 #, elixir-autogen, elixir-format
 msgid "Congés et jours fériés"
 msgstr "Holidays and public holidays"
@@ -14273,17 +14268,17 @@ msgstr "Print…"
 msgid "Journal des notes · %{entries}, %{locks}"
 msgstr "Marks log · %{entries}, %{locks}"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:730
+#: lib/teacher_assistant_web/live/school/settings_live.ex:726
 #, elixir-autogen, elixir-format
 msgid "Jours de classe, créneaux, récréations"
 msgstr "School days, periods, breaks"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:721
+#: lib/teacher_assistant_web/live/school/settings_live.ex:717
 #, elixir-autogen, elixir-format
 msgid "Jours sans cours, exclus des appels"
 msgstr "Days without lessons, left out of roll calls"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:739
+#: lib/teacher_assistant_web/live/school/settings_live.ex:735
 #, elixir-autogen, elixir-format
 msgid "Le catalogue et le groupe de chaque matière sur le bulletin"
 msgstr "The catalogue and each subject's group on the report card"
@@ -14294,17 +14289,17 @@ msgstr "The catalogue and each subject's group on the report card"
 msgid "Marquer notifié"
 msgstr "Mark as told"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:766
+#: lib/teacher_assistant_web/live/school/settings_live.ex:762
 #, elixir-autogen, elixir-format
 msgid "Mentions, tableau d'honneur, avertissements"
 msgstr "Mentions, honour roll, warnings"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:775
+#: lib/teacher_assistant_web/live/school/settings_live.ex:771
 #, elixir-autogen, elixir-format
 msgid "Mise en page, blocs affichés"
 msgstr "Layout, blocks shown"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:694
+#: lib/teacher_assistant_web/live/school/settings_live.ex:690
 #, elixir-autogen, elixir-format
 msgid "Nom, coordonnées, logo, en-tête des documents imprimés"
 msgstr "Name, contact details, logo, header of printed documents"
@@ -14320,12 +14315,12 @@ msgstr "Note for the teacher"
 msgid "Notes verrouillées · chaque décision est tracée"
 msgstr "Locked marks · every decision is logged"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:748
+#: lib/teacher_assistant_web/live/school/settings_live.ex:744
 #, elixir-autogen, elixir-format
 msgid "Par niveau et par série"
 msgstr "By level and stream"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:783
+#: lib/teacher_assistant_web/live/school/settings_live.ex:779
 #, elixir-autogen, elixir-format
 msgid "Passage en classe supérieure"
 msgstr "Promotion to the next class"
@@ -14335,12 +14330,12 @@ msgstr "Promotion to the next class"
 msgid "Prépare le conseil de classe · requis pour les bulletins"
 msgstr "Prepares the class council · required for report cards"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:878
+#: lib/teacher_assistant_web/live/school/settings_live.ex:874
 #, elixir-autogen, elixir-format
 msgid "Préparer %{year}"
 msgstr "Prepare %{year}"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:811
+#: lib/teacher_assistant_web/live/school/settings_live.ex:807
 #, elixir-autogen, elixir-format
 msgid "Qui enseigne quoi, dans quelle classe"
 msgstr "Who teaches what, in which class"
@@ -14370,22 +14365,22 @@ msgstr "Nothing to settle for this class."
 msgid "Réglages de l'année %{year}"
 msgstr "Settings for %{year}"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:819
+#: lib/teacher_assistant_web/live/school/settings_live.ex:815
 #, elixir-autogen, elixir-format
 msgid "Rôles et accès"
 msgstr "Roles and access"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:802
+#: lib/teacher_assistant_web/live/school/settings_live.ex:798
 #, elixir-autogen, elixir-format
 msgid "Salles, laboratoires, ateliers"
 msgstr "Rooms, labs, workshops"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:793
+#: lib/teacher_assistant_web/live/school/settings_live.ex:789
 #, elixir-autogen, elixir-format
 msgid "Seuils d'absence, barème de conduite"
 msgstr "Absence thresholds, conduct scale"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:784
+#: lib/teacher_assistant_web/live/school/settings_live.ex:780
 #, elixir-autogen, elixir-format
 msgid "Seuils et décisions par niveau"
 msgstr "Thresholds and decisions by level"
@@ -14395,22 +14390,22 @@ msgstr "Thresholds and decisions by level"
 msgid "Toutes les familles sont prévenues."
 msgstr "Every family has been told."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:712
+#: lib/teacher_assistant_web/live/school/settings_live.ex:708
 #, elixir-autogen, elixir-format
 msgid "Trimestres, séquences, dates limites de saisie"
 msgstr "Terms, sequences, entry deadlines"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:757
+#: lib/teacher_assistant_web/live/school/settings_live.ex:753
 #, elixir-autogen, elixir-format
 msgid "Types d'évaluation, barème, calcul des moyennes"
 msgstr "Assessment types, scale, how averages are computed"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:703
+#: lib/teacher_assistant_web/live/school/settings_live.ex:699
 #, elixir-autogen, elixir-format
 msgid "Types de frais, montants par classe, tranches, reliquats"
 msgstr "Fee types, amounts per class, instalments, arrears"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:857
+#: lib/teacher_assistant_web/live/school/settings_live.ex:853
 #, elixir-autogen, elixir-format
 msgid "Vie scolaire et organisation"
 msgstr "School life and organisation"
@@ -14482,28 +14477,28 @@ msgstr[1] "alert threshold %{count} unjustified hours"
 msgid "À régler pour cette classe"
 msgstr "To settle for this class"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:496
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:502
 #, elixir-autogen, elixir-format
 msgid "%{count} cours sans évaluation"
 msgid_plural "%{count} cours sans évaluation"
 msgstr[0] "%{count} course without an assessment"
 msgstr[1] "%{count} courses without an assessment"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:498
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:504
 #, elixir-autogen, elixir-format
 msgid "%{count} en cours"
 msgid_plural "%{count} en cours"
 msgstr[0] "%{count} in progress"
 msgstr[1] "%{count} in progress"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:191
+#: lib/teacher_assistant_web/live/school/courses_live.ex:202
 #, elixir-autogen, elixir-format
 msgid "%{count} él."
 msgid_plural "%{count} él."
 msgstr[0] "%{count} st."
 msgstr[1] "%{count} st."
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:551
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:557
 #, elixir-autogen, elixir-format
 msgid "%{count} évaluation"
 msgid_plural "%{count} évaluations"
@@ -14520,15 +14515,15 @@ msgstr "%{n} l."
 msgid "%{n}e heure"
 msgstr "hour %{n}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:410
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:430
 #, elixir-autogen, elixir-format
 msgid "A → Z"
 msgstr "A → Z"
 
 #: lib/teacher_assistant_web/live/school/attendance_live.ex:108
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:781
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:784
 #: lib/teacher_assistant_web/live/school/my_day_live.ex:787
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:790
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:793
 #, elixir-autogen, elixir-format
 msgid "Appel · %{what}"
 msgstr "Roll call · %{what}"
@@ -14538,12 +14533,12 @@ msgstr "Roll call · %{what}"
 msgid "Après la clôture des notes"
 msgstr "After marks close"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:306
+#: lib/teacher_assistant_web/live/school/courses_live.ex:317
 #, elixir-autogen, elixir-format
 msgid "Aucun cours dans ce filtre."
 msgstr "No course in this filter."
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:548
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:554
 #, elixir-autogen, elixir-format
 msgid "Aucune évaluation"
 msgstr "No assessment"
@@ -14553,18 +14548,18 @@ msgstr "No assessment"
 msgid "Changer"
 msgstr "Change"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:390
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:393
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:410
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:413
 #, elixir-autogen, elixir-format
 msgid "Classement"
 msgstr "Ranking"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:554
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:560
 #, elixir-autogen, elixir-format
 msgid "Continuer la saisie"
 msgstr "Continue entering"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:553
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:559
 #, elixir-autogen, elixir-format
 msgid "Créer une évaluation"
 msgstr "Create an assessment"
@@ -14575,7 +14570,7 @@ msgstr "Create an assessment"
 msgid "Envoyer au censeur"
 msgstr "Send to the vice-principal"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:858
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:864
 #: lib/teacher_assistant_web/live/school/my_timetable_live.ex:196
 #, elixir-autogen, elixir-format
 msgid "Jour"
@@ -14592,14 +14587,14 @@ msgid "Mes demandes"
 msgstr "My requests"
 
 #: lib/teacher_assistant_web/components/bulletin_timeline.ex:47
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:477
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:513
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:517
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:483
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:519
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:523
 #, elixir-autogen, elixir-format
 msgid "Notes de la séquence %{n}"
 msgstr "Sequence %{n} marks"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:288
+#: lib/teacher_assistant_web/live/school/courses_live.ex:299
 #, elixir-autogen, elixir-format
 msgid "Notes à saisir"
 msgstr "Marks to enter"
@@ -14609,27 +14604,22 @@ msgstr "Marks to enter"
 msgid "Nouvelle note"
 msgstr "New mark"
 
-#: lib/teacher_assistant_web/components/bulletin_timeline.ex:70
+#: lib/teacher_assistant_web/components/bulletin_timeline.ex:72
 #, elixir-autogen, elixir-format
 msgid "Ouvertes jusqu'au %{date}"
 msgstr "Open until %{date}"
-
-#: lib/teacher_assistant_web/components/bulletin_timeline.ex:61
-#, elixir-autogen, elixir-format
-msgid "Ouvertes à partir du %{date}"
-msgstr "Open from %{date}"
 
 #: lib/teacher_assistant_web/components/bulletin_timeline.ex:40
 #, elixir-autogen, elixir-format
 msgid "Par l'administration"
 msgstr "By the administration"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:458
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:478
 #, elixir-autogen, elixir-format
 msgid "Pas encore de notes dans cette séquence"
 msgstr "No marks in this sequence yet"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:451
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:471
 #, elixir-autogen, elixir-format
 msgid "Pas encore de séquences — configurez d'abord l'année scolaire."
 msgstr "No sequences yet — set up the school year first."
@@ -14640,28 +14630,28 @@ msgid "Publication des bulletins"
 msgstr "Report cards published"
 
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:79
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:320
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:340
 #: lib/teacher_assistant_web/live/teacher/statistics_live.ex:241
 #, elixir-autogen, elixir-format
 msgid "Réussite"
 msgstr "Pass rate"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:197
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:217
 #, elixir-autogen, elixir-format
 msgid "Réussite filles %{f} · garçons %{m}"
 msgstr "Pass rate girls %{f} · boys %{m}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:462
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:482
 #, elixir-autogen, elixir-format
 msgid "Saisissez les notes d'une évaluation pour voir les résultats de la séquence."
 msgstr "Enter marks for an assessment to see the sequence results."
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:307
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:327
 #, elixir-autogen, elixir-format
 msgid "Synthèse"
 msgstr "Summary"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:172
+#: lib/teacher_assistant_web/live/school/courses_live.ex:185
 #, elixir-autogen, elixir-format
 msgid "Séq. %{n} jusqu'au %{date}"
 msgstr "Seq. %{n} until %{date}"
@@ -14671,7 +14661,7 @@ msgstr "Seq. %{n} until %{date}"
 msgid "Tout le monde est présent par défaut. Touchez"
 msgstr "Everyone is present by default. Tap"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:395
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:415
 #, elixir-autogen, elixir-format
 msgid "Trier"
 msgstr "Sort"
@@ -14686,17 +14676,17 @@ msgstr "Locked on %{date}"
 msgid "Voir les %{count} élèves"
 msgstr "See the %{count} students"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:555
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:561
 #, elixir-autogen, elixir-format
 msgid "Voir les notes"
 msgstr "See the marks"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:434
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:440
 #, elixir-autogen, elixir-format
 msgid "clôture des notes le %{date} (%{left})"
 msgstr "marks close on %{date} (%{left})"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:149
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:169
 #, elixir-autogen, elixir-format
 msgid "en cours"
 msgstr "in progress"
@@ -14721,44 +14711,44 @@ msgstr "or"
 msgid "pour les exceptions."
 msgstr "for the exceptions."
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:465
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:467
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:471
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:473
 #, elixir-autogen, elixir-format
 msgid "À faire"
 msgstr "To do"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:326
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:346
 #, elixir-autogen, elixir-format
 msgid "Écart"
 msgstr "Range"
 
-#: lib/teacher_assistant_web/components/bulletin_timeline.ex:134
+#: lib/teacher_assistant_web/components/bulletin_timeline.ex:136
 #, elixir-autogen, elixir-format
 msgid "Étapes"
 msgstr "Steps"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:898
+#: lib/teacher_assistant_web/live/school/settings_live.ex:894
 #, elixir-autogen, elixir-format
 msgid "%{count} active"
 msgid_plural "%{count} actives"
 msgstr[0] "%{count} active"
 msgstr[1] "%{count} active"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:893
+#: lib/teacher_assistant_web/live/school/settings_live.ex:889
 #, elixir-autogen, elixir-format
 msgid "%{count} congé"
 msgid_plural "%{count} congés"
 msgstr[0] "%{count} holiday"
 msgstr[1] "%{count} holidays"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:899
+#: lib/teacher_assistant_web/live/school/settings_live.ex:895
 #, elixir-autogen, elixir-format
 msgid "%{count} salle"
 msgid_plural "%{count} salles"
 msgstr[0] "%{count} room"
 msgstr[1] "%{count} rooms"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:888
+#: lib/teacher_assistant_web/live/school/settings_live.ex:884
 #, elixir-autogen, elixir-format
 msgid "%{count} type"
 msgid_plural "%{count} types"
@@ -14770,7 +14760,7 @@ msgstr[1] "%{count} types"
 msgid "Placées en trop"
 msgstr "Placed beyond the weekly hours"
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:896
+#: lib/teacher_assistant_web/live/school/settings_live.ex:892
 #, elixir-autogen, elixir-format
 msgctxt "lesson periods"
 msgid "%{count} cours"
@@ -15154,27 +15144,27 @@ msgstr "New error: %{kind}"
 msgid "Pages ou tâches qui ont planté"
 msgstr "Pages or background tasks that crashed"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1537
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1590
 #, elixir-autogen, elixir-format
 msgid "Compétence de la séquence %{n} à écrire"
 msgstr "Sequence %{n} competence to write"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1540
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1593
 #, elixir-autogen, elixir-format
 msgid "Elle figure sur le bulletin de chaque élève."
 msgstr "It is printed on every student's report card."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2023
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2076
 #, elixir-autogen, elixir-format
 msgid "Une par séquence pour la matière ; elle figure sur le bulletin. Vous pouvez aussi l'écrire plus tard."
 msgstr "One per sequence for the subject; it is printed on the report card. You can also write it later."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1543
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1596
 #, elixir-autogen, elixir-format
 msgid "Écrire"
 msgstr "Write"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2020
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2073
 #, elixir-autogen, elixir-format
 msgid "ex. Résoudre une équation"
 msgstr "e.g. Solve an equation"
@@ -15662,7 +15652,7 @@ msgstr "Delete the student"
 msgid "Aucun cours attribué : pas de liste à imprimer."
 msgstr "No course assigned: no list to print."
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:226
+#: lib/teacher_assistant_web/live/school/courses_live.ex:237
 #, elixir-autogen, elixir-format
 msgid "Imprimer mes listes de classe"
 msgstr "Print my class lists"
@@ -15682,7 +15672,7 @@ msgstr "Shared course: the teacher changes in %{classes} too."
 msgid "Aucun élève à afficher."
 msgstr "No student to show."
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:494
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:503
 #, elixir-autogen, elixir-format
 msgid "Imprimer le relevé"
 msgstr "Print the record of marks"
@@ -15761,12 +15751,12 @@ msgstr "Figures from the published report cards"
 msgid "Chiffres des notes saisies"
 msgstr "Figures from the marks entered"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:132
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:139
 #, elixir-autogen, elixir-format
 msgid "Chiffres du bulletin publié"
 msgstr "Figures from the published report card"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:136
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:143
 #, elixir-autogen, elixir-format
 msgid "Chiffres en partie provisoires (bulletin publié pour certaines classes seulement)"
 msgstr "Partly provisional figures (report card published for some classes only)"
@@ -15777,7 +15767,7 @@ msgstr "Partly provisional figures (report card published for some classes only)
 msgid "Chiffres en partie provisoires (certains bulletins ne sont pas publiés)"
 msgstr "Partly provisional figures (some report cards are not published)"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:138
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:145
 #, elixir-autogen, elixir-format
 msgid "Chiffres provisoires (bulletin non publié)"
 msgstr "Provisional figures (report card not published)"
@@ -15834,17 +15824,17 @@ msgstr "Min"
 msgid "Notés"
 msgstr "Graded"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:459
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:479
 #, elixir-autogen, elixir-format
 msgid "Pas encore de moyenne sur cette période"
 msgstr "No average for this period yet"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:129
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:136
 #, elixir-autogen, elixir-format
 msgid "Résultats · Année"
 msgstr "Results · Year"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:128
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:135
 #, elixir-autogen, elixir-format
 msgid "Résultats · Trimestre %{n}"
 msgstr "Results · Term %{n}"
@@ -15872,13 +15862,13 @@ msgstr "Statistics"
 msgid "Statistiques · %{name}"
 msgstr "Statistics · %{name}"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:393
+#: lib/teacher_assistant_web/live/school/courses_live.ex:404
 #: lib/teacher_assistant_web/spaces.ex:409
 #, elixir-autogen, elixir-format
 msgid "Stats"
 msgstr "Stats"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:485
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:506
 #, elixir-autogen, elixir-format
 msgid "Toutes mes statistiques"
 msgstr "All my statistics"
@@ -15889,12 +15879,12 @@ msgstr "All my statistics"
 msgid "Ma classe"
 msgstr "My class"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:389
+#: lib/teacher_assistant_web/live/school/courses_live.ex:400
 #, elixir-autogen, elixir-format
 msgid "Statistiques du cours"
 msgstr "Course statistics"
 
-#: lib/teacher_assistant_web/components/bulletin_timeline.ex:97
+#: lib/teacher_assistant_web/components/bulletin_timeline.ex:99
 #, elixir-autogen, elixir-format
 msgid "Étapes des bulletins"
 msgstr "Report card steps"
@@ -16218,7 +16208,7 @@ msgstr "Teachers behind"
 msgid "Enseignants n'ayant pas terminé la saisie"
 msgstr "Teachers who have not finished entering marks"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:484
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:493
 #, elixir-autogen, elixir-format
 msgid "Imprimer le suivi"
 msgstr "Print the follow-up"
@@ -16239,6 +16229,7 @@ msgid "Saisie globale"
 msgstr "Overall entry"
 
 #: lib/teacher_assistant_web/controllers/entry_report_print_html/show.html.heex:71
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2309
 #, elixir-autogen, elixir-format
 msgid "Saisie jusqu'au %{date}"
 msgstr "Entry open until %{date}"
@@ -16274,13 +16265,13 @@ msgstr "Marks entered / expected"
 msgid "Taux : moyenne des taux des cours de l'enseignant ; un cours sans devoir compte 0 %, un cours sans élève ne compte pas."
 msgstr "Rate: the mean of the teacher's course rates; a course with no assessment counts as 0 %, a course with no student is left out."
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:602
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:608
 #: lib/teacher_assistant_web/live/school/staff_mark_history_live.ex:103
 #, elixir-autogen, elixir-format
 msgid "Annuler le déplacement"
 msgstr "Cancel the move"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:767
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:773
 #, elixir-autogen, elixir-format
 msgid "Appel · %{date} · %{period}"
 msgstr "Roll call · %{date} · %{period}"
@@ -16290,13 +16281,13 @@ msgstr "Roll call · %{date} · %{period}"
 msgid "Aucun (cours supplémentaire)"
 msgstr "None (extra lesson)"
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:900
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:906
 #, elixir-autogen, elixir-format
 msgid "Aucun cours à l'emploi du temps aujourd'hui. Faites l'appel du cours en cours."
 msgstr "No lesson on the timetable today. Take the roll call of the lesson you are teaching."
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:266
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:837
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:272
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:843
 #, elixir-autogen, elixir-format
 msgid "Autre cours maintenant"
 msgstr "Another lesson now"
@@ -16311,7 +16302,7 @@ msgstr "This period has not started yet."
 msgid "Cette journée n'est plus modifiable depuis le téléphone."
 msgstr "This day can no longer be changed from the phone."
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:770
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:776
 #, elixir-autogen, elixir-format
 msgid "Cours déplacé · %{period}"
 msgstr "Moved lesson · %{period}"
@@ -16364,7 +16355,7 @@ msgstr "Taken by %{name}"
 msgid "Un appel a déjà été fait pour %{class} à %{time} (%{teacher}, %{subject})."
 msgstr "A roll call was already taken for %{class} at %{time} (%{teacher}, %{subject})."
 
-#: lib/teacher_assistant_web/live/school/my_day_live.ex:839
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:845
 #, elixir-autogen, elixir-format
 msgid "Un cours hors emploi du temps"
 msgstr "A lesson outside the timetable"
@@ -16394,14 +16385,14 @@ msgstr "instead of %{subject} · %{teacher}"
 msgid "Pas de cours de la classe à cette heure"
 msgstr "No lesson of the class at this hour"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:377
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:397
 #, elixir-autogen, elixir-format
 msgid "%{count} élève sans moyenne dans cette séquence (note manquante ou ABJ)"
 msgid_plural "%{count} élèves sans moyenne dans cette séquence (notes manquantes ou ABJ)"
 msgstr[0] "%{count} student without an average in this séquence (missing mark or ABJ)"
 msgstr[1] "%{count} students without an average in this séquence (missing marks or ABJ)"
 
-#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:383
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:403
 #, elixir-autogen, elixir-format
 msgid "%{count} élève sans moyenne sur cette période"
 msgid_plural "%{count} élèves sans moyenne sur cette période"
@@ -16547,7 +16538,7 @@ msgstr "Select an academic year to view assignments and the timetable."
 msgid "Une heure correspond à une période de cours de l'école. Un cours regroupé compte une seule fois."
 msgstr "An hour means one school lesson period. A combined course counts only once."
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:380
+#: lib/teacher_assistant_web/live/school/courses_live.ex:391
 #, elixir-autogen, elixir-format
 msgid "Appels"
 msgstr "Roll calls"
@@ -16578,7 +16569,7 @@ msgstr "No students for this period."
 msgid "Aucune séquence configurée pour cette année scolaire."
 msgstr "No sequences configured for this academic year."
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:376
+#: lib/teacher_assistant_web/live/school/courses_live.ex:387
 #: lib/teacher_assistant_web/live/school/roll_call_history_live.ex:13
 #: lib/teacher_assistant_web/live/school/roll_call_history_live.ex:74
 #: lib/teacher_assistant_web/live/school/roll_call_history_live.ex:97
@@ -16611,103 +16602,103 @@ msgstr "Sequence %{number} (%{first} to %{last})"
 msgid "Voir toute la séquence"
 msgstr "View full sequence"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:242
+#: lib/teacher_assistant_web/live/school/courses_live.ex:253
 #, elixir-autogen, elixir-format
 msgid "%{count} note à saisir"
 msgid_plural "%{count} notes à saisir"
 msgstr[0] "%{count} mark to enter"
 msgstr[1] "%{count} marks to enter"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:735
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:744
 #, elixir-autogen, elixir-format
 msgid "%{count} élève concerné"
 msgid_plural "%{count} élèves concernés"
 msgstr[0] "%{count} student"
 msgstr[1] "%{count} students"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:746
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:755
 #, elixir-autogen, elixir-format
 msgid "%{missing}/%{total} notes manquantes"
 msgstr "%{missing}/%{total} marks missing"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1656
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1709
 #, elixir-autogen, elixir-format
 msgid "Afficher les notes manquantes"
 msgstr "Show missing marks"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:775
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:784
 #, elixir-autogen, elixir-format
 msgid "Afficher plus d’élèves"
 msgstr "Show more students"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1655
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1708
 #, elixir-autogen, elixir-format
 msgid "Afficher tous les élèves"
 msgstr "Show all students"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:740
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:749
 #, elixir-autogen, elixir-format
 msgid "Aucun élève ne correspond à ce filtre."
 msgstr "No students match this filter."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1663
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1716
 #, elixir-autogen, elixir-format
 msgid "Aucune note manquante pour cette évaluation."
 msgstr "No missing marks for this assessment."
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:719
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:728
 #, elixir-autogen, elixir-format
 msgid "Aucune note saisie"
 msgstr "No marks entered"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:779
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:788
 #, elixir-autogen, elixir-format
 msgid "Cours sans évaluation créée (%{count})"
 msgstr "Courses without assessments (%{count})"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:239
+#: lib/teacher_assistant_web/live/school/courses_live.ex:250
 #, elixir-autogen, elixir-format
 msgid "Reprendre la saisie"
 msgstr "Resume mark entry"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:720
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:729
 #, elixir-autogen, elixir-format
 msgid "Toutes les notes manquantes"
 msgstr "All missing marks"
 
-#: lib/teacher_assistant_web/live/school/courses_live.ex:242
+#: lib/teacher_assistant_web/live/school/courses_live.ex:253
 #, elixir-autogen, elixir-format
 msgid "Échéance le %{date}"
 msgstr "Due %{date}"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:583
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:592
 #, elixir-autogen, elixir-format
 msgid "Élève, classe ou matière"
 msgstr "Student, class or subject"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:674
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:683
 #, elixir-autogen, elixir-format
 msgid "Élèves sans notes"
 msgstr "Students missing marks"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:716
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:725
 #, elixir-autogen, elixir-format
 msgid "État de la saisie"
 msgstr "Entry status"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:949
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1016
 #, elixir-autogen, elixir-format
 msgid "Choisissez une date d’évaluation valide."
 msgstr "Choose a valid assessment date."
 
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:406
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2009
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2097
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2062
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2150
 #, elixir-autogen, elixir-format
 msgid "Date de l’évaluation (facultative)"
 msgstr "Assessment date (optional)"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1674
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1727
 #, elixir-autogen, elixir-format
 msgid "Voir l’appel du %{date}"
 msgstr "View roll call for %{date}"
@@ -16732,12 +16723,12 @@ msgstr "Overview"
 msgid "Vous n'avez pas accès aux informations pédagogiques de ce membre."
 msgstr "You do not have access to this member's teaching information."
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:671
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:680
 #, elixir-autogen, elixir-format
 msgid "Enseignants"
 msgstr "Teachers"
 
-#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:758
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:767
 #, elixir-autogen, elixir-format
 msgid "aucune évaluation créée"
 msgstr "no assessment yet"
@@ -16935,78 +16926,64 @@ msgstr "No exam class (4ème Année, 1ère, Terminale) this year."
 msgid "Les photos des candidats de 4ème Année, de 1ère et de Terminale, au format de l'examen."
 msgstr "Candidates' photos for 4ème Année, 1ère and Terminale, in the exam format."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2258
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2318
 #, elixir-autogen, elixir-format
 msgid "%{count} note manquante"
 msgid_plural "%{count} notes manquantes"
 msgstr[0] "%{count} missing mark"
 msgstr[1] "%{count} missing marks"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1423
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2333
 #, elixir-autogen, elixir-format
 msgid "Choisissez une séquence pour afficher ses évaluations."
 msgstr "Choose a sequence to view its assessments."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2057
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2110
 #, elixir-autogen, elixir-format
 msgid "Garder la séquence %{n}"
 msgstr "Keep sequence %{n}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2036
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2375
 #, elixir-autogen, elixir-format
 msgid "La date choisie appartient à la séquence %{n}."
 msgstr "The selected date falls in sequence %{n}."
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2039
-#, elixir-autogen, elixir-format
-msgid "La date choisie est en dehors de cette séquence."
-msgstr "The selected date falls outside this sequence."
-
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1349
+#: lib/teacher_assistant/academics/sequence/entry_opening_in_window.ex:39
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1393
 #, elixir-autogen, elixir-format
 msgid "La saisie doit ouvrir au plus tard à sa date limite."
 msgstr "Mark entry must open by its deadline."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:1346
+#: lib/teacher_assistant/academics/sequence/entry_opening_in_window.ex:34
+#: lib/teacher_assistant_web/live/school/settings_live.ex:1390
 #, elixir-autogen, elixir-format
 msgid "La saisie ne peut pas ouvrir avant le début de la séquence."
 msgstr "Mark entry cannot open before the sequence starts."
 
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:171
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:722
 #, elixir-autogen, elixir-format
 msgid "La saisie n’est pas ouverte dans cette séquence."
 msgstr "Mark entry is unavailable for this sequence."
 
-#: lib/teacher_assistant_web/live/school/settings_live.ex:992
+#: lib/teacher_assistant_web/live/school/settings_live.ex:988
 #, elixir-autogen, elixir-format
 msgid "Ouverture de la saisie"
 msgstr "Mark entry opens"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2049
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2102
 #, elixir-autogen, elixir-format
 msgid "Passer à la séquence %{n}"
 msgstr "Switch to sequence %{n}"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1406
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1449
 #, elixir-autogen, elixir-format
 msgid "Pour quelle séquence saisissez-vous les notes ?"
 msgstr "Which sequence are you entering marks for?"
 
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2253
-#, elixir-autogen, elixir-format
-msgid "Saisie jusqu’au %{date}"
-msgstr "Enter marks by %{date}"
-
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2341
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2492
 #, elixir-autogen, elixir-format
 msgid "Saisie à partir du %{date} pour la séquence %{n}."
 msgstr "Mark entry for sequence %{n} opens on %{date}."
-
-#: lib/teacher_assistant_web/live/teacher/marks_live.ex:1422
-#, elixir-autogen, elixir-format
-msgid "Séquence ou évaluation indisponible"
-msgstr "Sequence or assessment unavailable"
 
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:233
 #, elixir-autogen, elixir-format
@@ -17401,3 +17378,105 @@ msgstr "Source"
 #, elixir-autogen, elixir-format
 msgid "Taux de réussite de l’établissement"
 msgstr "School pass rate"
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2337
+#, elixir-autogen, elixir-format
+msgid "Aucune séquence n'accepte de notes aujourd'hui."
+msgstr "No sequence accepts marks today."
+
+#: lib/teacher_assistant/accounts/school_profile/validate_grace_days.ex:40
+#, elixir-autogen, elixir-format
+msgid "Ce délai fermerait la saisie de la séquence %{sequences} avant son ouverture : avancez d'abord sa date d'ouverture dans le calendrier."
+msgstr "This grace period would close mark entry for sequence %{sequences} before it opens: move its opening date in the calendar first."
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2395
+#, elixir-autogen, elixir-format
+msgid "Choisissez d'abord une séquence."
+msgstr "Choose a sequence first."
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2328
+#, elixir-autogen, elixir-format
+msgid "Elle a peut-être été supprimée ou déplacée. Choisissez une évaluation de la séquence."
+msgstr "It may have been deleted or moved. Choose an assessment of the sequence."
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2369
+#, elixir-autogen, elixir-format
+msgid "La date choisie appartient à la séquence %{n}, dont la saisie ouvre le %{date}."
+msgstr "The selected date falls in sequence %{n}, whose mark entry opens on %{date}."
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2364
+#, elixir-autogen, elixir-format
+msgid "La date choisie appartient à la séquence %{n}, déjà verrouillée."
+msgstr "The selected date falls in sequence %{n}, which is already locked."
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2356
+#, elixir-autogen, elixir-format
+msgid "La date choisie est en dehors de la séquence %{n} et ne correspond à aucune autre séquence."
+msgstr "The selected date is outside sequence %{n} and matches no other sequence."
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2346
+#, elixir-autogen, elixir-format
+msgid "La saisie de la séquence %{n} ouvre le %{date}."
+msgstr "Mark entry for sequence %{n} opens on %{date}."
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2381
+#, elixir-autogen, elixir-format
+msgid "La séquence %{n} est verrouillée."
+msgstr "Sequence %{n} is locked."
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2402
+#, elixir-autogen, elixir-format
+msgid "Note non enregistrée : l'évaluation affichée a changé. Vérifiez l'évaluation et saisissez la note de nouveau."
+msgstr "Mark not saved: the assessment on screen has changed. Check the assessment and enter the mark again."
+
+#: lib/teacher_assistant_web/components/bulletin_timeline.ex:63
+#, elixir-autogen, elixir-format
+msgid "Saisie à partir du %{date}"
+msgstr "Entry from %{date}"
+
+#: lib/teacher_assistant_web/live/school/courses_live.ex:177
+#: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:395
+#, elixir-autogen, elixir-format
+msgid "Séq. %{n} · saisie à partir du %{date}"
+msgstr "Seq. %{n} · entry from %{date}"
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2324
+#, elixir-autogen, elixir-format
+msgid "Séquence indisponible"
+msgstr "Sequence unavailable"
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2393
+#, elixir-autogen, elixir-format
+msgid "Séquence indisponible : choisissez une séquence."
+msgstr "Sequence unavailable: choose a sequence."
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2314
+#, elixir-autogen, elixir-format
+msgid "aucune évaluation"
+msgstr "no assessment"
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2315
+#, elixir-autogen, elixir-format
+msgid "rien ne manque"
+msgstr "nothing missing"
+
+#: lib/teacher_assistant_web/live/school/my_day_live.ex:255
+#: lib/teacher_assistant_web/live/teacher/marks_summary_live.ex:164
+#, elixir-autogen, elixir-format
+msgid "saisie à partir du %{date}"
+msgstr "entry from %{date}"
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2323
+#, elixir-autogen, elixir-format
+msgid "Évaluation indisponible"
+msgstr "Assessment unavailable"
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:2390
+#, elixir-autogen, elixir-format
+msgid "Évaluation indisponible : choisissez une évaluation de la séquence."
+msgstr "Assessment unavailable: choose an assessment of the sequence."
+
+#: lib/teacher_assistant_web/live/teacher/marks_live.ex:710
+#, elixir-autogen, elixir-format
+msgid "Évaluation non créée : la séquence affichée a changé. Vérifiez puis recommencez."
+msgstr "Assessment not created: the sequence on screen has changed. Check, then try again."

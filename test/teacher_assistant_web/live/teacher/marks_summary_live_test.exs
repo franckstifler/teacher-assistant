@@ -110,6 +110,51 @@ defmodule TeacherAssistantWeb.Teacher.MarksSummaryLiveTest do
   end
 
   # Like « Notes »: the séquence under way, not the first of the year.
+  test "a started séquence whose entry opens later says so on its chip",
+       %{conn: conn, ctx: ctx, seq: seq, scope: scope} do
+    opens = Date.add(TeacherAssistant.Academics.Reference.today(), 2)
+
+    seq
+    |> Ash.Changeset.for_update(:update, %{entry_opening_date: opens}, scope: scope)
+    |> Ash.update!()
+
+    {:ok, view, _html} =
+      live(conn, ~p"/teacher/contexts/#{ctx.id}/marks/summary?seq=#{seq.id}")
+
+    assert has_element?(
+             view,
+             "#summary-seq-#{seq.id}",
+             "Séq. #{seq.number} · saisie à partir du #{TeacherAssistantWeb.Dates.day_month(opens)}"
+           )
+
+    refute has_element?(view, "#summary-seq-#{seq.id}", "en cours")
+  end
+
+  test "« Saisir les notes » names the séquence only when it was picked here",
+       %{conn: conn, ctx: ctx, seq: seq, scope: scope} do
+    today = TeacherAssistant.Academics.Reference.today()
+    TeacherAssistant.MarksFixtures.lock!(%{head: scope, seq: seq}, Date.add(today, -1))
+    year = Organization.current_academic_year(scope)
+    seq2 = TeacherAssistant.MarksFixtures.start_sequences!(scope, year) |> Enum.at(1)
+
+    # The calendar default: a general link, so the marks page can offer a choice.
+    {:ok, view, _html} = live(conn, ~p"/teacher/contexts/#{ctx.id}/marks/summary")
+    assert has_element?(view, ~s(#summary-seq-#{seq2.id}[aria-current="true"]))
+
+    assert has_element?(
+             view,
+             "#summary-enter-marks[href='/teacher/contexts/#{ctx.id}/marks']"
+           )
+
+    {:ok, view, _html} =
+      live(conn, ~p"/teacher/contexts/#{ctx.id}/marks/summary?seq=#{seq2.id}")
+
+    assert has_element?(
+             view,
+             "#summary-enter-marks[href='/teacher/contexts/#{ctx.id}/marks?seq=#{seq2.id}']"
+           )
+  end
+
   test "opens on the current séquence", %{conn: conn, ctx: ctx, seq: seq, scope: scope} do
     today = TeacherAssistant.Academics.Reference.today()
     TeacherAssistant.MarksFixtures.lock!(%{head: scope, seq: seq}, Date.add(today, -1))

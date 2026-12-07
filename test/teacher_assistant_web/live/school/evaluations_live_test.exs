@@ -227,4 +227,30 @@ defmodule TeacherAssistantWeb.School.EvaluationsLiveTest do
     assert has_element?(view, "#default-max-error")
     refute has_element?(view, "#entry-grace-days-error")
   end
+
+  test "fewer grace days are refused while a séquence would open after its deadline",
+       %{conn: conn, scope: scope, year: year} do
+    [seq | _] = Organization.list_sequences(scope, year)
+
+    seq
+    |> Ash.Changeset.for_update(:update, %{entry_opening_date: Date.add(seq.end_date, 4)},
+      scope: scope
+    )
+    |> Ash.update!()
+
+    {:ok, view, _} = live(conn, ~p"/school/settings/evaluations")
+
+    view
+    |> form("#entry-form", %{"entry" => %{"default_max_score" => "20", "entry_grace_days" => "2"}})
+    |> render_submit()
+
+    assert has_element?(
+             view,
+             "#entry-grace-days-error",
+             "fermerait la saisie de la séquence #{seq.number} avant son ouverture"
+           )
+
+    {:ok, profile} = TeacherAssistant.Accounts.fetch_school_profile(scope)
+    assert profile.entry_grace_days == 5
+  end
 end

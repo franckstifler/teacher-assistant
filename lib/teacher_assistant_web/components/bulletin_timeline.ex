@@ -54,11 +54,13 @@ defmodule TeacherAssistantWeb.BulletinTimeline do
           sub: gettext("Verrouillées le %{date}", date: Dates.day_month(Date.add(deadline, 1)))
         }
 
-      Lock.not_started?(seq, today) ->
+      # Not started, or started with entry opening later (`entry_opening_date`).
+      Lock.entry_not_open?(seq, today) ->
         %{
           state: :later,
           title: title,
-          sub: gettext("Ouvertes à partir du %{date}", date: Dates.day_month(seq.start_date))
+          sub:
+            gettext("Saisie à partir du %{date}", date: Dates.day_month(Lock.entry_opens_on(seq)))
         }
 
       true ->

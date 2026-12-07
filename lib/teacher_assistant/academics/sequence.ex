@@ -51,8 +51,15 @@ defmodule TeacherAssistant.Academics.Sequence do
         :end_date,
         :integration_week,
         :term_id
-      ],
-      update: [
+      ]
+    ]
+
+    update :update do
+      primary? true
+      # The opening-date validation reads the school's grace days.
+      require_atomic? false
+
+      accept [
         :number,
         :position_in_term,
         :start_date,
@@ -61,7 +68,9 @@ defmodule TeacherAssistant.Academics.Sequence do
         :entry_opening_date,
         :entry_deadline
       ]
-    ]
+
+      validate TeacherAssistant.Academics.Sequence.EntryOpeningInWindow
+    end
 
     read :for_academic_year do
       argument :academic_year_id, :uuid, allow_nil?: false

@@ -330,6 +330,27 @@ defmodule TeacherAssistantWeb.School.SchoolLifeLiveTest do
     assert has_element?(view, "#sequence-panel", "Créer une évaluation")
   end
 
+  test "Ma journée: a started séquence whose entry opens later shows the date, no « À faire »",
+       %{conn: conn, scope: scope} do
+    [seq | _] = Organization.list_sequences(scope, Organization.current_academic_year(scope))
+    opens = Date.add(@today, 3)
+
+    seq
+    |> Ash.Changeset.for_update(:update, %{entry_opening_date: opens}, scope: scope)
+    |> Ash.update!()
+
+    {:ok, view, _} = live(conn, ~p"/school/today")
+
+    assert has_element?(
+             view,
+             "#my-day-entry-opens",
+             "saisie à partir du #{TeacherAssistantWeb.Dates.day_month(opens)}"
+           )
+
+    refute has_element?(view, "#my-day-eyebrow", "clôture des notes")
+    refute has_element?(view, "#todo-marks")
+  end
+
   test "Ma journée sends non-teachers to their space home", ctx do
     conn = conn_with_roles(ctx.school, ctx.scope, [:bursar])
     assert {:error, {:live_redirect, %{to: "/school/fees"}}} = live(conn, ~p"/school/today")

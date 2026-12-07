@@ -236,7 +236,8 @@ defmodule TeacherAssistantWeb.School.MyDayLive do
       assign(assigns,
         focus: focus_lesson(assigns.lessons, NaiveDateTime.to_time(assigns.now)),
         selected_lesson: Enum.find(assigns.lessons, &(&1.key == assigns.selected)),
-        open?: assigns.seq && not Lock.locked?(assigns.seq, assigns.today),
+        open?: assigns.seq && Lock.entry_open?(assigns.seq, assigns.today),
+        opens_later?: assigns.seq && Lock.entry_not_open?(assigns.seq, assigns.today),
         todo: todo(assigns.courses)
       )
 
@@ -248,7 +249,12 @@ defmodule TeacherAssistantWeb.School.MyDayLive do
             {Dates.long(@today)}<span :if={@seq}> · {gettext("Séquence %{n}", n: @seq.number)}</span><span
               :if={@open?}
               class="hidden lg:inline"
-            > · {deadline_text(@seq, @today)}</span>
+            > · {deadline_text(@seq, @today)}</span><span
+              :if={@opens_later?}
+              id="my-day-entry-opens"
+            > · {gettext("saisie à partir du %{date}",
+              date: Dates.day_month(Lock.entry_opens_on(@seq))
+            )}</span>
           </p>
           <h1 class="text-2xl font-semibold leading-tight sm:text-[2rem]">
             {greeting(@current_scope.current_user)}

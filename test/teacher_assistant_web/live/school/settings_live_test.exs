@@ -282,6 +282,98 @@ defmodule TeacherAssistantWeb.School.SettingsLiveTest do
     assert Enum.at(Organization.list_sequences(scope, year), 1).start_date == s2.start_date
   end
 
+  describe "mark-entry opening date" do
+    defp opening_field(seq),
+      do: "input[name='calendar[sequences][#{seq.id}][entry_opening_date]']"
+
+    test "sits next to « Limite de saisie », defaults to the start the head types",
+         %{conn: conn, scope: scope} do
+      year = Organization.current_academic_year(scope)
+      [s1 | _] = Organization.list_sequences(scope, year)
+      {:ok, view, _} = live(conn, ~p"/school/settings/year")
+
+      assert has_element?(view, "#sequence-#{s1.id} label", "Ouverture de la saisie")
+      assert has_element?(view, opening_field(s1))
+
+      assert has_element?(
+               view,
+               "#opening-default-#{s1.id}",
+               "Par défaut : #{TeacherAssistantWeb.Dates.short(s1.start_date)}"
+             )
+
+      typed = Date.add(s1.start_date, 2)
+
+      view
+      |> form("#calendar-form", %{
+        "calendar" => %{"sequences" => %{s1.id => %{"start_date" => Date.to_iso8601(typed)}}}
+      })
+      |> render_change()
+
+      assert has_element?(
+               view,
+               "#opening-default-#{s1.id}",
+               "Par défaut : #{TeacherAssistantWeb.Dates.short(typed)}"
+             )
+    end
+
+    test "an opening after the deadline is flagged on its field and nothing is saved",
+         %{conn: conn, scope: scope} do
+      year = Organization.current_academic_year(scope)
+      [s1 | _] = Organization.list_sequences(scope, year)
+      {:ok, view, _} = live(conn, ~p"/school/settings/year")
+
+      view
+      |> form("#calendar-form", %{
+        "calendar" => %{
+          "sequences" => %{
+            s1.id => %{
+              "entry_deadline" => Date.to_iso8601(s1.end_date),
+              "entry_opening_date" => Date.to_iso8601(Date.add(s1.end_date, 1))
+            }
+          }
+        }
+      })
+      |> render_submit()
+
+      assert has_element?(
+               view,
+               "#sequence-#{s1.id}",
+               "La saisie doit ouvrir au plus tard à sa date limite."
+             )
+
+      assert hd(Organization.list_sequences(scope, year)).entry_opening_date == nil
+    end
+
+    test "the censeur sets a séquence's opening date", %{school: school, scope: scope} do
+      censeur =
+        TeacherAssistant.TeacherFixtures.member_scope_fixture(scope, %{roles: [:vice_principal]})
+
+      conn =
+        Phoenix.ConnTest.build_conn()
+        |> Phoenix.ConnTest.init_test_session(%{})
+        |> put_user_in_session(censeur.current_user)
+        |> Plug.Conn.put_session(:workspace_id, school.id)
+
+      year = Organization.current_academic_year(scope)
+      [s1 | _] = Organization.list_sequences(scope, year)
+      opening = Date.add(s1.start_date, 3)
+      {:ok, view, _} = live(conn, ~p"/school/settings/year")
+      refute has_element?(view, "#{opening_field(s1)}[disabled]")
+
+      view
+      |> form("#calendar-form", %{
+        "calendar" => %{
+          "sequences" => %{s1.id => %{"entry_opening_date" => Date.to_iso8601(opening)}}
+        }
+      })
+      |> render_submit()
+
+      assert render(view) =~ "Calendrier enregistré."
+      assert hd(Organization.list_sequences(scope, year)).entry_opening_date == opening
+      refute has_element?(view, "#opening-default-#{s1.id}")
+    end
+  end
+
   test "deleting a subject a class uses explains why it stays", %{conn: conn, scope: scope} do
     year = Organization.current_academic_year(scope)
     [cg | _] = Enrollment.list_class_groups(scope, year)

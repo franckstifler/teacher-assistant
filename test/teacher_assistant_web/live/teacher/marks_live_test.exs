@@ -94,7 +94,9 @@ defmodule TeacherAssistantWeb.Teacher.MarksLiveTest do
     assert_patch(view, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{first.id}")
     assert has_element?(view, "#marks-table", c.a.label)
     view |> element("#keypad-open") |> render_click()
-    assert has_element?(view, "#keypad-sequence", "Séquence #{first.number}")
+    # On the course · class line, so the keypad header keeps two lines (A8).
+    assert has_element?(view, "#marks-keypad header p #keypad-sequence", "Séq. #{first.number}")
+    assert has_element?(view, "#marks-keypad header p", c.ctx.subject)
 
     view |> element("#seq-tab-#{second.id}") |> render_click()
     assert has_element?(view, "#marks-table", later.label)
@@ -206,6 +208,266 @@ defmodule TeacherAssistantWeb.Teacher.MarksLiveTest do
 
     assert given_on == second.start_date
     assert Assessment.list_assessments(c.scope, c.ctx, second) == []
+  end
+
+  describe "séquence targets and closed entry" do
+    test "the choice tells « rien ne manque » from « aucune évaluation »", c do
+      {first, second} = overlap_sequences!(c)
+      :ok = Assessment.upsert_marks(c.scope, c.a, [%{student_id: c.s1.id, score: Decimal.new(9)}])
+
+      {:ok, view, _html} = live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks")
+      assert has_element?(view, "#choose-sequence-#{first.id}", "rien ne manque")
+      assert has_element?(view, "#choose-sequence-#{second.id}", "aucune évaluation")
+      refute has_element?(view, "#choose-sequence-#{second.id}", "rien ne manque")
+    end
+
+    test "a stale ?seq= says the séquence is unavailable", c do
+      {:ok, view, _html} =
+        live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?#{[seq: Ash.UUID.generate()]}")
+
+      assert has_element?(view, "#marks-target-unavailable", "Séquence indisponible")
+      refute has_element?(view, "#marks-table")
+      refute has_element?(view, "#marks-sequence-choice")
+      assert has_element?(view, "#seq-tab-#{c.seq.id}")
+    end
+
+    test "a stale evaluation says the evaluation is unavailable and keeps the others", c do
+      path =
+        ~p"/teacher/contexts/#{c.ctx.id}/marks?#{[seq: c.seq.id, assessment: Ash.UUID.generate()]}"
+
+      {:ok, view, _html} = live(c.conn, path)
+      assert has_element?(view, "#marks-target-unavailable", "Évaluation indisponible")
+      refute has_element?(view, "#marks-target-unavailable", "Séquence ou évaluation")
+      assert has_element?(view, "#eval-card-#{c.a.id}")
+    end
+
+    test "an explicit link opens a locked séquence read-only, without the choice", c do
+      {first, second} = overlap_sequences!(c)
+      update_sequence!(c.scope, first, %{entry_deadline: Date.add(first.end_date, 0)})
+
+      {:ok, view, _html} =
+        live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{first.id}")
+
+      assert has_element?(view, "#locked-banner")
+      refute has_element?(view, "#marks-sequence-choice")
+      assert has_element?(view, "input[data-mark-input][data-student='#{c.s1.id}'][disabled]")
+      refute has_element?(view, "#new-eval-card")
+      assert has_element?(view, "#seq-tab-#{second.id}")
+    end
+
+    test "an explicit link opens a séquence whose entry opens later, read-only", c do
+      {_first, second} = overlap_sequences!(c)
+      tomorrow = Date.add(TeacherAssistant.Academics.Reference.today(), 1)
+      update_sequence!(c.scope, second, %{entry_opening_date: tomorrow})
+
+      {:ok, view, _html} =
+        live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{second.id}")
+
+      assert has_element?(
+               view,
+               "#upcoming-banner",
+               "Saisie à partir du #{TeacherAssistantWeb.Dates.day_month(tomorrow)}"
+             )
+
+      refute has_element?(view, "#marks-sequence-choice")
+      refute has_element?(view, "#new-eval-empty")
+
+      html = render_click(view, "new_assessment", %{"assessment" => %{"label" => "X"}})
+      assert html =~ "La saisie de cette séquence n&#39;est pas encore ouverte."
+      refute html =~ "Séquence verrouillée."
+    end
+
+    test "with no open séquence and a locked default, it says why and when entry opens", c do
+      {first, second} = overlap_sequences!(c)
+      today = TeacherAssistant.Academics.Reference.today()
+      update_sequence!(c.scope, first, %{entry_deadline: Date.add(today, -1)})
+      update_sequence!(c.scope, second, %{start_date: Date.add(today, 3), entry_deadline: nil})
+
+      {:ok, view, _html} = live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks")
+      assert has_element?(view, "#seq-tab-#{first.id}[aria-current='page']")
+      assert has_element?(view, "#locked-banner")
+      refute has_element?(view, "#marks-sequence-choice")
+
+      assert has_element?(
+               view,
+               "#marks-no-open-sequence",
+               "La saisie de la séquence #{second.number} ouvre le #{TeacherAssistantWeb.Dates.day_month(Date.add(today, 3))}"
+             )
+
+      html = render_click(view, "new_assessment", %{"assessment" => %{"label" => "X"}})
+      assert html =~ "Séquence verrouillée."
+    end
+
+    test "a mark typed after entry was closed (opening moved later) is refused and says so", c do
+      {first, _second} = overlap_sequences!(c)
+
+      {:ok, view, _html} =
+        live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{first.id}&assessment=#{c.a.id}")
+
+      refute has_element?(view, "#upcoming-banner")
+      tomorrow = Date.add(TeacherAssistant.Academics.Reference.today(), 1)
+      update_sequence!(c.scope, first, %{entry_opening_date: tomorrow})
+
+      blur(view, c.s1.id, "12")
+
+      assert Assessment.list_marks(c.scope, c.a) == []
+      assert render(view) =~ "La saisie de cette séquence n&#39;est pas encore ouverte."
+      assert has_element?(view, "#upcoming-banner")
+      assert has_element?(view, "input[data-mark-input][data-student='#{c.s1.id}'][disabled]")
+    end
+
+    test "the desktop header names the séquence", c do
+      {:ok, view, _html} = live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{c.seq.id}")
+      assert has_element?(view, "#marks-header h1", "Séquence #{c.seq.number}")
+    end
+  end
+
+  describe "writes from an outdated screen" do
+    test "a mark sent for another evaluation is not saved and says so", c do
+      {:ok, other} = Assessment.create_assessment(c.scope, c.ctx, c.seq, %{label: "Devoir 2"})
+
+      {:ok, view, _html} =
+        live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{c.seq.id}&assessment=#{c.a.id}")
+
+      html =
+        render_hook(view, "save_mark", %{
+          "assessment" => other.id,
+          "student" => c.s1.id,
+          "value" => "12"
+        })
+
+      assert html =~ "Note non enregistrée : l&#39;évaluation affichée a changé."
+      assert Assessment.list_marks(c.scope, c.a) == []
+      assert Assessment.list_marks(c.scope, other) == []
+    end
+
+    test "an unchanged value from an outdated box says nothing", c do
+      {:ok, other} = Assessment.create_assessment(c.scope, c.ctx, c.seq, %{label: "Devoir 2"})
+
+      :ok =
+        Assessment.upsert_marks(c.scope, other, [%{student_id: c.s1.id, score: Decimal.new(12)}])
+
+      {:ok, view, _html} =
+        live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{c.seq.id}&assessment=#{c.a.id}")
+
+      html =
+        render_hook(view, "save_mark", %{
+          "assessment" => other.id,
+          "student" => c.s1.id,
+          "value" => "12"
+        })
+
+      refute html =~ "Note non enregistrée"
+    end
+
+    test "the keypad ✕ always closes it, even for an outdated evaluation", c do
+      {:ok, other} = Assessment.create_assessment(c.scope, c.ctx, c.seq, %{label: "Devoir 2"})
+
+      {:ok, view, _html} =
+        live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{c.seq.id}&assessment=#{c.a.id}")
+
+      view |> element("#keypad-open") |> render_click()
+      assert has_element?(view, "#marks-keypad")
+      assert has_element?(view, "#keypad-sequence", "Séq. #{c.seq.number}")
+
+      html =
+        render_hook(view, "keypad_close", %{
+          "assessment" => other.id,
+          "student" => c.s1.id,
+          "value" => "15"
+        })
+
+      refute has_element?(view, "#marks-keypad")
+      assert html =~ "Note non enregistrée"
+      assert Assessment.list_marks(c.scope, other) == []
+    end
+
+    test "an absence toggled for another evaluation is not saved and says so", c do
+      {:ok, other} = Assessment.create_assessment(c.scope, c.ctx, c.seq, %{label: "Devoir 2"})
+
+      {:ok, view, _html} =
+        live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{c.seq.id}&assessment=#{c.a.id}")
+
+      html = render_hook(view, "toggle_absent", %{"assessment" => other.id, "student" => c.s1.id})
+      assert html =~ "Note non enregistrée"
+      assert Assessment.list_marks(c.scope, other) == []
+    end
+  end
+
+  describe "date mismatch on a new evaluation" do
+    defp submit_dated(view, label, date) do
+      view
+      |> form("#new-assessment-form", %{"assessment" => %{"label" => label, "given_on" => date}})
+      |> render_submit()
+    end
+
+    test "a missing date keeps the selected séquence, with no question", c do
+      {first, _second} = overlap_sequences!(c)
+      {:ok, view, _html} = live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{first.id}")
+      open_new_eval(view)
+      submit_dated(view, "Sans date", "")
+
+      refute has_element?(view, "#assessment-date-warning")
+
+      assert Enum.any?(
+               Assessment.list_assessments(c.scope, c.ctx, first),
+               &(&1.label == "Sans date")
+             )
+    end
+
+    test "a date in no séquence offers no destination, only keeping this one", c do
+      {first, _second} = overlap_sequences!(c)
+      outside = Date.add(first.start_date, -40) |> Date.to_iso8601()
+      {:ok, view, _html} = live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{first.id}")
+      open_new_eval(view)
+      submit_dated(view, "Hors période", outside)
+
+      assert has_element?(view, "#assessment-date-warning[role=status][aria-live=polite]")
+      assert has_element?(view, "#assessment-date-warning[phx-mounted]")
+      assert has_element?(view, "#assessment-date-warning", "aucune autre séquence")
+      refute has_element?(view, "#switch-assessment-sequence")
+      assert has_element?(view, "#keep-assessment-sequence")
+    end
+
+    test "a date in two séquences at once never picks one", c do
+      {first, second} = overlap_sequences!(c)
+      today = TeacherAssistant.Academics.Reference.today()
+      [_, _, third | _] = Organization.list_sequences(c.scope, c.year)
+
+      update_sequence!(c.scope, third, %{
+        start_date: Date.add(today, 5),
+        end_date: Date.add(today, 20)
+      })
+
+      both = Date.add(today, 7)
+      assert Date.compare(both, second.end_date) != :gt
+
+      {:ok, view, _html} = live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{first.id}")
+      open_new_eval(view)
+      submit_dated(view, "Ambiguë", Date.to_iso8601(both))
+
+      assert has_element?(view, "#assessment-date-warning", "aucune autre séquence")
+      refute has_element?(view, "#switch-assessment-sequence")
+    end
+
+    test "a destination whose entry is not open says so instead of offering it", c do
+      {first, second} = overlap_sequences!(c)
+      tomorrow = Date.add(TeacherAssistant.Academics.Reference.today(), 1)
+      update_sequence!(c.scope, second, %{entry_opening_date: tomorrow})
+
+      {:ok, view, _html} = live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{first.id}")
+      open_new_eval(view)
+      submit_dated(view, "Plus tard", Date.to_iso8601(second.start_date))
+
+      assert has_element?(
+               view,
+               "#assessment-date-warning",
+               "séquence #{second.number}, dont la saisie ouvre le #{TeacherAssistantWeb.Dates.day_month(tomorrow)}"
+             )
+
+      refute has_element?(view, "#switch-assessment-sequence")
+      assert has_element?(view, "#keep-assessment-sequence")
+    end
   end
 
   defp overlap_sequences!(c) do
