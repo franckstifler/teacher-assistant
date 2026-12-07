@@ -8,7 +8,13 @@ defmodule TeacherAssistant.Academics.Mark.AssessmentOpen do
 
   require Ash.Query
 
-  alias TeacherAssistant.Academics.{Assessment, Lock, MarkCorrection, MarkEvent}
+  alias TeacherAssistant.Academics.{
+    AssessmentWriteLock,
+    Lock,
+    MarkCorrection,
+    MarkEvent,
+    StaffMarkChange
+  }
 
   @impl true
   def init(opts), do: {:ok, opts}
@@ -19,9 +25,19 @@ defmodule TeacherAssistant.Academics.Mark.AssessmentOpen do
 
     case lock_state(assessment_id, context) do
       :locked ->
-        if approved_correction?(changeset),
-          do: :ok,
-          else: {:error, field: :assessment_id, message: "locked"}
+        if approved_correction?(changeset) or
+             StaffMarkChange.permits?(changeset, context.actor, "marks", {
+               assessment_id,
+               mark_value(changeset, :student_id)
+             }),
+           do: :ok,
+           else: {:error, field: :assessment_id, message: "locked"}
+
+      :archived ->
+        {:error, field: :assessment_id, message: "assessment archived"}
+
+      :not_open ->
+        {:error, field: :assessment_id, message: "entry not open"}
 
       :not_started ->
         {:error, field: :assessment_id, message: "not started"}
@@ -39,10 +55,18 @@ defmodule TeacherAssistant.Academics.Mark.AssessmentOpen do
   defp lock_state(nil, _context), do: :missing
 
   defp lock_state(assessment_id, context) do
-    case Ash.get(Assessment, assessment_id, scope: context, not_found_error?: false) do
-      {:ok, nil} -> :missing
-      {:ok, assessment} -> Lock.sequence_state(assessment.sequence_id, context)
-      {:error, error} -> {:error, error}
+    case AssessmentWriteLock.assessment(assessment_id, context) do
+      {:ok, nil} ->
+        :missing
+
+      {:ok, %{archive_batch_id: nil} = assessment} ->
+        Lock.sequence_state(assessment.sequence_id, context)
+
+      {:ok, _archived} ->
+        :archived
+
+      {:error, error} ->
+        {:error, error}
     end
   end
 

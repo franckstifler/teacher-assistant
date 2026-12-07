@@ -311,7 +311,10 @@ defmodule TeacherAssistantWeb.Teacher.MarksCombinedTest do
   end
 
   defp blur(view, student_id, value),
-    do: view |> element("#mark-input-#{student_id}") |> render_blur(%{"value" => value})
+    do:
+      view
+      |> element("input[data-mark-input][data-student='#{student_id}']")
+      |> render_blur(%{"value" => value})
 
   test "APC: the competence written once lands on every class of the course", %{
     conn: conn,

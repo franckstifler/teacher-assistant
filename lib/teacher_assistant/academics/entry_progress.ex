@@ -322,7 +322,7 @@ defmodule TeacherAssistant.Academics.EntryProgress do
 
   defp load_assessments(scope, %Sequence{id: seq_id}) do
     Assessment
-    |> Ash.Query.filter(sequence_id == ^seq_id)
+    |> Ash.Query.filter(is_nil(archive_batch_id) and sequence_id == ^seq_id)
     |> sorted_assessments(scope)
   end
 
@@ -330,7 +330,9 @@ defmodule TeacherAssistant.Academics.EntryProgress do
   # counts and last-entry dates are subqueries per assessment.
   defp load_assessments(scope, %Sequence{id: seq_id}, context_ids, opts \\ []) do
     Assessment
-    |> Ash.Query.filter(sequence_id == ^seq_id and teaching_context_id in ^context_ids)
+    |> Ash.Query.filter(
+      is_nil(archive_batch_id) and sequence_id == ^seq_id and teaching_context_id in ^context_ids
+    )
     |> sorted_assessments(scope, Keyword.get(opts, :figures?, true))
   end
 
@@ -339,7 +341,9 @@ defmodule TeacherAssistant.Academics.EntryProgress do
 
   defp load_sequences_assessments(scope, seq_ids, context_ids) do
     Assessment
-    |> Ash.Query.filter(sequence_id in ^seq_ids and teaching_context_id in ^context_ids)
+    |> Ash.Query.filter(
+      is_nil(archive_batch_id) and sequence_id in ^seq_ids and teaching_context_id in ^context_ids
+    )
     |> Ash.Query.select([:teaching_context_id, :sequence_id])
     |> Ash.Query.load(@figures)
     |> Ash.read!(scope: scope)

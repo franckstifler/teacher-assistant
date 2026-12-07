@@ -230,6 +230,24 @@ defmodule TeacherAssistant.ReportCards do
 
   def publish(%Scope{} = scope, %ClassGroup{} = cg, {kind, _} = period)
       when kind in [:trimester, :annual] do
+    TeacherAssistant.Repo.transaction(fn ->
+      TeacherAssistant.Academics.AssessmentWriteLock.classes([cg.id])
+      publish_locked(scope, cg, period)
+    end)
+    |> case do
+      {:ok, {:ok, _} = result} ->
+        _ = notify_published(scope, cg, period)
+        result
+
+      {:ok, result} ->
+        result
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  defp publish_locked(scope, cg, {kind, _} = period) do
     cond do
       current_publication(scope, cg, period) ->
         {:error, :already_published}
@@ -256,10 +274,6 @@ defmodule TeacherAssistant.ReportCards do
         )
         |> Ash.create()
         |> case do
-          {:ok, _} = ok ->
-            _ = notify_published(scope, cg, period)
-            ok
-
           # A concurrent publish won the race: the partial unique identity refused this one.
           {:error, %Ash.Error.Invalid{}} = error ->
             if current_publication(scope, cg, period),
@@ -302,16 +316,20 @@ defmodule TeacherAssistant.ReportCards do
 
   @doc "Withdraws a publication; `reason` is required."
   def withdraw(%Scope{} = scope, %BulletinPublication{} = pub, reason) do
-    pub
-    |> Ash.Changeset.for_update(:withdraw, %{reason: reason}, scope: scope)
-    |> Ash.update()
-    |> case do
-      # Refused because the stored row is no longer published (another page withdrew it).
-      {:error, %Ash.Error.Invalid{}} = error ->
-        if still_published?(scope, pub), do: error, else: {:error, :not_published}
+    TeacherAssistant.Repo.transaction(fn ->
+      TeacherAssistant.Academics.AssessmentWriteLock.classes([pub.class_group_id])
 
-      other ->
-        other
+      if still_published?(scope, pub) do
+        pub
+        |> Ash.Changeset.for_update(:withdraw, %{reason: reason}, scope: scope)
+        |> Ash.update()
+      else
+        {:error, :not_published}
+      end
+    end)
+    |> case do
+      {:ok, result} -> result
+      {:error, _} = error -> error
     end
   end
 

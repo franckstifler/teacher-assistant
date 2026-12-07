@@ -10,7 +10,7 @@ defmodule TeacherAssistant.Academics.MarkCorrection.Decide do
 
   require Ash.Query
 
-  alias TeacherAssistant.Academics.{Mark, MarkCorrection, StampOperator}
+  alias TeacherAssistant.Academics.{AssessmentWriteLock, Mark, MarkCorrection, StampOperator}
   alias TeacherAssistant.Academics.Mark.Journal
 
   @impl true
@@ -71,13 +71,22 @@ defmodule TeacherAssistant.Academics.MarkCorrection.Decide do
   end
 
   defp stale?(correction, context) do
-    current = correction |> current_mark(context) |> Journal.snapshot()
+    case AssessmentWriteLock.assessment(correction.assessment_id, context) do
+      {:ok, %{archive_batch_id: nil}} ->
+        current = correction |> current_mark(context) |> Journal.snapshot()
 
-    recorded =
-      correction.current_status &&
-        Journal.snapshot(%{status: correction.current_status, score: correction.current_score})
+        recorded =
+          correction.current_status &&
+            Journal.snapshot(%{
+              status: correction.current_status,
+              score: correction.current_score
+            })
 
-    current != recorded
+        current != recorded
+
+      _ ->
+        true
+    end
   end
 
   defp apply_decision(:refused, correction, context, operator_id) do

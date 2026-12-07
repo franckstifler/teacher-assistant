@@ -49,6 +49,7 @@ defmodule TeacherAssistant.Assessment do
     resource AssessmentType
     resource Mark
     resource MarkEvent
+    resource TeacherAssistant.Academics.StaffMarkChange
     resource MarkCorrection
     resource BulletinPublication
     resource ClassCouncil
@@ -633,7 +634,7 @@ defmodule TeacherAssistant.Assessment do
 
     Assessment
     |> Ash.Query.filter(
-      teaching_context.teacher_user_id == ^user_id and
+      is_nil(archive_batch_id) and teaching_context.teacher_user_id == ^user_id and
         sequence.term.academic_year_id == ^year_id
     )
     |> Ash.Query.sort(inserted_at: :asc)
@@ -1270,7 +1271,9 @@ defmodule TeacherAssistant.Assessment do
 
   defp class_assessments(scope, ctx_ids, seq_ids) do
     Assessment
-    |> Ash.Query.filter(teaching_context_id in ^ctx_ids and sequence_id in ^seq_ids)
+    |> Ash.Query.filter(
+      is_nil(archive_batch_id) and teaching_context_id in ^ctx_ids and sequence_id in ^seq_ids
+    )
     |> Ash.Query.sort(inserted_at: :asc)
     |> Ash.read!(scope: scope)
   end
@@ -1288,14 +1291,21 @@ defmodule TeacherAssistant.Assessment do
   @doc """
   Compiled class bulletins for a séquence, or nil when the class has no subjects.
   """
-  def class_results(%Scope{} = scope, %ClassGroup{} = cg, %Sequence{} = seq) do
+  def class_results(%Scope{} = scope, %ClassGroup{} = cg, %Sequence{} = seq),
+    do: sequence_results(scope, cg, seq, nil)
+
+  defp sequence_results(scope, cg, seq, inputs) do
     case class_subjects(scope, cg, seq) do
       [] ->
         nil
 
       subjects ->
-        rules = grading_rules(scope)
-        students = bulletin_students(scope, cg, {:sequence, seq}, rules, seq.start_date)
+        rules = (inputs && inputs.rules) || grading_rules(scope)
+
+        students =
+          (inputs && inputs[:students]) ||
+            bulletin_students(scope, cg, {:sequence, seq}, rules, seq.start_date)
+
         Bulletins.compile(students, subjects, rules)
     end
   end
@@ -1311,9 +1321,9 @@ defmodule TeacherAssistant.Assessment do
         %Scope{} = scope,
         %ClassGroup{} = cg,
         {:sequence, %Sequence{} = seq},
-        _opts
+        opts
       ) do
-    class_results(scope, cg, seq)
+    sequence_results(scope, cg, seq, opts[:inputs])
   end
 
   def class_results_for_period(
@@ -1460,7 +1470,10 @@ defmodule TeacherAssistant.Assessment do
   # or :trimesters (per term, for annual).
   defp period_result(%Scope{} = scope, cg, period, seqs, component_kind, inputs) do
     rules = (inputs && inputs.rules) || grading_rules(scope)
-    students = bulletin_students(scope, cg, period, rules, inputs && inputs[:first_day])
+
+    students =
+      (inputs && inputs[:students]) ||
+        bulletin_students(scope, cg, period, rules, inputs && inputs[:first_day])
 
     subjects_by_seq =
       case inputs do

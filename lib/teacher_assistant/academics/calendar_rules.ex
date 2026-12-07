@@ -9,11 +9,13 @@ defmodule TeacherAssistant.Academics.CalendarRules do
   `{field, code}` codes keyed by row id; the UI translates them.
   """
 
-  def validate(year, sequences, terms) do
+  alias TeacherAssistant.Academics.Reference
+
+  def validate(year, sequences, terms, grace_days \\ Reference.entry_grace_days()) do
     sequences = Enum.sort_by(sequences, & &1.number)
 
     errors =
-      Enum.flat_map(sequences, &sequence_errors(year, &1)) ++
+      Enum.flat_map(sequences, &sequence_errors(year, &1, grace_days)) ++
         order_errors(sequences) ++ Enum.flat_map(terms, &term_errors(&1, sequences))
 
     case Enum.group_by(errors, &elem(&1, 0), &elem(&1, 1)) do
@@ -22,22 +24,31 @@ defmodule TeacherAssistant.Academics.CalendarRules do
     end
   end
 
-  defp sequence_errors(year, %{id: id} = seq) do
+  defp sequence_errors(year, %{id: id} = seq, grace_days) do
+    opening = Map.get(seq, :entry_opening_date)
+
     presence =
       [
         presence_error(:start_date, seq.start_date, true),
         presence_error(:end_date, seq.end_date, true),
-        presence_error(:entry_deadline, seq.entry_deadline, false)
+        presence_error(:entry_deadline, seq.entry_deadline, false),
+        presence_error(:entry_opening_date, opening, false)
       ]
       |> Enum.reject(&is_nil/1)
 
     if presence == [] do
+      deadline = seq.entry_deadline || Date.add(seq.end_date, grace_days)
+
       [
         {Date.before?(seq.end_date, seq.start_date), {:end_date, :end_before_start}},
         {Date.before?(seq.start_date, year.start_date), {:start_date, :outside_year}},
         {Date.after?(seq.end_date, year.end_date), {:end_date, :outside_year}},
         {seq.entry_deadline != nil and Date.before?(seq.entry_deadline, seq.end_date),
-         {:entry_deadline, :deadline_before_end}}
+         {:entry_deadline, :deadline_before_end}},
+        {opening != nil and Date.before?(opening, seq.start_date),
+         {:entry_opening_date, :opening_before_start}},
+        {opening != nil and Date.after?(opening, deadline),
+         {:entry_opening_date, :opening_after_deadline}}
       ]
       |> Enum.flat_map(fn {failed?, error} -> if failed?, do: [{id, error}], else: [] end)
     else

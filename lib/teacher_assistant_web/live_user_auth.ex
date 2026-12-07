@@ -130,7 +130,10 @@ defmodule TeacherAssistantWeb.LiveUserAuth do
       scope == nil or scope.current_workspace == nil ->
         {:cont, socket}
 
-      socket.view == TeacherAssistantWeb.Onboarding.SetupWizardLive ->
+      socket.view in [
+        TeacherAssistantWeb.Onboarding.SetupWizardLive,
+        TeacherAssistantWeb.School.SchoolResultsLive
+      ] ->
         {:cont, socket}
 
       Scope.setup_complete?(scope) ->

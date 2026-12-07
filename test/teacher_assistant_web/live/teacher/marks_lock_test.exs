@@ -27,7 +27,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksLockTest do
     {:ok, view, _} = live(ctx.conn, ctx.path)
     refute has_element?(view, "#locked-banner")
     assert has_element?(view, "#new-eval-card")
-    refute has_element?(view, "#mark-input-#{ctx.s1.id}[disabled]")
+    refute has_element?(view, "input[data-mark-input][data-student='#{ctx.s1.id}'][disabled]")
   end
 
   test "a locked séquence is read-only and points to a correction request", ctx do
@@ -43,16 +43,22 @@ defmodule TeacherAssistantWeb.Teacher.MarksLockTest do
 
     assert has_element?(view, "#seq-tab-#{ctx.seq.id}", "verrouillée")
     refute has_element?(view, "#deadline-chip")
-    assert has_element?(view, "#mark-input-#{ctx.s1.id}[disabled]")
+    assert has_element?(view, "input[data-mark-input][data-student='#{ctx.s1.id}'][disabled]")
     refute has_element?(view, "#absent-#{ctx.s1.id}")
     refute has_element?(view, "#new-eval-card")
     refute has_element?(view, "#new-eval-chip")
     refute has_element?(view, "#keypad-open")
     refute has_element?(view, "#eval-menu")
 
-    html = render_hook(view, "save_mark", %{"student" => ctx.s1.id, "value" => "3"})
+    html =
+      render_hook(view, "save_mark", %{
+        "assessment" => ctx.a.id,
+        "student" => ctx.s1.id,
+        "value" => "3"
+      })
+
     assert html =~ "Séquence verrouillée."
-    render_hook(view, "toggle_absent", %{"student" => ctx.s1.id})
+    render_hook(view, "toggle_absent", %{"assessment" => ctx.a.id, "student" => ctx.s1.id})
     [mark] = Assessment.list_marks(ctx.head, ctx.a)
     assert Decimal.equal?(mark.score, 12)
   end
@@ -98,11 +104,14 @@ defmodule TeacherAssistantWeb.Teacher.MarksLockTest do
     {:ok, view, _} = live(ctx.conn, ctx.path)
     MarksFixtures.lock!(ctx, Date.add(Reference.today(), -1))
 
-    html = view |> element("#mark-input-#{ctx.s1.id}") |> render_blur(%{"value" => "15"})
+    html =
+      view
+      |> element("input[data-mark-input][data-student='#{ctx.s1.id}']")
+      |> render_blur(%{"value" => "15"})
 
     assert html =~ "Séquence verrouillée."
     assert has_element?(view, "#locked-banner")
-    assert has_element?(view, "#mark-input-#{ctx.s1.id}[disabled]")
+    assert has_element?(view, "input[data-mark-input][data-student='#{ctx.s1.id}'][disabled]")
     [mark] = Assessment.list_marks(ctx.head, ctx.a)
     assert Decimal.equal?(mark.score, 12)
   end
@@ -113,7 +122,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksLockTest do
     {:ok, view, _} =
       live(ctx.conn, ~p"/teacher/contexts/#{ctx.tc.id}/marks?seq=#{next.id}")
 
-    assert has_element?(view, "#upcoming-banner", "La saisie ouvre le")
+    assert has_element?(view, "#upcoming-banner", "Saisie à partir du")
     assert has_element?(view, "#seq-tab-#{next.id}", "à venir")
     refute has_element?(view, "#deadline-chip")
     refute has_element?(view, "#locked-banner")

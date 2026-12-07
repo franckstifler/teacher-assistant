@@ -270,10 +270,7 @@ defmodule TeacherAssistantWeb.School.CoursesLiveTest do
 
       assert has_element?(view, "#filter-competence", "2")
 
-      assert has_element?(
-               view,
-               "#course-#{tc.id} a[href='/teacher/contexts/#{tc.id}/marks?seq=#{seq.id}']"
-             )
+      assert has_element?(view, "#course-#{tc.id} a[href='/teacher/contexts/#{tc.id}/marks']")
 
       :ok =
         TeacherAssistant.Assessment.put_sequence_competence(scope, tc, seq, "Lire un graphique")

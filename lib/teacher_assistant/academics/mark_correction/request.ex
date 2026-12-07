@@ -8,7 +8,7 @@ defmodule TeacherAssistant.Academics.MarkCorrection.Request do
 
   require Ash.Query
 
-  alias TeacherAssistant.Academics.{Assessment, Lock, Mark, StampOperator}
+  alias TeacherAssistant.Academics.{AssessmentWriteLock, Lock, Mark, StampOperator}
   alias TeacherAssistant.Academics.Mark.Journal
 
   @impl true
@@ -37,7 +37,8 @@ defmodule TeacherAssistant.Academics.MarkCorrection.Request do
     assessment_id = Ash.Changeset.get_attribute(changeset, :assessment_id)
     student_id = Ash.Changeset.get_attribute(changeset, :student_id)
 
-    with {:ok, assessment} <- Ash.get(Assessment, assessment_id, scope: context),
+    with {:ok, assessment} <- AssessmentWriteLock.assessment(assessment_id, context),
+         :ok <- require_active(assessment),
          {:ok, seq} <- Lock.fetch_sequence(assessment.sequence_id, context),
          :ok <- require_locked(seq),
          :ok <- require_enrolled(assessment, student_id, changeset.tenant),
@@ -57,6 +58,9 @@ defmodule TeacherAssistant.Academics.MarkCorrection.Request do
         Ash.Changeset.add_error(changeset, error)
     end
   end
+
+  defp require_active(%{archive_batch_id: nil}), do: :ok
+  defp require_active(_), do: {:error, :assessment_id, "assessment unavailable"}
 
   defp require_locked(seq) do
     if Lock.locked?(seq), do: :ok, else: {:error, :assessment_id, "not locked"}

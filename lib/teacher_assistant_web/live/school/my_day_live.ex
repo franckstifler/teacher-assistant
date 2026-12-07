@@ -519,7 +519,7 @@ defmodule TeacherAssistantWeb.School.MyDayLive do
       <ul>
         <li :for={course <- @courses} id={"seq-course-#{course.id}"}>
           <.link
-            navigate={~p"/teacher/contexts/#{course.context_id}/marks?seq=#{@seq.id}"}
+            navigate={~p"/teacher/contexts/#{course.context_id}/marks"}
             class="grid grid-cols-[minmax(0,11rem)_minmax(4rem,1fr)_minmax(0,9rem)_auto] items-center gap-4 border-t border-base-300/60 px-4 py-2.5 transition-colors hover:bg-base-content/5"
           >
             <span class="truncate text-sm font-semibold">{course.title}</span>

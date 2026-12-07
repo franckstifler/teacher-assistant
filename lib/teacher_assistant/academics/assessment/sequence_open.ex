@@ -5,7 +5,7 @@ defmodule TeacherAssistant.Academics.Assessment.SequenceOpen do
   """
   use Ash.Resource.Validation
 
-  alias TeacherAssistant.Academics.Lock
+  alias TeacherAssistant.Academics.{AssessmentWriteLock, Lock, StaffMarkChange, TeachingContext}
 
   @impl true
   def init(opts), do: {:ok, opts}
@@ -15,9 +15,45 @@ defmodule TeacherAssistant.Academics.Assessment.SequenceOpen do
     sequence_id =
       Ash.Changeset.get_attribute(changeset, :sequence_id) || changeset.data.sequence_id
 
+    context_id =
+      Ash.Changeset.get_attribute(changeset, :teaching_context_id) ||
+        changeset.data.teaching_context_id
+
+    with {:ok, course} when not is_nil(course) <-
+           Ash.get(TeachingContext, context_id, scope: context, not_found_error?: false) do
+      AssessmentWriteLock.classes([course.class_group_id])
+    end
+
+    case active_assessment(changeset, context) do
+      :ok -> validate_sequence(changeset, context, sequence_id, context_id)
+      error -> error
+    end
+  end
+
+  defp active_assessment(%{action_type: :create}, _context), do: :ok
+
+  defp active_assessment(changeset, context) do
+    case AssessmentWriteLock.assessment(changeset.data.id, context) do
+      {:ok, %{archive_batch_id: nil}} -> :ok
+      _ -> {:error, field: :sequence_id, message: "assessment unavailable"}
+    end
+  end
+
+  defp validate_sequence(changeset, context, sequence_id, context_id) do
     case Lock.sequence_state(sequence_id, context) do
       :locked ->
-        {:error, field: :sequence_id, message: "locked"}
+        if changeset.action_type == :create and
+             StaffMarkChange.permits?(
+               changeset,
+               context.actor,
+               "create",
+               {context_id, sequence_id}
+             ),
+           do: :ok,
+           else: {:error, field: :sequence_id, message: "locked"}
+
+      :not_open ->
+        {:error, field: :sequence_id, message: "entry not open"}
 
       :not_started when changeset.action_type == :create ->
         {:error, field: :sequence_id, message: "not started"}

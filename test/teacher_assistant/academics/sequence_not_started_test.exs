@@ -37,6 +37,32 @@ defmodule TeacherAssistant.Academics.SequenceNotStartedTest do
     assert Assessment.list_marks(t, a) == []
   end
 
+  test "a started séquence can delay and reopen mark entry",
+       %{t: t, tc: tc, a: a, s1: s1} = world do
+    today = Reference.today()
+
+    seq =
+      world.seq
+      |> Ash.Changeset.for_update(:update, %{entry_opening_date: Date.add(today, 1)},
+        scope: world.head
+      )
+      |> Ash.update!()
+
+    refute Lock.not_started?(seq)
+    assert Lock.sequence_state(seq.id, t) == :not_open
+    assert {:error, _} = Assessment.create_assessment(t, tc, seq, %{label: "Devoir retardé"})
+
+    assert {:error, _} =
+             Assessment.upsert_marks(t, a, [%{student_id: s1.id, score: Decimal.new(12)}])
+
+    seq
+    |> Ash.Changeset.for_update(:update, %{entry_opening_date: today}, scope: world.head)
+    |> Ash.update!()
+
+    assert Lock.sequence_state(seq.id, t) == :open
+    assert :ok = Assessment.upsert_marks(t, a, [%{student_id: s1.id, score: Decimal.new(12)}])
+  end
+
   test "an assessment made early can still be deleted", %{t: t, a: a} = world do
     postpone!(world)
     assert :ok = Assessment.delete_assessments(t, [a])

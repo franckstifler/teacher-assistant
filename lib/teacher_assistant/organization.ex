@@ -7,6 +7,7 @@ defmodule TeacherAssistant.Organization do
     AcademicYear,
     CalendarRules,
     Holiday,
+    Reference,
     Room,
     SchoolCalendar,
     Sequence,
@@ -240,7 +241,7 @@ defmodule TeacherAssistant.Organization do
 
   `params` is form-shaped and string-keyed:
   `%{"sequences" => %{id => %{"start_date" => "2026-09-07", "end_date" => …,
-  "entry_deadline" => …}}, "terms" => %{id => %{"class_council_date" => …}}}`.
+  "entry_opening_date" => …, "entry_deadline" => …}}, "terms" => %{id => %{"class_council_date" => …}}}`.
   A missing key keeps the stored value; `""` blanks it. Authorization is the
   per-row update policy (admin axis): a forbidden row rolls back every write.
   """
@@ -260,6 +261,7 @@ defmodule TeacherAssistant.Organization do
           term_id: term.id,
           start_date: date_param(p, "start_date", seq.start_date),
           end_date: date_param(p, "end_date", seq.end_date),
+          entry_opening_date: date_param(p, "entry_opening_date", seq.entry_opening_date),
           entry_deadline: date_param(p, "entry_deadline", seq.entry_deadline)
         }
       end
@@ -275,14 +277,25 @@ defmodule TeacherAssistant.Organization do
         }
       end
 
-    with :ok <- CalendarRules.validate(year, sequences, proposed_terms),
+    with {:ok, grace_days} <- entry_grace_days(scope),
+         :ok <- CalendarRules.validate(year, sequences, proposed_terms, grace_days),
          {:ok, :ok} <-
            Ash.transact([Sequence, Term], fn ->
-             with :ok <- update_rows(sequences, [:start_date, :end_date, :entry_deadline], scope) do
+             fields = [:start_date, :end_date, :entry_opening_date, :entry_deadline]
+
+             with :ok <- update_rows(sequences, fields, scope) do
                update_rows(proposed_terms, [:class_council_date], scope)
              end
            end) do
       :ok
+    end
+  end
+
+  defp entry_grace_days(scope) do
+    case TeacherAssistant.Accounts.fetch_school_profile(scope) do
+      {:ok, profile} -> {:ok, profile.entry_grace_days || Reference.entry_grace_days()}
+      {:error, :not_found} -> {:ok, Reference.entry_grace_days()}
+      {:error, _} = error -> error
     end
   end
 

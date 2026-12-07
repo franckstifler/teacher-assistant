@@ -22,13 +22,14 @@ defmodule TeacherAssistant.Academics.CalendarEditTest do
 
   defp iso(date), do: Date.to_iso8601(date)
 
-  test "saves dates, an explicit deadline and a council date", ctx do
+  test "saves dates, a mark-entry window and a council date", ctx do
     %{scope: scope, year: year, s1: s1, s2: s2, t1: t1} = ctx
 
     params = %{
       "sequences" => %{
         s1.id => %{
           "end_date" => iso(Date.add(s1.end_date, -3)),
+          "entry_opening_date" => iso(Date.add(s1.start_date, 1)),
           "entry_deadline" => iso(s1.end_date)
         }
       },
@@ -38,6 +39,7 @@ defmodule TeacherAssistant.Academics.CalendarEditTest do
     assert :ok = Organization.update_calendar(scope, year, params)
     [u1 | _] = Organization.list_sequences(scope, year)
     assert u1.end_date == Date.add(s1.end_date, -3)
+    assert u1.entry_opening_date == Date.add(s1.start_date, 1)
     assert u1.grade_entry_deadline == s1.end_date
     assert hd(Organization.list_terms(scope, year)).class_council_date == Date.add(s2.end_date, 4)
   end

@@ -204,8 +204,10 @@ defmodule TeacherAssistantWeb.Spaces do
         section(gettext("Pilotage"), [
           dashboard(),
           sequences(facts[:late_teachers]),
+          school_results(),
           bulletins(),
           councils(),
+          staff_marks(),
           correction_review(facts.pending_corrections)
         ]),
         section(gettext("Scolarité"), [classes(), students(), conduct()]),
@@ -223,8 +225,10 @@ defmodule TeacherAssistantWeb.Spaces do
       sections: [
         section(gettext("Suivi pédagogique"), [
           sequences(facts[:late_teachers]),
+          school_results(),
           bulletins(),
           councils(),
+          staff_marks(),
           correction_review(facts.pending_corrections)
         ]),
         section(gettext("Scolarité"), [classes(), students(), conduct()]),
@@ -433,6 +437,24 @@ defmodule TeacherAssistantWeb.Spaces do
         "hero-pencil-square",
         ~p"/school/corrections",
         decided
+      )
+
+  defp school_results,
+    do:
+      item(
+        "school-results",
+        gettext("Résultats de l’établissement"),
+        "hero-presentation-chart-line",
+        ~p"/school/results"
+      )
+
+  defp staff_marks,
+    do:
+      item(
+        "staff-marks",
+        gettext("Gestion des notes"),
+        "hero-pencil-square",
+        ~p"/school/marks-management"
       )
 
   defp correction_review(pending),

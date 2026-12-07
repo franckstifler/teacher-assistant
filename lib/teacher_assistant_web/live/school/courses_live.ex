@@ -55,8 +55,7 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
 
   defp resume_entry(scope, seq, today, courses) do
     if Scope.module?(scope, :notes) and Scope.school_verified?(scope) and
-         not Lock.locked?(seq, today) and
-         not Lock.not_started?(seq, today) do
+         Lock.entry_open?(seq, today) do
       # Only courses with an assessment still short of marks can be resumed.
       candidates =
         Enum.filter(courses, fn %{progress: p} ->
@@ -322,7 +321,7 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
               class="ta-list-row !gap-0 !p-0 max-sm:flex-wrap"
             >
               <.link
-                navigate={course_path(course, @seq)}
+                navigate={~p"/teacher/contexts/#{course.context_id}/marks"}
                 class="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-4 py-2 transition-colors hover:bg-base-content/5"
               >
                 <span class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -402,18 +401,11 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
     """
   end
 
-  # The séquence's marks page: with the séquence in the URL when a competence is due,
-  # so the competence form opens on it.
   # The history opens on the séquence chosen here.
   defp roll_calls_path(course, nil), do: ~p"/school/courses/#{course.context_id}/roll-calls"
 
   defp roll_calls_path(course, seq),
     do: ~p"/school/courses/#{course.context_id}/roll-calls?#{[seq: seq.id]}"
-
-  defp course_path(%{competence: :missing, context_id: id}, %{id: seq_id}),
-    do: ~p"/teacher/contexts/#{id}/marks?seq=#{seq_id}"
-
-  defp course_path(%{context_id: id}, _seq), do: ~p"/teacher/contexts/#{id}/marks"
 
   @doc "« 3/39 » (amber while incomplete, green ✓ once complete) or « 0 éval. »."
   attr :progress, :map, required: true

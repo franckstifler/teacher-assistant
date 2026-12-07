@@ -53,6 +53,12 @@ defmodule TeacherAssistant.Academics.Assessment do
       require_atomic? false
     end
 
+    update :staff_relocate do
+      accept [:sequence_id, :archive_batch_id]
+      require_atomic? false
+      validate {TeacherAssistant.Academics.Assessment.StaffRelocate, []}, before_action?: true
+    end
+
     destroy :destroy do
       primary? true
       require_atomic? false
@@ -79,7 +85,7 @@ defmodule TeacherAssistant.Academics.Assessment do
       argument :sequence_id, :uuid, allow_nil?: false
 
       filter expr(
-               teaching_context_id == ^arg(:teaching_context_id) and
+               is_nil(archive_batch_id) and teaching_context_id == ^arg(:teaching_context_id) and
                  sequence_id == ^arg(:sequence_id)
              )
 
@@ -106,6 +112,8 @@ defmodule TeacherAssistant.Academics.Assessment do
       argument :sequence, :struct,
         allow_nil?: false,
         constraints: [instance_of: TeacherAssistant.Academics.Sequence]
+
+      transaction? true
 
       run fn input, scope ->
         {:ok, combined_for(input.arguments.course, input.arguments.sequence, scope)}
@@ -150,6 +158,10 @@ defmodule TeacherAssistant.Academics.Assessment do
 
         contexts = course_member_contexts(course, scope)
 
+        TeacherAssistant.Academics.AssessmentWriteLock.classes(
+          Enum.map(contexts, & &1.class_group_id)
+        )
+
         Enum.reduce_while(contexts, {:ok, []}, fn ctx, {:ok, acc} ->
           case create_assessment(ctx, seq, attrs, scope) do
             {:ok, assessment} -> {:cont, {:ok, acc ++ [assessment]}}
@@ -174,6 +186,11 @@ defmodule TeacherAssistant.Academics.Assessment do
       authorize_if {Checks.SchoolRole, any_of: :member}
     end
 
+    policy action(:staff_relocate) do
+      forbid_unless Checks.SchoolVerified
+      authorize_if {Checks.SchoolRole, any_of: :admin}
+    end
+
     policy action_type([:create, :update, :destroy]) do
       # Row rules name a user, not a membership: require an active one.
       forbid_unless {Checks.SchoolRole, any_of: :member}
@@ -192,6 +209,7 @@ defmodule TeacherAssistant.Academics.Assessment do
     # The lock (spec D3b). `before_action?`: reads the séquence in the action's scope.
     validate {TeacherAssistant.Academics.Assessment.SequenceOpen, []},
       on: [:create, :update, :destroy],
+      where: [action_is([:create, :update, :destroy])],
       before_action?: true
   end
 
@@ -206,6 +224,7 @@ defmodule TeacherAssistant.Academics.Assessment do
     attribute :weight, :decimal, allow_nil?: false, default: Decimal.new(1), public?: true
     attribute :max_score, :decimal, allow_nil?: false, default: Decimal.new(20), public?: true
     attribute :given_on, :date, allow_nil?: true, public?: true
+    attribute :archive_batch_id, :uuid, public?: true
     timestamps()
   end
 
@@ -288,6 +307,10 @@ defmodule TeacherAssistant.Academics.Assessment do
         []
 
       [primary | rest] = contexts ->
+        TeacherAssistant.Academics.AssessmentWriteLock.classes(
+          Enum.map(contexts, & &1.class_group_id)
+        )
+
         by_context_id =
           Map.new(contexts, fn ctx -> {ctx.id, assessments_for(ctx.id, seq.id, scope)} end)
 
@@ -296,9 +319,7 @@ defmodule TeacherAssistant.Academics.Assessment do
         # a label stays out.
         {:ok, seq} = TeacherAssistant.Academics.Lock.fetch_sequence(seq.id, scope)
 
-        backfill? =
-          not TeacherAssistant.Academics.Lock.locked?(seq) and
-            not TeacherAssistant.Academics.Lock.not_started?(seq)
+        backfill? = TeacherAssistant.Academics.Lock.entry_open?(seq)
 
         extra_labels =
           rest

@@ -54,6 +54,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
   """
   attr :student, :map, required: true
   attr :n, :integer, required: true
+  attr :assessment_id, :string, required: true
   attr :value, :string, default: ""
   attr :saved, :string, default: ""
   attr :error, :string, default: nil
@@ -105,7 +106,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
       </td>
       <td class="shrink-0 p-0 sm:w-28 sm:px-4 sm:py-1.5">
         <input
-          id={"mark-input-#{@student.id}"}
+          id={"mark-input-#{@assessment_id}-#{@student.id}"}
           type="text"
           name="value"
           inputmode="decimal"
@@ -118,6 +119,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
           value={@value}
           phx-blur="save_mark"
           phx-value-student={@student.id}
+          phx-value-assessment={@assessment_id}
           phx-mounted={JS.ignore_attributes(["inputmode"])}
           data-mark-input
           data-student={@student.id}
@@ -156,7 +158,9 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
           <:item
             id={"absent-#{@student.id}"}
             icon="hero-user-minus"
-            click={JS.push("toggle_absent", value: %{student: @student.id})}
+            click={
+              JS.push("toggle_absent", value: %{student: @student.id, assessment: @assessment_id})
+            }
             confirm={
               replaces_mark?(@saved_entry) && gettext("Remplacer la note saisie par « absent » ?")
             }
@@ -433,7 +437,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
         :if={@next_empty}
         id="goto-next-empty"
         type="button"
-        phx-click={JS.focus(to: "#mark-input-#{@next_empty}")}
+        phx-click={JS.focus(to: "[data-mark-input][data-student='#{@next_empty}']")}
         class="btn btn-primary btn-sm w-full"
       >
         {gettext("Aller à la prochaine note vide")}
@@ -448,6 +452,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
   « Suivant » saving through `save_mark`'s path before moving on.
   """
   attr :column, :map, required: true
+  attr :sequence_number, :integer, required: true
   attr :course_title, :string, required: true
   attr :focus, :map, required: true, doc: "`%{student, class_group, n}` in focus"
   attr :prev_rows, :list, default: [], doc: "up to two rows before, same shape"
@@ -485,6 +490,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
       aria-labelledby="marks-keypad-title"
       phx-hook=".MarksKeypad"
       data-student={@focus.student.id}
+      data-assessment={@column.id}
       data-value={@value}
       data-max={Decimal.to_string(@column.max_score, :normal)}
       data-bands={bands_json(@grading_rules)}
@@ -505,6 +511,9 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
         <div class="min-w-0 flex-1">
           <p id="marks-keypad-title" class="truncate text-[0.95rem] font-semibold">
             {gettext("%{label} · sur %{max}", label: @column.label, max: max_text(@column))}
+          </p>
+          <p id="keypad-sequence" class="text-xs font-semibold text-primary">
+            {gettext("Séquence %{n}", n: @sequence_number)}
           </p>
           <%!-- the count never truncates: the course name gives way first on narrow phones --%>
           <p class="ta-num flex gap-1 text-xs text-base-content/70">
@@ -640,7 +649,10 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
           updated() { this.sync(false) },
           destroyed() { if (this.onKey) window.removeEventListener("keydown", this.onKey) },
           sync(force) {
-            if (force || this.el.dataset.student !== this.student) {
+            const assessment = this.el.dataset.assessment
+            if (assessment !== this.assessment) this.queue = []
+            if (force || assessment !== this.assessment || this.el.dataset.student !== this.student) {
+              this.assessment = assessment
               this.student = this.el.dataset.student
               this.value = this.el.dataset.value || ""
             }
@@ -673,7 +685,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
           },
           send(event) {
             this.busy = true
-            this.pushEvent(event, {student: this.student, value: this.value}, () => {
+            this.pushEvent(event, {student: this.student, value: this.value, assessment: this.assessment}, () => {
               this.busy = false
               this.sync(false)
               const queued = this.queue

@@ -450,8 +450,8 @@ defmodule TeacherAssistantWeb.School.SettingsLive do
             >
               <div :for={seq <- seqs} id={"sequence-#{seq.id}"} class="ta-setting !block space-y-2">
                 <p class="text-sm font-semibold">{gettext("Séquence %{n}", n: seq.number)}</p>
-                <div class="grid gap-3 sm:grid-cols-3">
-                  <div :for={field <- [:start_date, :end_date, :entry_deadline]}>
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <div :for={field <- [:start_date, :end_date, :entry_opening_date, :entry_deadline]}>
                     <.input
                       type="date"
                       label={calendar_label(field)}
@@ -468,6 +468,12 @@ defmodule TeacherAssistantWeb.School.SettingsLive do
                       disabled={!@can_manage_calendar?}
                       errors={calendar_errors(@calendar_errors, seq.id, field)}
                     />
+                    <p
+                      :if={field == :entry_opening_date and is_nil(seq.entry_opening_date)}
+                      class="mt-1 text-xs text-base-content/70"
+                    >
+                      {gettext("Par défaut : %{date}", date: Dates.short(seq.start_date))}
+                    </p>
                     <p
                       :if={field == :entry_deadline and is_nil(seq.entry_deadline)}
                       class="mt-1 text-xs text-base-content/70"
@@ -983,6 +989,7 @@ defmodule TeacherAssistantWeb.School.SettingsLive do
 
   defp calendar_label(:start_date), do: gettext("Début")
   defp calendar_label(:end_date), do: gettext("Fin")
+  defp calendar_label(:entry_opening_date), do: gettext("Ouverture de la saisie")
   defp calendar_label(:entry_deadline), do: gettext("Limite de saisie")
 
   def handle_event("search", %{"q" => q}, socket), do: {:noreply, assign(socket, :q, q)}
@@ -1334,6 +1341,12 @@ defmodule TeacherAssistantWeb.School.SettingsLive do
 
   defp calendar_error_text(:deadline_before_end),
     do: gettext("La limite de saisie est avant la fin de la séquence.")
+
+  defp calendar_error_text(:opening_before_start),
+    do: gettext("La saisie ne peut pas ouvrir avant le début de la séquence.")
+
+  defp calendar_error_text(:opening_after_deadline),
+    do: gettext("La saisie doit ouvrir au plus tard à sa date limite.")
 
   defp calendar_error_text(:council_before_term_end),
     do: gettext("Le conseil est avant la fin du trimestre.")

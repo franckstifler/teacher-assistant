@@ -29,6 +29,11 @@ defmodule TeacherAssistant.Academics.Sequence do
         check: "end_date >= start_date",
         message: "must not be before the start date"
 
+      check_constraint :entry_opening_date, "sequences_entry_opening_in_window_check",
+        check:
+          "entry_opening_date IS NULL OR (entry_opening_date >= start_date AND (entry_deadline IS NULL OR entry_opening_date <= entry_deadline))",
+        message: "must be between the start and entry deadline"
+
       check_constraint :entry_deadline, "sequences_entry_deadline_after_end_check",
         check: "entry_deadline IS NULL OR entry_deadline >= end_date",
         message: "must not be before the end date"
@@ -53,6 +58,7 @@ defmodule TeacherAssistant.Academics.Sequence do
         :start_date,
         :end_date,
         :integration_week,
+        :entry_opening_date,
         :entry_deadline
       ]
     ]
@@ -90,6 +96,7 @@ defmodule TeacherAssistant.Academics.Sequence do
     attribute :position_in_term, :integer, allow_nil?: false, public?: true
     attribute :start_date, :date, allow_nil?: false, public?: true
     attribute :end_date, :date, allow_nil?: false, public?: true
+    attribute :entry_opening_date, :date, public?: true
     attribute :entry_deadline, :date, public?: true
     attribute :integration_week, :boolean, default: false, public?: true
     timestamps()

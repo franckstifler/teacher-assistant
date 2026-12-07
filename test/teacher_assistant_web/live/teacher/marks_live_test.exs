@@ -50,15 +50,21 @@ defmodule TeacherAssistantWeb.Teacher.MarksLiveTest do
     assert has_element?(marks, "#mark-row-#{second.id}")
     marks |> element("#keypad-open") |> render_click()
     assert has_element?(marks, "#keypad-student", second.full_name)
-    render_hook(marks, "keypad_next", %{"student" => second.id, "value" => "14"})
+
+    render_hook(marks, "keypad_next", %{
+      "assessment" => pending.id,
+      "student" => second.id,
+      "value" => "14"
+    })
+
     refute has_element?(marks, "#keypad-student")
     # The row stays where it was once saved: the list never jumps under the finger.
-    assert has_element?(marks, "#mark-input-#{second.id}[value='14']")
+    assert has_element?(marks, "input[data-mark-input][data-student='#{second.id}'][value='14']")
     refute has_element?(marks, "#mark-row-#{c.s1.id}")
 
     marks |> element("#marks-missing-only") |> render_click()
     assert has_element?(marks, "#mark-row-#{c.s1.id}")
-    assert has_element?(marks, "#mark-input-#{second.id}[value='14']")
+    assert has_element?(marks, "input[data-mark-input][data-student='#{second.id}'][value='14']")
 
     # Turned on again, the list is taken afresh: nothing is missing any more.
     marks |> element("#marks-missing-only") |> render_click()
@@ -70,6 +76,163 @@ defmodule TeacherAssistantWeb.Teacher.MarksLiveTest do
     blur(marks, second.id, "")
     marks |> element("#marks-missing-only") |> render_click()
     assert has_element?(marks, "#mark-row-#{second.id}")
+  end
+
+  test "asks which séquence to use when both accept marks and pins the chosen one", c do
+    {first, second} = overlap_sequences!(c)
+
+    assert {:ok, later} =
+             Assessment.create_assessment(c.scope, c.ctx, second, %{label: "Devoir suivant"})
+
+    {:ok, view, _html} = live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks")
+    assert has_element?(view, "#marks-sequence-choice")
+    assert has_element?(view, "#choose-sequence-#{first.id}", "1 note manquante")
+    assert has_element?(view, "#choose-sequence-#{second.id}")
+    refute has_element?(view, "#marks-table")
+
+    view |> element("#choose-sequence-#{first.id}") |> render_click()
+    assert_patch(view, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{first.id}")
+    assert has_element?(view, "#marks-table", c.a.label)
+    view |> element("#keypad-open") |> render_click()
+    assert has_element?(view, "#keypad-sequence", "Séquence #{first.number}")
+
+    view |> element("#seq-tab-#{second.id}") |> render_click()
+    assert has_element?(view, "#marks-table", later.label)
+
+    render_hook(view, "save_mark", %{
+      "assessment" => c.a.id,
+      "student" => c.s1.id,
+      "value" => "12"
+    })
+
+    render_hook(view, "toggle_absent", %{"assessment" => c.a.id, "student" => c.s1.id})
+    assert Assessment.list_marks(c.scope, c.a) == []
+    assert Assessment.list_marks(c.scope, later) == []
+    blur(view, c.s1.id, "14")
+    assert [%{score: score}] = Assessment.list_marks(c.scope, later)
+    assert Decimal.equal?(score, Decimal.new(14))
+  end
+
+  test "uses the only open séquence and shows a later opening date on a direct link", c do
+    {first, second} = overlap_sequences!(c)
+    tomorrow = Date.add(TeacherAssistant.Academics.Reference.today(), 1)
+    update_sequence!(c.scope, second, %{entry_opening_date: tomorrow})
+
+    {:ok, view, _html} = live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks")
+    assert has_element?(view, "#seq-tab-#{first.id}[aria-current='page']")
+    refute has_element?(view, "#marks-sequence-choice")
+    assert has_element?(view, "#marks-table", c.a.label)
+
+    view |> element("#seq-tab-#{second.id}") |> render_click()
+    assert has_element?(view, "#upcoming-banner", "Saisie à partir du")
+    refute has_element?(view, "#new-eval-empty")
+  end
+
+  test "shows the calendar séquence read-only when no entry window is open", c do
+    today = TeacherAssistant.Academics.Reference.today()
+    {first, second} = overlap_sequences!(c)
+    update_sequence!(c.scope, first, %{entry_deadline: Date.add(today, -1)})
+    update_sequence!(c.scope, second, %{entry_opening_date: Date.add(today, 1)})
+
+    {:ok, view, _html} = live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks")
+    assert has_element?(view, "#seq-tab-#{second.id}[aria-current='page']")
+    assert has_element?(view, "#upcoming-banner")
+    refute has_element?(view, "#marks-sequence-choice")
+    refute has_element?(view, "#new-eval-empty")
+  end
+
+  test "opens a direct assessment link and refuses a stale assessment target", c do
+    {:ok, view, _html} =
+      live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?assessment=#{c.a.id}")
+
+    assert has_element?(view, "#marks-table", c.a.label)
+
+    path =
+      ~p"/teacher/contexts/#{c.ctx.id}/marks?#{[seq: c.seq.id, assessment: Ash.UUID.generate()]}"
+
+    render_patch(view, path)
+    assert has_element?(view, "#marks-target-unavailable")
+    refute has_element?(view, "#marks-table")
+  end
+
+  test "preserves the evaluation form when a date belongs to another séquence", c do
+    {first, second} = overlap_sequences!(c)
+    date = Date.to_iso8601(second.start_date)
+
+    {:ok, view, _html} = live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{first.id}")
+    open_new_eval(view)
+
+    view
+    |> form("#new-assessment-form", %{
+      "assessment" => %{"label" => "Devoir daté", "given_on" => date, "max_score" => "15"}
+    })
+    |> render_submit()
+
+    assert has_element?(view, "#assessment-date-warning", "séquence #{second.number}")
+    assert Enum.map(Assessment.list_assessments(c.scope, c.ctx, first), & &1.id) == [c.a.id]
+    view |> element("#switch-assessment-sequence") |> render_click()
+    assert_patch(view, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{second.id}")
+    assert has_element?(view, "#new-assessment-form input[value='Devoir daté']")
+    assert has_element?(view, "#new-assessment-form input[value='#{date}']")
+
+    view |> form("#new-assessment-form") |> render_submit()
+
+    assert [%{label: "Devoir daté", given_on: given_on, max_score: max}] =
+             Assessment.list_assessments(c.scope, c.ctx, second)
+
+    assert given_on == second.start_date
+    assert Decimal.equal?(max, Decimal.new(15))
+  end
+
+  test "allows a teacher to confirm the original séquence for an out-of-period date", c do
+    {first, second} = overlap_sequences!(c)
+
+    {:ok, view, _html} = live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks?seq=#{first.id}")
+    open_new_eval(view)
+
+    view
+    |> form("#new-assessment-form", %{
+      "assessment" => %{"label" => "Exception", "given_on" => Date.to_iso8601(second.start_date)}
+    })
+    |> render_submit()
+
+    view |> element("#keep-assessment-sequence") |> render_click()
+
+    assert %{given_on: given_on} =
+             Enum.find(
+               Assessment.list_assessments(c.scope, c.ctx, first),
+               &(&1.label == "Exception")
+             )
+
+    assert given_on == second.start_date
+    assert Assessment.list_assessments(c.scope, c.ctx, second) == []
+  end
+
+  defp overlap_sequences!(c) do
+    today = TeacherAssistant.Academics.Reference.today()
+    [first, second | _] = Organization.list_sequences(c.scope, c.year)
+
+    first =
+      update_sequence!(c.scope, first, %{
+        start_date: Date.add(today, -20),
+        end_date: Date.add(today, -1),
+        entry_deadline: Date.add(today, 5)
+      })
+
+    second =
+      update_sequence!(c.scope, second, %{
+        start_date: today,
+        end_date: Date.add(today, 10),
+        entry_deadline: Date.add(today, 15)
+      })
+
+    {first, second}
+  end
+
+  defp update_sequence!(scope, sequence, attrs) do
+    sequence
+    |> Ash.Changeset.for_update(:update, attrs, scope: scope)
+    |> Ash.update!()
   end
 
   test "enters a mark for a student", %{
@@ -140,7 +303,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksLiveTest do
     blur(view, s1.id, "25")
 
     assert has_element?(view, "#mark-error-#{s1.id}", "Note entre 0 et 20")
-    assert has_element?(view, "#mark-input-#{s1.id}[value='25']")
+    assert has_element?(view, "input[data-mark-input][data-student='#{s1.id}'][value='25']")
     assert has_element?(view, "#save-state", "1 note à corriger")
     assert Assessment.list_marks(scope, a) == []
   end
@@ -176,7 +339,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksLiveTest do
     blur(view, s1.id, "abc")
 
     assert has_element?(view, "#mark-error-#{s1.id}", "Note entre 0 et 20")
-    assert has_element?(view, "#mark-input-#{s1.id}[value='abc']")
+    assert has_element?(view, "input[data-mark-input][data-student='#{s1.id}'][value='abc']")
     assert Assessment.list_marks(scope, a) == []
 
     # Correcting the cell clears its error.
@@ -208,7 +371,11 @@ defmodule TeacherAssistantWeb.Teacher.MarksLiveTest do
     {:ok, view, _html} =
       live(conn, ~p"/teacher/contexts/#{ctx.id}/marks?seq=#{seq.id}&assessment=#{a.id}")
 
-    assert has_element?(view, "#mark-input-#{s1.id}[phx-blur='save_mark']")
+    assert has_element?(
+             view,
+             "input[data-mark-input][data-student='#{s1.id}'][phx-blur='save_mark']"
+           )
+
     refute has_element?(view, "#marks-submit")
   end
 
@@ -225,8 +392,8 @@ defmodule TeacherAssistantWeb.Teacher.MarksLiveTest do
 
     view |> element("#absent-#{s1.id}") |> render_click()
     assert [%{status: :absent, score: nil}] = Assessment.list_marks(scope, a)
-    assert has_element?(view, "#mark-input-#{s1.id}[value='abs']")
-    refute has_element?(view, "#mark-input-#{s1.id}[disabled]")
+    assert has_element?(view, "input[data-mark-input][data-student='#{s1.id}'][value='abs']")
+    refute has_element?(view, "input[data-mark-input][data-student='#{s1.id}'][disabled]")
     assert has_element?(view, "#mark-appreciation-#{s1.id}", "Absent")
 
     view |> element("#absent-#{s1.id}") |> render_click()
@@ -275,7 +442,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksLiveTest do
       live(conn, ~p"/teacher/contexts/#{ctx.id}/marks?seq=#{seq.id}&assessment=#{a.id}")
 
     blur(view, s1.id, "8")
-    assert has_element?(view, "#mark-input-#{s1.id}.text-error")
+    assert has_element?(view, "input[data-mark-input][data-student='#{s1.id}'].text-error")
   end
 
   test "without ?seq= the current séquence is open, its assessments listed", %{
@@ -305,7 +472,10 @@ defmodule TeacherAssistantWeb.Teacher.MarksLiveTest do
     {:ok, view, _html} =
       live(conn, ~p"/teacher/contexts/#{ctx.id}/marks?seq=#{seq.id}&assessment=#{a.id}")
 
-    assert has_element?(view, "#mark-input-#{s1.id}[aria-label='#{s1.full_name}']")
+    assert has_element?(
+             view,
+             "input[data-mark-input][data-student='#{s1.id}'][aria-label='#{s1.full_name}']"
+           )
   end
 
   test "shows entry progress and live average preview", %{
@@ -518,7 +688,10 @@ defmodule TeacherAssistantWeb.Teacher.MarksLiveTest do
   end
 
   defp blur(view, student_id, value),
-    do: view |> element("#mark-input-#{student_id}") |> render_blur(%{"value" => value})
+    do:
+      view
+      |> element("input[data-mark-input][data-student='#{student_id}']")
+      |> render_blur(%{"value" => value})
 
   defp open_new_eval(view), do: view |> element("#new-eval-card") |> render_click()
 
@@ -567,7 +740,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksLiveTest do
 
     assert has_element?(
              view,
-             "#mark-input-#{s1.id}[aria-describedby='mark-error-#{s1.id}']"
+             "input[data-mark-input][data-student='#{s1.id}'][aria-describedby='mark-error-#{s1.id}']"
            )
   end
 

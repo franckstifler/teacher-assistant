@@ -17,6 +17,11 @@ defmodule TeacherAssistantWeb.NotificationText do
     do: gettext("Correction acceptée")
 
   def title(%{kind: :correction_decided}), do: gettext("Correction refusée")
+
+  def title(%{kind: :staff_mark_change, params: p}) do
+    staff_mark_action(p["operation"])
+  end
+
   def title(%{kind: :entry_reminder}), do: gettext("Saisie en retard")
   def title(%{kind: :roll_call_reminder}), do: gettext("Appel non fait")
 
@@ -65,6 +70,10 @@ defmodule TeacherAssistantWeb.NotificationText do
     join([get(p, "student"), get(p, "assessment"), get(p, "class")])
   end
 
+  def detail(%{kind: :staff_mark_change, params: p}) do
+    join([present(p, "subject"), present(p, "assessment"), by_text(p), present(p, "reason")])
+  end
+
   def detail(%{kind: :entry_reminder, params: p}) do
     join([
       get(p, "subject"),
@@ -94,6 +103,13 @@ defmodule TeacherAssistantWeb.NotificationText do
       date -> gettext("Expiré le %{date}", date: date)
     end
   end
+
+  def staff_mark_action("create"), do: gettext("Évaluation créée")
+  def staff_mark_action("marks"), do: gettext("Notes modifiées")
+  def staff_mark_action("move"), do: gettext("Évaluation déplacée")
+  def staff_mark_action("archive"), do: gettext("Évaluation archivée")
+  def staff_mark_action("restore"), do: gettext("Évaluation restaurée")
+  def staff_mark_action(_), do: gettext("Modification des notes")
 
   @doc "« Aujourd'hui · 14:05 », « hier · 09:12 », else « ven. 2 oct. · 16:40 » (school time)."
   def when_text(%{inserted_at: %DateTime{} = at}) do

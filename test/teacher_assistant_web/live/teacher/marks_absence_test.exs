@@ -32,7 +32,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksAbsenceTest do
 
     by_student = Map.new(Assessment.list_marks(ctx.scope, ctx.a), &{&1.student_id, &1.status})
     assert by_student == %{ctx.awa.id => :absent, ctx.bob.id => :excused}
-    assert has_element?(view, "#mark-input-#{ctx.awa.id}[value='abs']")
+    assert has_element?(view, "input[data-mark-input][data-student='#{ctx.awa.id}'][value='abs']")
 
     # The row's « ⋯ » toggle brings an absence back to blank.
     view |> element("#absent-#{ctx.awa.id}") |> render_click()
@@ -136,5 +136,8 @@ defmodule TeacherAssistantWeb.Teacher.MarksAbsenceTest do
   end
 
   defp blur(view, student_id, value),
-    do: view |> element("#mark-input-#{student_id}") |> render_blur(%{"value" => value})
+    do:
+      view
+      |> element("input[data-mark-input][data-student='#{student_id}']")
+      |> render_blur(%{"value" => value})
 end

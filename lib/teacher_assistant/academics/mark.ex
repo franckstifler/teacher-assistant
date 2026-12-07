@@ -114,6 +114,7 @@ defmodule TeacherAssistant.Academics.Mark do
 
         input.arguments.marks
         |> Enum.group_by(& &1.assessment_id)
+        |> Enum.sort_by(&elem(&1, 0))
         |> Enum.reduce_while({:ok, []}, fn {assessment_id, entries}, {:ok, acc} ->
           case upsert_group(assessment_id, entries, scope, batch) do
             {:ok, notifications} -> {:cont, {:ok, acc ++ notifications}}
@@ -241,8 +242,13 @@ defmodule TeacherAssistant.Academics.Mark do
   # `:upsert_all` action wraps every group in one shared transaction, so a
   # failure here rolls back every group's writes, not just this one's.
   defp upsert_group(assessment_id, entries, scope, batch) do
-    context = %{mark_batch_id: batch}
+    with {:ok, _} <-
+           TeacherAssistant.Academics.AssessmentWriteLock.assessment(assessment_id, scope) do
+      write_group(assessment_id, entries, scope, %{mark_batch_id: batch})
+    end
+  end
 
+  defp write_group(assessment_id, entries, scope, context) do
     existing =
       __MODULE__
       |> Ash.Query.for_read(:for_assessment, %{assessment_id: assessment_id}, scope: scope)

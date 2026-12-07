@@ -19,7 +19,10 @@ defmodule TeacherAssistantWeb.Teacher.MarksRefonteTest do
   end
 
   defp blur(view, student_id, value),
-    do: view |> element("#mark-input-#{student_id}") |> render_blur(%{"value" => value})
+    do:
+      view
+      |> element("input[data-mark-input][data-student='#{student_id}']")
+      |> render_blur(%{"value" => value})
 
   describe "phone list" do
     test "a task header back to Mes cours, the course and the séquence pickers", ctx do
@@ -114,7 +117,11 @@ defmodule TeacherAssistantWeb.Teacher.MarksRefonteTest do
       assert has_element?(view, "#keypad-next", "Beti")
       refute has_element?(view, "#keypad-prev div")
 
-      render_hook(view, "keypad_next", %{"student" => ctx.s1.id, "value" => "13,5"})
+      render_hook(view, "keypad_next", %{
+        "assessment" => ctx.a.id,
+        "student" => ctx.s1.id,
+        "value" => "13,5"
+      })
 
       assert [m] = Assessment.list_marks(ctx.t, ctx.a)
       assert Decimal.equal?(m.score, Decimal.new("13.5"))
@@ -122,16 +129,29 @@ defmodule TeacherAssistantWeb.Teacher.MarksRefonteTest do
       assert has_element?(view, "#keypad-remaining", "1 restant")
 
       # ABS on the last student saves the absence and goes back to the list
-      render_hook(view, "keypad_next", %{"student" => ctx.s2.id, "value" => "abs"})
+      render_hook(view, "keypad_next", %{
+        "assessment" => ctx.a.id,
+        "student" => ctx.s2.id,
+        "value" => "abs"
+      })
+
       refute has_element?(view, "#marks-keypad")
-      assert has_element?(view, "#mark-input-#{ctx.s2.id}[value='abs']")
+
+      assert has_element?(
+               view,
+               "input[data-mark-input][data-student='#{ctx.s2.id}'][value='abs']"
+             )
     end
 
     test "a refused value keeps the student in focus with its error", ctx do
       {:ok, view, _} = live(ctx.conn, ctx.path)
       render_hook(view, "keypad_open", %{"student" => ctx.s1.id})
 
-      render_hook(view, "keypad_next", %{"student" => ctx.s1.id, "value" => "25"})
+      render_hook(view, "keypad_next", %{
+        "assessment" => ctx.a.id,
+        "student" => ctx.s1.id,
+        "value" => "25"
+      })
 
       assert has_element?(view, "#marks-keypad[data-student='#{ctx.s1.id}']")
       assert has_element?(view, "#keypad-error", "Note entre 0 et 20")
@@ -142,10 +162,20 @@ defmodule TeacherAssistantWeb.Teacher.MarksRefonteTest do
       {:ok, view, _} = live(ctx.conn, ctx.path)
       render_hook(view, "keypad_open", %{"student" => ctx.s2.id})
 
-      render_hook(view, "keypad_prev", %{"student" => ctx.s2.id, "value" => ""})
+      render_hook(view, "keypad_prev", %{
+        "assessment" => ctx.a.id,
+        "student" => ctx.s2.id,
+        "value" => ""
+      })
+
       assert has_element?(view, "#marks-keypad[data-student='#{ctx.s1.id}']")
 
-      render_hook(view, "keypad_close", %{"student" => ctx.s1.id, "value" => "9"})
+      render_hook(view, "keypad_close", %{
+        "assessment" => ctx.a.id,
+        "student" => ctx.s1.id,
+        "value" => "9"
+      })
+
       refute has_element?(view, "#marks-keypad")
       assert [%{student_id: sid}] = Assessment.list_marks(ctx.t, ctx.a)
       assert sid == ctx.s1.id

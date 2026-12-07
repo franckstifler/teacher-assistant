@@ -464,7 +464,9 @@ defmodule TeacherAssistantWeb.Teacher.MarksSummaryLive do
           >
             <:action>
               <.link
-                navigate={~p"/teacher/contexts/#{@ctx.id}/marks?seq=#{@seq && @seq.id}"}
+                navigate={
+                  ~p"/teacher/contexts/#{@ctx.id}/marks?#{if @seq, do: [seq: @seq.id], else: []}"
+                }
                 class="btn btn-primary btn-sm"
               >
                 {gettext("Saisir les notes")}

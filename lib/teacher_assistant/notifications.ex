@@ -24,7 +24,13 @@ defmodule TeacherAssistant.Notifications do
   broadcast to each. `params` values become strings; `link` must be an app path.
   Callers pass recipients already without the acting user.
   """
-  def deliver(%Scope{current_workspace: %{id: workspace_id}}, kind, recipient_ids, params, link) do
+  def deliver(%Scope{} = scope, kind, recipient_ids, params, link) do
+    :ok = store(scope, kind, recipient_ids, params, link)
+    announce(recipient_ids)
+  end
+
+  @doc false
+  def store(%Scope{current_workspace: %{id: workspace_id}}, kind, recipient_ids, params, link) do
     link = app_path!(link)
     params = Map.new(params, fn {key, value} -> {to_string(key), to_string(value)} end)
 
@@ -33,7 +39,7 @@ defmodule TeacherAssistant.Notifications do
         :ok
 
       ids ->
-        # The sanctioned bypass of `:deliver`'s forbid-all policy.
+        # The sanctioned bypass of the notification resource's forbid-all policy.
         %Ash.BulkResult{status: :success} =
           ids
           |> Enum.map(&%{recipient_user_id: &1, kind: kind, params: params, link: link})
@@ -43,9 +49,12 @@ defmodule TeacherAssistant.Notifications do
             return_errors?: true
           )
 
-        Enum.each(ids, &broadcast/1)
+        :ok
     end
   end
+
+  @doc false
+  def announce(recipient_ids), do: recipient_ids |> Enum.uniq() |> Enum.each(&broadcast/1)
 
   @doc "The header bell: unread count and the newest notices."
   def bell(%Scope{} = scope) do
