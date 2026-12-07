@@ -246,6 +246,25 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLiveTest do
     assert has_element?(view, "#seq-option-#{ctx.seq.id}[selected]")
   end
 
+  test "a started séquence whose entry opens later names its opening date",
+       %{conn: conn, scope: scope} = ctx do
+    opens = Date.add(TeacherAssistant.Academics.Reference.today(), 2)
+
+    ctx.seq
+    |> Ash.Changeset.for_update(:update, %{entry_opening_date: opens}, scope: scope)
+    |> Ash.update!()
+
+    {:ok, view, _} = live(conn, ~p"/school/sequences?seq=#{ctx.seq.id}")
+
+    assert has_element?(
+             view,
+             "#seq-option-#{ctx.seq.id}",
+             "saisie à partir du #{TeacherAssistantWeb.Dates.day_month(opens)}"
+           )
+
+    refute has_element?(view, "#seq-option-#{ctx.seq.id}", "en cours")
+  end
+
   test "a complete cell shows ✓", %{conn: conn, scope: scope} = ctx do
     {:ok, a} = Assessment.create_assessment(scope, ctx.tc4, ctx.seq, %{label: "Contrôle"})
     :ok = Assessment.upsert_marks(scope, a, [%{student_id: ctx.t1.id, score: Decimal.new(14)}])

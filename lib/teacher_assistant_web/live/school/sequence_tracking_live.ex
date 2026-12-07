@@ -379,14 +379,23 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
   defp seq_state(seq, today) do
     cond do
       Lock.locked?(seq, today) -> :closed
-      Date.compare(seq.start_date, today) != :gt -> :current
-      true -> :future
+      Lock.not_started?(seq, today) -> :future
+      # Started, but the school opens mark entry later (`entry_opening_date`).
+      Lock.entry_not_open?(seq, today) -> :not_open
+      true -> :current
     end
   end
 
   defp seq_label(seq, :closed), do: gettext("Séq. %{n} · close", n: seq.number)
   defp seq_label(seq, :current), do: gettext("Séq. %{n} · en cours", n: seq.number)
   defp seq_label(seq, :future), do: gettext("Séq. %{n} · à venir", n: seq.number)
+
+  defp seq_label(seq, :not_open),
+    do:
+      gettext("Séq. %{n} · saisie à partir du %{date}",
+        n: seq.number,
+        date: TeacherAssistantWeb.Dates.day_month(Lock.entry_opens_on(seq))
+      )
 
   defp lagging_cell(nil, _tc_id), do: nil
 

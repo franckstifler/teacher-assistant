@@ -215,6 +215,34 @@ defmodule TeacherAssistantWeb.School.CoursesLiveTest do
       assert has_element?(view, "#resume-mark-entry", "1 note à saisir")
     end
 
+    test "a started séquence whose entry opens later shows its opening date, no countdown",
+         %{conn: conn, scope: scope, card_seq: seq} do
+      opens = Date.add(TeacherAssistant.Academics.Reference.today(), 2)
+
+      seq
+      |> Ash.Changeset.for_update(:update, %{entry_opening_date: opens}, scope: scope)
+      |> Ash.update!()
+
+      {:ok, view, _} = live(conn, ~p"/school/courses")
+      date = TeacherAssistantWeb.Dates.day_month(opens)
+
+      assert has_element?(
+               view,
+               "#courses-subtitle",
+               "Séq. #{seq.number} · saisie à partir du #{date}"
+             )
+
+      refute has_element?(view, "#courses-subtitle", "jusqu'au")
+      refute has_element?(view, "#courses-subtitle .text-warning")
+      refute has_element?(view, "#resume-mark-entry")
+
+      assert has_element?(
+               view,
+               "#bulletin-steps li[data-state=later]",
+               "Saisie à partir du #{date}"
+             )
+    end
+
     test "a card shows students, coefficient, PP and séquence progress", %{
       conn: conn,
       card_tc: tc
@@ -270,7 +298,11 @@ defmodule TeacherAssistantWeb.School.CoursesLiveTest do
 
       assert has_element?(view, "#filter-competence", "2")
 
-      assert has_element?(view, "#course-#{tc.id} a[href='/teacher/contexts/#{tc.id}/marks']")
+      # The prompt is about this séquence: its link names it (A5).
+      assert has_element?(
+               view,
+               "#course-#{tc.id} a[href='/teacher/contexts/#{tc.id}/marks?seq=#{seq.id}']"
+             )
 
       :ok =
         TeacherAssistant.Assessment.put_sequence_competence(scope, tc, seq, "Lire un graphique")

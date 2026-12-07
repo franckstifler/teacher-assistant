@@ -77,7 +77,14 @@ defmodule TeacherAssistantWeb.Teacher.MarksSummaryLive do
     period = pick_period(socket.assigns, params)
     seq = with {:sequence, seq} <- period, do: seq, else: (_ -> nil)
 
-    {:noreply, socket |> assign(period: period, seq: seq, sort: sort) |> assign_summary()}
+    # Only a séquence picked here (`?seq=`) is passed on to « Saisir les notes »: the
+    # calendar default would skip the marks page's choice between open séquences.
+    chosen_seq = seq && pick(socket.assigns.sequences, params["seq"])
+
+    {:noreply,
+     socket
+     |> assign(period: period, seq: seq, chosen_seq: chosen_seq, sort: sort)
+     |> assign_summary()}
   end
 
   # `?seq=` wins, then `?period=trim:<id>|annee`, then the séquence under way (as « Notes »).
@@ -140,13 +147,26 @@ defmodule TeacherAssistantWeb.Teacher.MarksSummaryLive do
   defp pick(_list, nil), do: nil
   defp pick(list, id), do: Enum.find(list, &(&1.id == id))
 
-  # « Séq. 1 · verrouillée », « Séq. 2 · en cours », « Séq. 3 · à venir »
+  # « Séq. 1 · verrouillée », « Séq. 2 · en cours », « Séq. 3 · à venir », or
+  # « Séq. 3 · saisie à partir du 12 oct. » when it has started but entry opens later.
   defp seq_label(seq) do
+    today = Reference.today()
+
     state =
       cond do
-        Lock.locked?(seq) -> gettext("verrouillée")
-        Lock.not_started?(seq) -> gettext("à venir")
-        true -> gettext("en cours")
+        Lock.locked?(seq, today) ->
+          gettext("verrouillée")
+
+        Lock.not_started?(seq, today) ->
+          gettext("à venir")
+
+        Lock.entry_not_open?(seq, today) ->
+          gettext("saisie à partir du %{date}",
+            date: TeacherAssistantWeb.Dates.day_month(Lock.entry_opens_on(seq))
+          )
+
+        true ->
+          gettext("en cours")
       end
 
     gettext("Séq. %{n}", n: seq.number) <> " · " <> state
@@ -464,8 +484,9 @@ defmodule TeacherAssistantWeb.Teacher.MarksSummaryLive do
           >
             <:action>
               <.link
+                id="summary-enter-marks"
                 navigate={
-                  ~p"/teacher/contexts/#{@ctx.id}/marks?#{if @seq, do: [seq: @seq.id], else: []}"
+                  ~p"/teacher/contexts/#{@ctx.id}/marks?#{if @chosen_seq, do: [seq: @chosen_seq.id], else: []}"
                 }
                 class="btn btn-primary btn-sm"
               >

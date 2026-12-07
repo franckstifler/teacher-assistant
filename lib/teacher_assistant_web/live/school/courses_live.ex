@@ -166,15 +166,26 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
       ngettext("%{count} cours", "%{count} cours", length(courses)) <>
         " · " <> ngettext("%{count} élève", "%{count} élèves", students)
 
-    if seq && not Lock.locked?(seq, today) do
-      base <>
-        " · " <>
-        gettext("Séq. %{n} jusqu'au %{date}",
-          n: seq.number,
-          date: Dates.day_month(seq.grade_entry_deadline)
-        )
-    else
-      base
+    cond do
+      is_nil(seq) or Lock.locked?(seq, today) ->
+        base
+
+      # Entry opens later (start or `entry_opening_date`): no deadline to count to yet.
+      Lock.entry_not_open?(seq, today) ->
+        base <>
+          " · " <>
+          gettext("Séq. %{n} · saisie à partir du %{date}",
+            n: seq.number,
+            date: Dates.day_month(Lock.entry_opens_on(seq))
+          )
+
+      true ->
+        base <>
+          " · " <>
+          gettext("Séq. %{n} jusqu'au %{date}",
+            n: seq.number,
+            date: Dates.day_month(seq.grade_entry_deadline)
+          )
     end
   end
 
@@ -207,7 +218,7 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
             {subtitle(@courses, @student_total, @seq, @today)}
             <span
               :if={
-                @seq && !Lock.locked?(@seq, @today) &&
+                @seq && Lock.entry_open?(@seq, @today) &&
                   Dates.countdown(@seq.grade_entry_deadline, @today)
               }
               class="ta-num whitespace-nowrap font-semibold text-warning"
@@ -321,7 +332,7 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
               class="ta-list-row !gap-0 !p-0 max-sm:flex-wrap"
             >
               <.link
-                navigate={~p"/teacher/contexts/#{course.context_id}/marks"}
+                navigate={course_path(course, @seq)}
                 class="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-4 py-2 transition-colors hover:bg-base-content/5"
               >
                 <span class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -400,6 +411,14 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
     </Layouts.app>
     """
   end
+
+  # The course's marks page. A missing competence is about `seq`: its link names that
+  # séquence (an explicit target, opened as is) so the competence form opens on it.
+  # Any other row is a general link, so the marks page can offer the open séquences.
+  defp course_path(%{competence: :missing, context_id: id}, %{id: seq_id}),
+    do: ~p"/teacher/contexts/#{id}/marks?#{[seq: seq_id]}"
+
+  defp course_path(%{context_id: id}, _seq), do: ~p"/teacher/contexts/#{id}/marks"
 
   # The history opens on the séquence chosen here.
   defp roll_calls_path(course, nil), do: ~p"/school/courses/#{course.context_id}/roll-calls"
