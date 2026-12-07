@@ -19,7 +19,11 @@ defmodule TeacherAssistantWeb.School.StaffMarkHistoryLive do
       {:ok, change} ->
         {:ok,
          socket
-         |> assign(can_manage?: StaffMarks.manage?(scope), refuse_reason: "")
+         |> assign(
+           can_manage?: StaffMarks.manage?(scope),
+           sole_approver?: StaffMarks.sole_approver?(scope),
+           refuse_reason: ""
+         )
          |> assign_change(change)}
 
       _ ->
@@ -270,6 +274,12 @@ defmodule TeacherAssistantWeb.School.StaffMarkHistoryLive do
               {gettext("Validée par %{name}", name: @summary.applier_name || "—")}
               <span :if={@change.applied_at}>· {Dates.short_datetime(@change.applied_at)}</span>
             </p>
+            <p :if={@change.status == :applied and StaffMarks.self_approved?(@change, @summary)}>
+              {gettext(
+                "Validée sans second approbateur : seul censeur ou chef d’établissement de l’école"
+              )}
+              <span :if={@change.applied_at}>· {Dates.short_datetime(@change.applied_at)}</span>
+            </p>
             <p :if={decision_text(@change.status, @summary.decider_name || "—")}>
               {decision_text(@change.status, @summary.decider_name || "—")}
               <span :if={@change.decided_at}>· {Dates.short_datetime(@change.decided_at)}</span>
@@ -356,9 +366,29 @@ defmodule TeacherAssistantWeb.School.StaffMarkHistoryLive do
             }
             class="flex flex-wrap items-center gap-2 border-t border-base-300 pt-4 text-sm"
           >
-            <p :if={@state == :ready} class="text-base-content/70">
+            <p :if={@state == :ready and not @sole_approver?} class="text-base-content/70">
               {gettext("Un autre censeur ou chef d’établissement doit valider cette demande.")}
             </p>
+            <div :if={@state == :ready and @sole_approver?} class="w-full space-y-2">
+              <p class="text-base-content/70">
+                {gettext(
+                  "Vous êtes le seul censeur ou chef d’établissement : vous pouvez valider vous-même. L’historique et l’enseignant verront qu’il n’y a pas eu de second approbateur."
+                )}
+              </p>
+              <button
+                id="self-approve-staff-change"
+                type="button"
+                phx-click="approve"
+                data-confirm={
+                  gettext(
+                    "Valider vous-même, sans second approbateur ? Les modifications affichées seront appliquées."
+                  )
+                }
+                class="btn btn-primary btn-sm"
+              >
+                {gettext("Valider moi-même")}
+              </button>
+            </div>
             <button
               id="cancel-staff-change"
               type="button"

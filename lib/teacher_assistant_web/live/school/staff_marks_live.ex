@@ -191,7 +191,13 @@ defmodule TeacherAssistantWeb.School.StaffMarksLive do
 
   defp finish(socket, %{status: :pending} = change) do
     socket
-    |> put_flash(:info, gettext("Demande enregistrée. Un autre responsable doit la valider."))
+    |> put_flash(
+      :info,
+      if(StaffMarks.sole_approver?(socket.assigns.current_scope),
+        do: gettext("Demande enregistrée. Validez-la vous-même pour l’appliquer."),
+        else: gettext("Demande enregistrée. Un autre responsable doit la valider.")
+      )
+    )
     |> push_navigate(to: ~p"/school/marks-history/#{change.id}")
   end
 
@@ -780,7 +786,13 @@ defmodule TeacherAssistantWeb.School.StaffMarksLive do
             id="staff-approval-required"
             class="alert alert-warning text-sm"
           >
-            {gettext("Un autre censeur ou chef d’établissement doit valider cette modification.")}
+            {if StaffMarks.sole_approver?(@current_scope),
+              do:
+                gettext(
+                  "Bulletins déjà publiés : la modification devra être validée. Vous êtes le seul censeur ou chef d’établissement, vous la validerez vous-même à l’étape suivante."
+                ),
+              else:
+                gettext("Un autre censeur ou chef d’établissement doit valider cette modification.")}
           </p>
 
           <div

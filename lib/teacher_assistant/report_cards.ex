@@ -59,7 +59,12 @@ defmodule TeacherAssistant.ReportCards do
       |> absences_shown(scope, cg, period, conduct)
 
     # The class as it stood on the period's first day (A7), as its results.
-    roster = Enrollment.list_roster(scope, cg, on: Organization.period_first_day(scope, period))
+    roster =
+      Enrollment.list_roster(scope, cg,
+        on: Organization.period_first_day(scope, period),
+        graded_in: scope |> Organization.period_sequences(period) |> Enum.map(& &1.id)
+      )
+
     guardians = Enrollment.guardians_for_students(scope, Enum.map(roster, & &1.student.id))
 
     %{
@@ -202,11 +207,31 @@ defmodule TeacherAssistant.ReportCards do
 
   The school results report counts the same pupils (`class_pupils/4`).
   """
-  def results_and_roster(%Scope{} = scope, %ClassGroup{} = cg, period) do
-    case current_publication(scope, cg, period, snapshot: true) do
-      nil -> scope |> live_results([cg], period, []) |> Map.fetch!(cg.id)
-      pub -> published_results(pub)
-    end
+  def results_and_roster(%Scope{} = scope, %ClassGroup{} = cg, period),
+    do: scope |> classes_results_and_roster([cg], period) |> Map.fetch!(cg.id)
+
+  @doc """
+  `results_and_roster/3` for several classes: `%{class_group_id => ...}`. Published
+  classes read their snapshot; the live ones are computed together (`live_results/4`).
+  `opts`: the period's `:rules`, `:sequences` and `:first_day` when the caller has them,
+  `conduct?: false` when only averages are needed.
+  """
+  def classes_results_and_roster(%Scope{} = scope, classes, period, opts \\ []) do
+    publications = current_publications(scope, Enum.map(classes, & &1.id), period)
+
+    published =
+      publications
+      |> Map.values()
+      |> Ash.load!(:snapshot, scope: scope)
+      |> Map.new(&{&1.class_group_id, published_results(&1)})
+
+    live =
+      case Enum.reject(classes, &Map.has_key?(publications, &1.id)) do
+        [] -> %{}
+        live_classes -> live_results(scope, live_classes, period, opts)
+      end
+
+    Map.merge(live, published)
   end
 
   @doc """
@@ -327,7 +352,12 @@ defmodule TeacherAssistant.ReportCards do
     first_day =
       Keyword.get_lazy(opts, :first_day, fn -> Organization.period_first_day(scope, period) end)
 
-    rosters = Enrollment.list_rosters(scope, Enum.map(classes, & &1.id), on: first_day)
+    rosters =
+      Enrollment.list_rosters(scope, Enum.map(classes, & &1.id),
+        on: first_day,
+        graded_in: Enum.map(seqs, & &1.id)
+      )
+
     subjects = Assessment.class_subjects_by_class(scope, classes, seqs)
     # With the conduct gate on, the distinctions need each pupil's conduct note: the
     # bulletin then reads its students itself.

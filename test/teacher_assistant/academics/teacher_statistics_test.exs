@@ -143,6 +143,21 @@ defmodule TeacherAssistant.Academics.TeacherStatisticsTest do
     end
   end
 
+  test "a departed student without a mark is out of the headcount, as on the bulletin", ctx do
+    %{scope: scope, tc: tc, term: term, s1: s1, cg: cg} = ctx
+    {:ok, %{enrollment: e}} = Enrollment.enroll_new(scope, cg, %{full_name: "Dan", sex: :m})
+    left_on = Date.add(s1.start_date, 1)
+    {:ok, _} = Enrollment.leave(scope, e, %{departure_reason: :transfer, left_on: left_on})
+
+    for period <- [{:sequence, s1}, {:trimester, term}] do
+      assert scope
+             |> Assessment.course_statistics(tc, period)
+             |> Map.fetch!(:students)
+             |> length() ==
+               3
+    end
+  end
+
   test "a combined course: one union row and one sub-row per class", ctx do
     %{scope: scope, head: head, year: year, tc: tc, s1: s1, term: term} = ctx
 

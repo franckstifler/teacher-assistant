@@ -90,10 +90,14 @@ unverified schools.
   results page stops decoding their whole snapshots.
 - Archived evaluations still block removing a course or deleting an evaluation type
   (`curriculum.ex:588`, `AssessmentType.usage_count`).
-- Approval rule: a deadline pushed back after publication lets staff changes skip
-  approval; a school with a single head/censeur can never approve its own request.
-- `Assessment.combined_for` takes class locks on every combined-course page load.
+- [x] Approval rule: a published period now always needs approval (deadline moved or
+  not); the school's only head/censeur approves their own request, shown as « sans
+  second approbateur » in history and the teacher's notice.
+- [x] `Assessment.combined_for` takes the class locks only when a class misses a column.
 - eqrcode 0.3.0: glance at one printed bulletin/receipt QR code.
-- `teacher_statistics.ex` keeps its own copy of the « published or live » logic.
+- [x] `teacher_statistics.ex` uses `ReportCards.classes_results_and_roster/4` (and the
+  bulletin's roster for its headcount).
+- [x] Report cards: a departed student gets a period's card only with a graded mark in
+  it (user's choice, 2026-12-07).
 - Remove the old-keypad compatibility clause in `marks_live.ex` after a release or two.
 

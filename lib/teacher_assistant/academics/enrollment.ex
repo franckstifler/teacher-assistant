@@ -57,8 +57,21 @@ defmodule TeacherAssistant.Academics.Enrollment do
       # The class on that day (A7): a student who left is out from `left_on` on. Nil:
       # everyone ever enrolled this year, departed or not.
       argument :current_on, :date
+      # A period's report cards: a student who left stays only with a mark in one of
+      # these séquences (a departed pupil with none gets no card). Nil: no such rule.
+      argument :graded_in, {:array, :uuid}
       filter expr(class_group_id == ^arg(:class_group_id))
       filter expr(is_nil(^arg(:current_on)) or is_nil(left_on) or left_on > ^arg(:current_on))
+
+      filter expr(
+               is_nil(^arg(:graded_in)) or is_nil(left_on) or
+                 exists(
+                   student.marks,
+                   status == :graded and is_nil(assessment.archive_batch_id) and
+                     assessment.sequence_id in ^arg(:graded_in)
+                 )
+             )
+
       prepare build(load: [:student])
     end
 
@@ -66,8 +79,21 @@ defmodule TeacherAssistant.Academics.Enrollment do
     read :for_class_groups do
       argument :class_group_ids, {:array, :uuid}, allow_nil?: false
       argument :current_on, :date
+      # A period's report cards: a student who left stays only with a mark in one of
+      # these séquences (a departed pupil with none gets no card). Nil: no such rule.
+      argument :graded_in, {:array, :uuid}
       filter expr(class_group_id in ^arg(:class_group_ids))
       filter expr(is_nil(^arg(:current_on)) or is_nil(left_on) or left_on > ^arg(:current_on))
+
+      filter expr(
+               is_nil(^arg(:graded_in)) or is_nil(left_on) or
+                 exists(
+                   student.marks,
+                   status == :graded and is_nil(assessment.archive_batch_id) and
+                     assessment.sequence_id in ^arg(:graded_in)
+                 )
+             )
+
       prepare build(load: [:student])
     end
 

@@ -173,6 +173,28 @@ defmodule TeacherAssistantWeb.School.StaffMarksLiveTest do
     assert [%{archive_batch_id: nil}] = Assessment.list_assessments(c.t, c.tc, c.seq)
   end
 
+  test "the school's only head or censeur validates their own request from its page", c do
+    :ok = Assessment.upsert_marks(c.t, c.a, [%{student_id: c.s1.id, score: Decimal.new(9)}])
+    term = Enum.find(Organization.list_terms(c.head, c.year), &(&1.id == c.seq.term_id))
+    {:ok, _} = TeacherFixtures.publish_trimester(c.head, c.cg, term)
+    MarksFixtures.lock!(c, Date.add(Reference.today(), -1))
+
+    {:ok, preview} =
+      StaffMarks.preview(
+        c.head,
+        Map.put(request(c, "marks"), :marks, %{c.a.id => %{c.s1.id => "14"}})
+      )
+
+    {:ok, pending} = StaffMarks.submit(c.head, preview, "Procès-verbal")
+
+    {:ok, view, _} = live(c.conn, ~p"/school/marks-history/#{pending.id}")
+    refute has_element?(view, "#approve-staff-change")
+    view |> element("#self-approve-staff-change") |> render_click()
+
+    assert {:ok, %{status: :applied}} = StaffMarks.fetch_history(c.head, pending.id)
+    assert render(view) =~ "Validée sans second approbateur"
+  end
+
   describe "approval" do
     setup c do
       :ok = Assessment.upsert_marks(c.t, c.a, [%{student_id: c.s1.id, score: Decimal.new(9)}])

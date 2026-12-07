@@ -183,9 +183,10 @@ defmodule TeacherAssistantWeb.NotificationText do
   end
 
   defp approved_by_text(params) do
-    case present(params, "approved_by") do
-      nil -> nil
-      name -> gettext("validé par %{name}", name: name)
+    case {present(params, "approved_by"), present(params, "sole_approver")} do
+      {nil, nil} -> nil
+      {nil, _} -> gettext("validé sans second approbateur")
+      {name, _} -> gettext("validé par %{name}", name: name)
     end
   end
 

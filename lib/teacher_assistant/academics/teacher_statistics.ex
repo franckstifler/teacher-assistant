@@ -25,8 +25,9 @@ defmodule TeacherAssistant.Academics.TeacherStatistics do
   """
   def course(%Scope{} = scope, %TeachingContext{} = ctx, period) do
     shared = shared(scope, period)
-    members = scope |> member_contexts(ctx) |> members(scope, period, shared)
-    stats(scope, members, period, class_results(scope, members, period, shared), shared)
+    contexts = member_contexts(scope, ctx)
+    results = class_results(scope, contexts, period, shared)
+    stats(scope, members(contexts, scope, period, shared, results), period, results, shared)
   end
 
   @doc """
@@ -37,8 +38,8 @@ defmodule TeacherAssistant.Academics.TeacherStatistics do
   def table(%Scope{} = scope, teacher, period) do
     courses = TeacherCourses.list(%{scope | current_user: teacher}, nil)
     shared = shared(scope, period)
-    per_course = Enum.map(courses, &{&1, members(&1.contexts, scope, period, shared)})
-    results = class_results(scope, Enum.flat_map(per_course, &elem(&1, 1)), period, shared)
+    results = class_results(scope, Enum.flat_map(courses, & &1.contexts), period, shared)
+    per_course = Enum.map(courses, &{&1, members(&1.contexts, scope, period, shared, results)})
 
     Enum.flat_map(per_course, fn {course, members} ->
       stats = stats(scope, members, period, results, shared)
@@ -83,14 +84,15 @@ defmodule TeacherAssistant.Academics.TeacherStatistics do
   end
 
   # Each member class with the students taking the subject (exempted ones are out), as
-  # the class stood on the period's first day (A7: as the bulletin counts them).
-  defp members(contexts, scope, _period, %{first_day: first_day}) do
+  # the bulletin counts them: a trimester or the year takes the bulletin's own roster; a
+  # séquence, the class on its first day, without a departed student with no mark in it.
+  defp members(contexts, scope, period, shared, results) do
     Enum.map(contexts, fn ctx ->
       exempt = Curriculum.exempt_student_ids(scope, ctx)
       cg = ctx.class_group
 
       students =
-        for s <- Enrollment.list_students(scope, cg, on: first_day),
+        for s <- period_students(scope, cg, period, shared, results),
             not MapSet.member?(exempt, s.id) do
           %{id: s.id, sex: s.sex, full_name: s.full_name, class_label: cg.label}
         end
@@ -98,6 +100,12 @@ defmodule TeacherAssistant.Academics.TeacherStatistics do
       %{ctx: ctx, class_group: cg, students: students}
     end)
   end
+
+  defp period_students(scope, cg, {:sequence, seq}, %{first_day: first_day}, _results),
+    do: Enrollment.list_students(scope, cg, on: first_day, graded_in: [seq.id])
+
+  defp period_students(_scope, cg, _period, _shared, results),
+    do: results |> Map.fetch!(cg.id) |> Map.fetch!(:roster) |> Enum.map(& &1.student)
 
   # --- figures ----------------------------------------------------------------
 
@@ -144,7 +152,7 @@ defmodule TeacherAssistant.Academics.TeacherStatistics do
   defp stats(_scope, members, _period, results, %{rules: rules}) do
     member_stats =
       Enum.map(members, fn m ->
-        {class_results, source} = Map.fetch!(results, m.class_group.id)
+        %{results: class_results, source: source} = Map.fetch!(results, m.class_group.id)
         averages = Map.new(m.students, &{&1.id, subject_average(class_results, &1.id, m.ctx.id)})
 
         %{
@@ -198,28 +206,20 @@ defmodule TeacherAssistant.Academics.TeacherStatistics do
     end
   end
 
-  # `%{class id => {results, :published | :live}}` for a trimester or the year; the
-  # published snapshot wins. Séquences need none.
-  defp class_results(_scope, _members, {:sequence, _}, _shared), do: %{}
+  # `%{class id => %{results, roster, source}}` for a trimester or the year, as the class's
+  # bulletin has them (`ReportCards.classes_results_and_roster/4`: the published
+  # snapshot wins). Séquences need none.
+  defp class_results(_scope, _contexts, {:sequence, _}, _shared), do: %{}
 
-  defp class_results(scope, members, period, shared) do
-    members
-    |> Enum.map(& &1.class_group)
-    |> Enum.uniq_by(& &1.id)
-    |> Map.new(fn cg ->
-      case ReportCards.current_publication(scope, cg, period, snapshot: true) do
-        nil ->
-          inputs =
-            scope
-            |> Assessment.period_inputs(cg, shared.sequences, shared.rules)
-            |> Map.merge(Map.take(shared, [:sequences, :first_day]))
+  defp class_results(scope, contexts, period, shared) do
+    classes = contexts |> Enum.map(& &1.class_group) |> Enum.uniq_by(& &1.id)
 
-          {cg.id, {Assessment.class_results_for_period(scope, cg, period, inputs: inputs), :live}}
-
-        pub ->
-          {cg.id, {pub.snapshot.results, :published}}
-      end
-    end)
+    ReportCards.classes_results_and_roster(scope, classes, period,
+      rules: shared.rules,
+      sequences: shared.sequences,
+      first_day: shared.first_day,
+      conduct?: false
+    )
   end
 
   defp subject_average(nil, _student_id, _ctx_id), do: nil

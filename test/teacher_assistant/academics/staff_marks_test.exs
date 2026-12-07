@@ -344,6 +344,47 @@ defmodule TeacherAssistant.Academics.StaffMarksTest do
     assert sequence_id == c.seq.id
   end
 
+  describe "approval without a second approver or after a deadline moved" do
+    setup c do
+      :ok = Assessment.upsert_marks(c.t, c.a, [%{student_id: c.s1.id, score: Decimal.new(9)}])
+      term = Enum.find(Organization.list_terms(c.head, c.year), &(&1.id == c.seq.term_id))
+      {:ok, published} = TeacherFixtures.publish_trimester(c.head, c.cg, term)
+      %{term: term, published: published}
+    end
+
+    test "a published period needs approval even once its deadline is pushed back", c do
+      MarksFixtures.lock!(c, Date.add(Reference.today(), 10))
+      assert preview!(c.head, marks(c, %{c.s1.id => "14"})).approval_required?
+    end
+
+    test "the school's only head or censeur approves their own request, and it says so", c do
+      MarksFixtures.lock!(c, Date.add(Reference.today(), -1))
+      preview = preview!(c.head, marks(c, %{c.s1.id => "14"}))
+      assert preview.approval_required?
+      assert StaffMarks.sole_approver?(c.head)
+
+      {:ok, pending} = StaffMarks.submit(c.head, preview, "Correction du procès-verbal")
+      assert pending.status == :pending
+      assert {:ok, applied} = StaffMarks.approve(c.head, pending.id)
+      assert applied.status == :applied
+      assert applied.applier_id == c.head.current_user.id
+
+      assert [%{params: %{"sole_approver" => "1"}} = notice] =
+               Enum.filter(Notifications.bell(c.t).latest, &(&1.kind == :staff_mark_change))
+
+      assert TeacherAssistantWeb.NotificationText.detail(notice) =~ "sans second approbateur"
+
+      # A second head or censeur joins: self-approval is refused again.
+      _censeur = TeacherFixtures.member_scope_fixture(c.head, %{roles: [:vice_principal]})
+      refute StaffMarks.sole_approver?(c.head)
+
+      {:ok, again} =
+        StaffMarks.submit(c.head, preview!(c.head, marks(c, %{c.s1.id => "15"})), "Encore")
+
+      assert {:error, :self_approval} = StaffMarks.approve(c.head, again.id)
+    end
+  end
+
   describe "approval" do
     setup c do
       :ok = Assessment.upsert_marks(c.t, c.a, [%{student_id: c.s1.id, score: Decimal.new(9)}])

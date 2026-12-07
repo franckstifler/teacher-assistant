@@ -307,19 +307,13 @@ defmodule TeacherAssistant.Academics.Assessment do
         []
 
       [primary | rest] = contexts ->
-        TeacherAssistant.Academics.AssessmentWriteLock.classes(
-          Enum.map(contexts, & &1.class_group_id)
-        )
-
-        by_context_id =
-          Map.new(contexts, fn ctx -> {ctx.id, assessments_for(ctx.id, seq.id, scope)} end)
-
-        primary_labels = Enum.map(by_context_id[primary.id], & &1.label)
         # A locked or not yet started séquence takes no new assessments: a class missing
         # a label stays out.
         {:ok, seq} = TeacherAssistant.Academics.Lock.fetch_sequence(seq.id, scope)
-
         backfill? = TeacherAssistant.Academics.Lock.entry_open?(seq)
+        by_context_id = member_assessments(contexts, seq, scope, backfill?)
+
+        primary_labels = Enum.map(by_context_id[primary.id], & &1.label)
 
         extra_labels =
           rest
@@ -333,6 +327,30 @@ defmodule TeacherAssistant.Academics.Assessment do
           &build_combined_entry(&1, contexts, primary, by_context_id, seq, scope, backfill?)
         )
     end
+  end
+
+  # Reading takes no lock: the class locks are taken only when a class misses a label
+  # it will be given, and the assessments are read again under them so two pages
+  # opened together never both create it.
+  defp member_assessments(contexts, seq, scope, backfill?) do
+    read = fn -> Map.new(contexts, &{&1.id, assessments_for(&1.id, seq.id, scope)}) end
+    by_context_id = read.()
+
+    if backfill? and missing_label?(by_context_id) do
+      TeacherAssistant.Academics.AssessmentWriteLock.classes(
+        Enum.map(contexts, & &1.class_group_id)
+      )
+
+      read.()
+    else
+      by_context_id
+    end
+  end
+
+  defp missing_label?(by_context_id) do
+    labels = by_context_id |> Map.values() |> Enum.map(&MapSet.new(&1, fn a -> a.label end))
+    all = Enum.reduce(labels, MapSet.new(), &MapSet.union/2)
+    Enum.any?(labels, &(&1 != all))
   end
 
   defp build_combined_entry(label, contexts, primary, by_context_id, seq, scope, backfill?) do

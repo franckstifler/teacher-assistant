@@ -1472,7 +1472,8 @@ defmodule TeacherAssistant.Assessment do
   # The roster as bulletin inputs. With the conduct gate on (spec I1), each student
   # carries the period's note de conduite, read once for the class.
   # A7: the class as it stood on the period's first day — a student who left during
-  # the period keeps it; one who left before it began has no bulletin for it.
+  # the period keeps it if they have a mark in it; one who left before it began, or
+  # left with no mark in it, has no bulletin for it.
   defp bulletin_students(
          scope,
          cg,
@@ -1484,7 +1485,8 @@ defmodule TeacherAssistant.Assessment do
 
     scope
     |> TeacherAssistant.Enrollment.list_roster(cg,
-      on: first_day || TeacherAssistant.Organization.period_first_day(scope, period)
+      on: first_day || TeacherAssistant.Organization.period_first_day(scope, period),
+      graded_in: period_sequence_ids(scope, period)
     )
     |> Enum.map(fn %{student: s, enrollment: e} ->
       note = conduct |> Map.get(e.id, %{}) |> Map.get(:note_de_conduite)
@@ -1495,10 +1497,14 @@ defmodule TeacherAssistant.Assessment do
   defp bulletin_students(scope, cg, period, _rules, first_day) do
     scope
     |> TeacherAssistant.Enrollment.list_students(cg,
-      on: first_day || TeacherAssistant.Organization.period_first_day(scope, period)
+      on: first_day || TeacherAssistant.Organization.period_first_day(scope, period),
+      graded_in: period_sequence_ids(scope, period)
     )
     |> Enum.map(fn s -> %{id: s.id, sex: s.sex, name: s.full_name} end)
   end
+
+  defp period_sequence_ids(scope, period),
+    do: scope |> TeacherAssistant.Organization.period_sequences(period) |> Enum.map(& &1.id)
 
   # Builds a Bulletins result over a set of séquences. `component_kind` selects the
   # breakdown carried on each subject row: :sequences (per séquence, for trimester)

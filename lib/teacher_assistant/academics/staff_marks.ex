@@ -56,6 +56,14 @@ defmodule TeacherAssistant.Academics.StaffMarks do
   def manage?(scope),
     do: Assessment.can_decide_corrections?(scope) and Scope.school_verified?(scope)
 
+  @doc """
+  Whether `scope`'s user is the school's only head or censeur: nobody else can approve
+  their request, so they approve it themselves, and history and the teacher's notice
+  say it had no second approver.
+  """
+  def sole_approver?(scope),
+    do: manage?(scope) and others(scope, Notifications.admin_ids(scope)) == []
+
   @doc "Every class course of the year, for staff."
   def courses(scope, year) do
     if manage?(scope) do
@@ -222,7 +230,9 @@ defmodule TeacherAssistant.Academics.StaffMarks do
     with true <- manage?(scope) || {:error, :forbidden} do
       transact(fn ->
         with {:ok, change} <- pending_change(scope, id),
-             true <- change.requester_id != scope.current_user.id || {:error, :self_approval},
+             true <-
+               (change.requester_id != scope.current_user.id or sole_approver?(scope)) ||
+                 {:error, :self_approval},
              {:ok, fresh} <- build(scope, change.request, true),
              :ok <- unchanged(fresh, change.fingerprint) do
           execute(scope, change, fresh)
@@ -383,11 +393,12 @@ defmodule TeacherAssistant.Academics.StaffMarks do
          :ok <- protected_corrections(scope, operation, plan.assessments),
          impacted = publication_contexts(operation, contexts, plan),
          {:ok, publications} <- publications(scope, impacted, source, destination, year) do
+      # An issued report card is changed: approval, even if the séquence's deadline was
+      # pushed back after publication and entry is open again.
       needs_approval? =
         Enum.any?(publications, fn publication ->
           Enum.any?(sequences, fn sequence ->
-            Lock.locked?(sequence) and
-              (is_nil(publication.term_id) or publication.term_id == sequence.term_id)
+            is_nil(publication.term_id) or publication.term_id == sequence.term_id
           end)
         end)
 
@@ -1263,11 +1274,18 @@ defmodule TeacherAssistant.Academics.StaffMarks do
         by: summary.requester_name || "",
         approved_by:
           if(change.applier_id != change.requester_id, do: summary.applier_name || "", else: ""),
+        sole_approver: if(self_approved?(change, summary), do: "1", else: ""),
         reason: change.reason
       },
       "/school/marks-history?course=#{change.context_id}"
     )
   end
+
+  @doc "An approval-required change applied by its own requester (`sole_approver?/1`)."
+  def self_approved?(change, summary \\ nil),
+    do:
+      (summary || StaffMarkSummary.from(change.summary)).approval_required? and
+        change.applier_id == change.requester_id
 
   defp others(%Scope{current_user: %{id: actor_id}}, ids),
     do: ids |> Enum.reject(&(is_nil(&1) or &1 == actor_id)) |> Enum.uniq()

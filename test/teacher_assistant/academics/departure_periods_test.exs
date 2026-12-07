@@ -76,6 +76,27 @@ defmodule TeacherAssistant.Academics.DeparturePeriodsTest do
     assert Map.has_key?(t1.per_student, ctx.awa.id)
   end
 
+  test "a departed student with no mark in the period gets no report card for it", ctx do
+    {:ok, %{enrollment: e, student: chloe}} =
+      Enrollment.enroll_new(ctx.scope, ctx.cg, %{full_name: "Chloé", sex: :f})
+
+    # Only an absence in S1: not a mark.
+    :ok = Assessment.upsert_marks(ctx.scope, ctx.a1, [%{student_id: chloe.id, status: :absent}])
+
+    {:ok, _} =
+      Enrollment.leave(ctx.scope, e, %{departure_reason: :transfer, left_on: ctx.s2.start_date})
+
+    t1 = Assessment.class_results_for_period(ctx.scope, ctx.cg, {:trimester, ctx.term})
+    view = TeacherAssistant.ReportCards.live_view(ctx.scope, ctx.cg, {:trimester, ctx.term})
+    roster_ids = Enum.map(view.roster, & &1.student.id)
+
+    refute Map.has_key?(t1.per_student, chloe.id)
+    refute chloe.id in roster_ids
+    # Awa left too but has a mark in S1: she keeps her card.
+    assert Map.has_key?(t1.per_student, ctx.awa.id)
+    assert ctx.awa.id in roster_ids
+  end
+
   test "the period's first day is the first séquence's start", ctx do
     assert Organization.period_first_day(ctx.scope, {:sequence, ctx.s2}) == ctx.s2.start_date
     assert Organization.period_first_day(ctx.scope, {:trimester, ctx.term}) == ctx.s1.start_date

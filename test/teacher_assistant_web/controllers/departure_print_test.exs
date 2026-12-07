@@ -3,7 +3,7 @@ defmodule TeacherAssistantWeb.DeparturePrintTest do
   use TeacherAssistantWeb.ConnCase, async: true
   import Phoenix.LiveViewTest
 
-  alias TeacherAssistant.{Enrollment, MarksFixtures, Organization}
+  alias TeacherAssistant.{Assessment, Curriculum, Enrollment, MarksFixtures, Organization}
 
   setup :register_and_log_in_user
 
@@ -12,8 +12,17 @@ defmodule TeacherAssistantWeb.DeparturePrintTest do
     [term | _] = Organization.list_terms(scope, year)
     {:ok, cg} = Enrollment.create_class_group(scope, year, %{label: "6e P", level: "6ème"})
 
-    {:ok, %{enrollment: e}} =
+    {:ok, %{enrollment: e, student: awa}} =
       Enrollment.enroll_new(scope, cg, %{full_name: "Awa Partie", sex: :f})
+
+    # A departed student keeps a period's card only with a mark in it.
+    {:ok, tc} = Curriculum.assign_teacher(scope, cg, scope.current_user, %{subject: "Maths"})
+    seq = Enum.min_by(term.sequences, & &1.position_in_term)
+
+    {:ok, a} =
+      Assessment.create_assessment(scope, tc, seq, %{label: "D1", max_score: Decimal.new(20)})
+
+    :ok = Assessment.upsert_marks(scope, a, [%{student_id: awa.id, score: Decimal.new(12)}])
 
     {:ok, _} = Enrollment.enroll_new(scope, cg, %{full_name: "Bilal Reste", sex: :m})
     today = TeacherAssistant.Academics.Reference.today()

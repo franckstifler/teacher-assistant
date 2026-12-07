@@ -693,28 +693,31 @@ defmodule TeacherAssistant.Enrollment do
   The class's students, by name. `on:` (A7) — a `Date` (default today): the class on
   that day, without the students who left by then; a period's readers pass the
   period's first day (`Organization.period_first_day/2`). `:all`: everyone enrolled
-  this year, departed or not.
+  this year, departed or not. `graded_in:` (séquence ids, a period's report cards): a
+  student who left stays only with a mark in one of them.
   """
   def list_students(%Scope{} = scope, %ClassGroup{id: cg_id}, opts \\ []) do
     cg_id
-    |> roster_query(scope, Keyword.get_lazy(opts, :on, &Reference.today/0))
+    |> roster_query(scope, Keyword.get_lazy(opts, :on, &Reference.today/0), opts[:graded_in])
     |> Enum.map(& &1.student)
     |> Enum.sort_by(&String.downcase(&1.full_name))
   end
 
-  @doc "`%{student, enrollment}` of the class, by name; `on:` as `list_students/3`."
+  @doc "`%{student, enrollment}` of the class, by name; `on:`, `graded_in:` as `list_students/3`."
   def list_roster(%Scope{} = scope, %ClassGroup{id: cg_id}, opts \\ []) do
     cg_id
-    |> roster_query(scope, Keyword.get_lazy(opts, :on, &Reference.today/0))
+    |> roster_query(scope, Keyword.get_lazy(opts, :on, &Reference.today/0), opts[:graded_in])
     |> Enum.map(&%{student: &1.student, enrollment: &1})
     |> Enum.sort_by(&String.downcase(&1.student.full_name))
   end
 
   @doc """
   `list_roster/3` for several classes in one read: `%{class_group_id => roster}`, every
-  class present. `on:` is required (a period's first day).
+  class present. `on:` is required (a period's first day); `graded_in:` as `list_students/3`.
   """
-  def list_rosters(%Scope{} = scope, class_group_ids, on: %Date{} = on) do
+  def list_rosters(%Scope{} = scope, class_group_ids, opts) do
+    %Date{} = on = Keyword.fetch!(opts, :on)
+
     rosters =
       if class_group_ids == [] do
         %{}
@@ -722,7 +725,7 @@ defmodule TeacherAssistant.Enrollment do
         Enrollment
         |> Ash.Query.for_read(
           :for_class_groups,
-          %{class_group_ids: class_group_ids, current_on: on},
+          %{class_group_ids: class_group_ids, current_on: on, graded_in: opts[:graded_in]},
           scope: scope
         )
         |> Ash.read!()
@@ -812,13 +815,13 @@ defmodule TeacherAssistant.Enrollment do
     end
   end
 
-  defp roster_query(cg_id, %Scope{} = scope, on) do
+  defp roster_query(cg_id, %Scope{} = scope, on, graded_in) do
     current_on = if on == :all, do: nil, else: on
 
     Enrollment
     |> Ash.Query.for_read(
       :for_class_group,
-      %{class_group_id: cg_id, current_on: current_on},
+      %{class_group_id: cg_id, current_on: current_on, graded_in: graded_in},
       scope: scope
     )
     |> Ash.read!()
