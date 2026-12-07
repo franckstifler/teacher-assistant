@@ -45,7 +45,8 @@ defmodule TeacherAssistantWeb.School.EvaluationsLive do
          new_type_error: nil,
          default_max: profile.default_max_score,
          grace_days: profile.entry_grace_days,
-         entry_errors: []
+         entry_errors: [],
+         grace_days_error: nil
        )}
     else
       _ -> {:ok, push_navigate(socket, to: ~p"/school/settings")}
@@ -210,7 +211,7 @@ defmodule TeacherAssistantWeb.School.EvaluationsLive do
                 data-save-error
                 class="mt-1.5 text-sm text-error sm:text-right"
               >
-                {gettext("Un nombre de jours entre 0 et 30.")}
+                {@grace_days_error || gettext("Un nombre de jours entre 0 et 30.")}
               </p>
             </.settings_row>
           </.settings_section>
@@ -450,7 +451,8 @@ defmodule TeacherAssistantWeb.School.EvaluationsLive do
          |> assign(
            default_max: profile.default_max_score,
            grace_days: profile.entry_grace_days,
-           entry_errors: []
+           entry_errors: [],
+           grace_days_error: nil
          )
          |> put_flash(:info, gettext("Réglage enregistré."))}
 
@@ -460,7 +462,10 @@ defmodule TeacherAssistantWeb.School.EvaluationsLive do
       {:error, error} ->
         {:noreply,
          socket
-         |> assign(entry_errors: entry_error_fields(error))
+         |> assign(
+           entry_errors: entry_error_fields(error),
+           grace_days_error: grace_days_error(error)
+         )
          |> put_flash(:error, gettext("Réglage non enregistré."))}
     end
   end
@@ -484,6 +489,20 @@ defmodule TeacherAssistantWeb.School.EvaluationsLive do
   end
 
   defp entry_error_fields(_), do: @entry_fields
+
+  # Fewer grace days that would close a séquence's entry before it opens: the
+  # profile names the séquence, so its message is shown as is.
+  defp grace_days_error(%Ash.Error.Invalid{errors: errors}) do
+    Enum.find_value(errors, fn
+      %{field: :entry_grace_days, vars: vars, message: message} ->
+        if vars[:code] == :opening_after_deadline, do: message
+
+      _ ->
+        nil
+    end)
+  end
+
+  defp grace_days_error(_), do: nil
 
   defp save(socket, params) do
     scope = socket.assigns.current_scope

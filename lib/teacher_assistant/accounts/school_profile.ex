@@ -115,6 +115,7 @@ defmodule TeacherAssistant.Accounts.SchoolProfile do
       validate TeacherAssistant.Accounts.SchoolProfile.ValidateAppreciations
       validate TeacherAssistant.Accounts.SchoolProfile.ValidatePassage
       validate TeacherAssistant.Accounts.SchoolProfile.ValidateGradeScale
+      validate TeacherAssistant.Accounts.SchoolProfile.ValidateGraceDays
 
       change fn changeset, _context ->
         if Ash.Changeset.get_data(changeset, :verification_status) == :rejected do
