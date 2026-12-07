@@ -133,7 +133,9 @@ defmodule TeacherAssistantWeb.Spaces do
         if(teaches? and Scope.module?(scope, :notes),
           do: Assessment.unseen_decisions_count(scope),
           else: 0
-        )
+        ),
+      # « Gestion des notes » refuses an unverified school: no menu entry there.
+      staff_marks?: StaffMarks.manage?(scope)
     }
   end
 
@@ -218,7 +220,7 @@ defmodule TeacherAssistantWeb.Spaces do
           school_results(),
           bulletins(),
           councils(),
-          staff_marks(facts[:pending_staff_changes]),
+          facts[:staff_marks?] != false && staff_marks(facts[:pending_staff_changes]),
           correction_review(facts.pending_corrections)
         ]),
         section(gettext("Scolarité"), [classes(), students(), conduct()]),
@@ -239,7 +241,7 @@ defmodule TeacherAssistantWeb.Spaces do
           school_results(),
           bulletins(),
           councils(),
-          staff_marks(facts[:pending_staff_changes]),
+          facts[:staff_marks?] != false && staff_marks(facts[:pending_staff_changes]),
           correction_review(facts.pending_corrections)
         ]),
         section(gettext("Scolarité"), [classes(), students(), conduct()]),
@@ -428,7 +430,7 @@ defmodule TeacherAssistantWeb.Spaces do
     end
   end
 
-  defp section(label, items), do: %{label: label, items: items}
+  defp section(label, items), do: %{label: label, items: Enum.filter(items, & &1)}
 
   defp item(id, label, icon, path, badge \\ nil, badge_tone \\ :warning),
     do: %{

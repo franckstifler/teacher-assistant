@@ -63,6 +63,20 @@ defmodule TeacherAssistant.Academics.SequenceNotStartedTest do
     assert :ok = Assessment.upsert_marks(t, a, [%{student_id: s1.id, score: Decimal.new(12)}])
   end
 
+  test "an opening date set on a running séquence leaves its evaluations editable",
+       %{t: t, a: a} = world do
+    world.seq
+    |> Ash.Changeset.for_update(:update, %{entry_opening_date: Date.add(Reference.today(), 1)},
+      scope: world.head
+    )
+    |> Ash.update!()
+
+    assert :ok = Assessment.update_assessments(t, [a], %{label: "Devoir 1 bis"})
+    renamed = Ash.get!(TeacherAssistant.Academics.Assessment, a.id, scope: t)
+    assert renamed.label == "Devoir 1 bis"
+    assert :ok = Assessment.delete_assessments(t, [renamed])
+  end
+
   test "an assessment made early can still be deleted", %{t: t, a: a} = world do
     postpone!(world)
     assert :ok = Assessment.delete_assessments(t, [a])

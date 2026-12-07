@@ -1,7 +1,8 @@
 defmodule TeacherAssistant.Academics.Assessment.SequenceOpen do
   @moduledoc """
   An assessment of a locked séquence cannot be created, edited or deleted (spec D3b);
-  none is created before its séquence starts (one made earlier can still be removed).
+  none is created before its séquence starts or its mark entry opens (one made earlier
+  can still be edited or removed).
   """
   use Ash.Resource.Validation
 
@@ -52,8 +53,13 @@ defmodule TeacherAssistant.Academics.Assessment.SequenceOpen do
            do: :ok,
            else: {:error, field: :sequence_id, message: "locked"}
 
-      :not_open ->
+      # Entry opens later: no new evaluation yet, but one made before the opening date
+      # was set stays editable, as before a séquence starts.
+      :not_open when changeset.action_type == :create ->
         {:error, field: :sequence_id, message: "entry not open"}
+
+      :not_open ->
+        :ok
 
       :not_started when changeset.action_type == :create ->
         {:error, field: :sequence_id, message: "not started"}

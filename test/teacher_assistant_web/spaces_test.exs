@@ -17,7 +17,8 @@ defmodule TeacherAssistantWeb.SpacesTest do
       form_master_classes: classes,
       pending_corrections: Keyword.get(opts, :pending_corrections, 0),
       decided_corrections: Keyword.get(opts, :decided_corrections, 0),
-      pending_staff_changes: Keyword.get(opts, :pending_staff_changes)
+      pending_staff_changes: Keyword.get(opts, :pending_staff_changes),
+      staff_marks?: Keyword.get(opts, :staff_marks?)
     }
   end
 
@@ -298,6 +299,13 @@ defmodule TeacherAssistantWeb.SpacesTest do
 
     refute item(:enseignant, facts([:teacher], teaches?: true), "nav-school-school-results")
     refute item(:surveillant, facts([:discipline_master]), "nav-school-school-results")
+  end
+
+  test "Gestion des notes is not offered where staff corrections are refused (school not verified)" do
+    for {key, role} <- [proviseur: :head, censeur: :vice_principal] do
+      refute "nav-school-staff-marks" in item_ids(key, facts([role], staff_marks?: false))
+      assert "nav-school-staff-marks" in item_ids(key, facts([role], staff_marks?: true))
+    end
   end
 
   test "Gestion des notes shows the staff changes awaiting the reader's approval" do

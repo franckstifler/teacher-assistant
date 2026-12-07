@@ -828,6 +828,17 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
     {:noreply, assign(socket, :keypad, keypad_target(socket.assigns, id, move))}
   end
 
+  # The keypad script before 2026-12-07 sent no evaluation id. A phone still running it
+  # after a deploy (the keypad was open) saves into the evaluation on screen, as it always
+  # did. Remove once no phone can still run that script.
+  def handle_event(
+        "keypad_" <> move,
+        %{"student" => id, "value" => _raw} = params,
+        %{assigns: %{keypad: id, column: %{id: column_id}}} = socket
+      )
+      when move in ["next", "prev", "close"] and not is_map_key(params, "assessment"),
+      do: handle_event("keypad_" <> move, Map.put(params, "assessment", column_id), socket)
+
   # A move typed for another evaluation (an outdated keypad): nothing is saved, the
   # teacher is told, and the keypad closes on what is shown now.
   def handle_event(
