@@ -287,6 +287,17 @@ defmodule TeacherAssistantWeb.SpacesTest do
 
     refute item(:surveillant, facts([:discipline_master]), "nav-school-correction-review")
   end
+
+  test "the school's results: the head under Pilotage, the censeur under Suivi pédagogique" do
+    assert {"Pilotage", %{path: "/school/results"}} =
+             item(:proviseur, facts([:head]), "nav-school-school-results")
+
+    assert {"Suivi pédagogique", %{path: "/school/results"}} =
+             item(:censeur, facts([:vice_principal]), "nav-school-school-results")
+
+    refute item(:enseignant, facts([:teacher], teaches?: true), "nav-school-school-results")
+    refute item(:surveillant, facts([:discipline_master]), "nav-school-school-results")
+  end
 end
 
 defmodule TeacherAssistantWeb.SpacesCountsTest do
