@@ -146,7 +146,8 @@ defmodule TeacherAssistantWeb.School.SchoolResultsLive do
     ]}>
       <span class="text-base-content/75">{@counts.passed}/{@counts.with_average}</span>
       <span aria-hidden="true" class="text-base-content/60">·</span>
-      <span class="font-semibold">{rate(@counts, @complete?)}</span>
+      <%!-- « 74 % » never splits across lines --%>
+      <span class="whitespace-nowrap font-semibold">{rate(@counts, @complete?)}</span>
     </span>
     <span :if={@large?} class="block text-xs leading-5 text-base-content/75">
       {gettext("admis / avec moyenne")}

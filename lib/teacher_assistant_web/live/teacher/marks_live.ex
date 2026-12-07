@@ -1455,6 +1455,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
               patch={~p"/teacher/contexts/#{@ctx.id}/marks?seq=#{choice.sequence.id}"}
               title={gettext("Séquence %{n}", n: choice.sequence.number)}
               meta={sequence_choice_details(choice)}
+              meta_class="whitespace-normal!"
             />
           </div>
         </section>
