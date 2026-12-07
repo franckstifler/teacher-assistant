@@ -475,10 +475,15 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
     end
   end
 
+  # `{seq, selection}`, the selection being `{:selected, :explicit}` (a link naming
+  # the séquence or the evaluation), `{:selected, :default}` (no séquence accepts
+  # marks: the calendar's, read-only), `{:choose, choices}` (two or more open) or
+  # `{:unavailable, :sequence | :assessment}` (a stale target). `{:single, seq}`:
+  # the only open séquence, put in the URL.
   defp sequence_target(socket, %{"seq" => id}, _choices, _today) do
     case pick(socket.assigns.sequences, id) do
-      nil -> {nil, :unavailable}
-      seq -> {seq, :selected}
+      nil -> {nil, {:unavailable, :sequence}}
+      seq -> {seq, {:selected, :explicit}}
     end
   end
 
@@ -487,19 +492,19 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
            Ash.get(TeacherAssistant.Academics.Assessment, id, scope: socket.assigns.current_scope),
          true <- Enum.any?(course_contexts(socket), &(&1.id == assessment.teaching_context_id)),
          %{} = seq <- pick(socket.assigns.sequences, assessment.sequence_id) do
-      {seq, :selected}
+      {seq, {:selected, :explicit}}
     else
-      _ -> {nil, :unavailable}
+      _ -> {nil, {:unavailable, :assessment}}
     end
   end
 
   defp sequence_target(_socket, _params, [seq], _today), do: {:single, seq}
 
   defp sequence_target(socket, _params, [], today),
-    do: {Assessment.default_sequence(socket.assigns.sequences, today), :selected}
+    do: {Assessment.default_sequence(socket.assigns.sequences, today), {:selected, :default}}
 
   defp sequence_target(socket, _params, choices, _today),
-    do: {nil, sequence_choices(socket, choices)}
+    do: {nil, {:choose, sequence_choices(socket, choices)}}
 
   defp course_contexts(%{assigns: %{course: nil, ctx: ctx}}), do: [ctx]
 
@@ -511,14 +516,13 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
     contexts = course_contexts(socket)
 
     Enum.map(choices, fn seq ->
-      missing =
+      assessments =
         EntryProgress.missing_entries(scope, year, seq, contexts)
         |> Map.values()
         |> Enum.flat_map(& &1.assessments)
-        |> Enum.map(&MapSet.size(&1.missing))
-        |> Enum.sum()
 
-      %{sequence: seq, missing: missing}
+      missing = assessments |> Enum.map(&MapSet.size(&1.missing)) |> Enum.sum()
+      %{sequence: seq, missing: missing, assessments: length(assessments)}
     end)
   end
 
@@ -526,7 +530,14 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
     scope = socket.assigns.current_scope
     columns = columns(socket, seq)
     column = selected_column(columns, params["assessment"])
-    unavailable? = selection == :unavailable or (params["assessment"] != nil and column == nil)
+
+    # A named evaluation that is not (or no longer) in this séquence's columns.
+    selection =
+      if params["assessment"] != nil and column == nil and match?({:selected, _}, selection),
+        do: {:unavailable, :assessment},
+        else: selection
+
+    unavailable? = match?({:unavailable, _}, selection)
     loaded = saved_marks(scope, column)
     upcoming? = seq != nil and Lock.entry_not_open?(seq, today)
     locked? = unavailable? or seq == nil or not Lock.entry_open?(seq, today)
@@ -664,11 +675,8 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
   def handle_event("dismiss_competence_reminder", _params, socket),
     do: {:noreply, assign(socket, :competence_reminder_dismissed?, true)}
 
-  def handle_event("new_assessment", _params, %{assigns: %{upcoming?: true}} = socket),
-    do: {:noreply, put_flash(socket, :error, not_open_message())}
-
   def handle_event("new_assessment", _params, %{assigns: %{locked?: true}} = socket),
-    do: {:noreply, put_flash(socket, :error, gettext("Séquence verrouillée."))}
+    do: {:noreply, put_flash(socket, :error, closed_message(socket.assigns))}
 
   def handle_event(
         "new_assessment",
@@ -692,7 +700,16 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
     end
   end
 
-  def handle_event("new_assessment", _params, socket), do: {:noreply, socket}
+  # A form posted for another séquence than the one shown (an outdated screen):
+  # never created in the wrong séquence.
+  def handle_event("new_assessment", _params, socket) do
+    {:noreply,
+     put_flash(
+       socket,
+       :error,
+       gettext("Évaluation non créée : la séquence affichée a changé. Vérifiez puis recommencez.")
+     )}
+  end
 
   def handle_event(
         "keep_assessment_sequence",
@@ -718,8 +735,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
            |> assign(:assessment_draft, draft)
            |> push_patch(to: marks_path(socket, seq, nil))}
         else
-          {:noreply,
-           put_flash(socket, :error, gettext("La saisie n’est pas ouverte dans cette séquence."))}
+          {:noreply, put_flash(socket, :error, target_closed_message(seq, Reference.today()))}
         end
 
       _ ->
@@ -739,44 +755,19 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
     end
   end
 
-  # An évaluation made before its séquence started can still go (the domain allows it).
-  def handle_event(
-        "delete_assessment",
-        _params,
-        %{assigns: %{locked?: true, upcoming?: false}} = socket
-      ),
-      do: {:noreply, put_flash(socket, :error, gettext("Séquence verrouillée."))}
-
   def handle_event("delete_assessment", _params, %{assigns: %{column: nil}} = socket),
     do: {:noreply, socket}
 
-  # The selected column only: a combined course's goes from every member class.
+  # The selected column only: a combined course's goes from every member class. An
+  # évaluation made before its séquence started can still go (the domain allows it).
   def handle_event("delete_assessment", _params, socket) do
-    %{current_scope: scope, column: column, seq: seq} = socket.assigns
-
-    case Assessment.delete_assessments(scope, column_assessments(column)) do
-      :ok ->
-        {:noreply,
-         socket
-         |> put_flash(:info, gettext("Évaluation supprimée."))
-         |> push_patch(to: marks_path(socket, seq, nil))}
-
-      {:error, :has_marks} ->
-        {:noreply,
-         put_flash(
-           socket,
-           :error,
-           gettext("Cette évaluation a déjà des notes : effacez-les avant de la supprimer.")
-         )}
-
-      {:error, %Ash.Error.Forbidden{}} ->
-        {:noreply, Authz.put_not_allowed(socket)}
-
-      {:error, _} ->
-        {:noreply, put_flash(socket, :error, gettext("Impossible de supprimer l'évaluation."))}
-    end
+    if column_editable?(socket.assigns),
+      do: delete_column(socket),
+      else: {:noreply, put_flash(socket, :error, closed_message(socket.assigns))}
   end
 
+  # Every write names the evaluation it was typed for (A3): a write from an outdated
+  # screen never lands on the evaluation shown now, and the teacher is told.
   def handle_event(
         "save_mark",
         %{"student" => id, "value" => raw, "assessment" => column_id},
@@ -784,18 +775,34 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
       ),
       do: {:noreply, save_entry(socket, id, raw)}
 
+  def handle_event(
+        "save_mark",
+        %{"student" => id, "value" => raw, "assessment" => other},
+        socket
+      ),
+      do: {:noreply, stale_write(socket, other, id, raw)}
+
   def handle_event("save_mark", _params, socket), do: {:noreply, socket}
 
   def handle_event(
         "toggle_absent",
         %{"student" => id, "assessment" => column_id},
-        %{assigns: %{locked?: false, column: %{id: column_id}}} = socket
+        %{assigns: %{column: %{id: column_id}}} = socket
       ) do
-    entry =
-      if MarkEntry.parse(socket.assigns.loaded[id]) == {:ok, :absent}, do: :blank, else: :absent
+    if socket.assigns.locked? do
+      {:noreply, put_flash(socket, :error, closed_message(socket.assigns))}
+    else
+      entry =
+        if MarkEntry.parse(socket.assigns.loaded[id]) == {:ok, :absent},
+          do: :blank,
+          else: :absent
 
-    {:noreply, write_mark(socket, id, entry)}
+      {:noreply, write_mark(socket, id, entry)}
+    end
   end
+
+  def handle_event("toggle_absent", %{"assessment" => _other}, socket),
+    do: {:noreply, put_flash(socket, :error, stale_message())}
 
   def handle_event("toggle_absent", _params, socket), do: {:noreply, socket}
 
@@ -821,10 +828,73 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
     {:noreply, assign(socket, :keypad, keypad_target(socket.assigns, id, move))}
   end
 
-  def handle_event("keypad_close", params, socket) when map_size(params) == 0,
+  # A move typed for another evaluation (an outdated keypad): nothing is saved, the
+  # teacher is told, and the keypad closes on what is shown now.
+  def handle_event(
+        "keypad_" <> move,
+        %{"student" => id, "value" => raw, "assessment" => other},
+        %{assigns: %{column: column}} = socket
+      )
+      when move in ["next", "prev", "close"] and (is_nil(column) or column.id != other) do
+    {:noreply, socket |> stale_write(other, id, raw) |> assign(:keypad, nil)}
+  end
+
+  # ✕ always closes the keypad, whatever it was sent with.
+  def handle_event("keypad_close", _params, socket),
     do: {:noreply, assign(socket, :keypad, nil)}
 
   def handle_event("keypad_" <> _move, _params, socket), do: {:noreply, socket}
+
+  defp delete_column(socket) do
+    %{current_scope: scope, column: column, seq: seq} = socket.assigns
+
+    case Assessment.delete_assessments(scope, column_assessments(column)) do
+      :ok ->
+        {:noreply,
+         socket
+         |> put_flash(:info, gettext("Évaluation supprimée."))
+         |> push_patch(to: marks_path(socket, seq, nil))}
+
+      {:error, :has_marks} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           gettext("Cette évaluation a déjà des notes : effacez-les avant de la supprimer.")
+         )}
+
+      {:error, %Ash.Error.Forbidden{}} ->
+        {:noreply, Authz.put_not_allowed(socket)}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, gettext("Impossible de supprimer l'évaluation."))}
+    end
+  end
+
+  # A write for an evaluation that is no longer the one shown. Unchanged from what
+  # that evaluation stores (a box blurred on its way out), it needs no word;
+  # anything else was typed and is lost, so the teacher is told.
+  defp stale_write(socket, assessment_id, student_id, raw) do
+    if stored_entry?(socket.assigns.current_scope, assessment_id, student_id, raw),
+      do: socket,
+      else: put_flash(socket, :error, stale_message())
+  end
+
+  defp stored_entry?(scope, assessment_id, student_id, raw) do
+    with {:ok, entry} <- MarkEntry.parse(raw),
+         {:ok, %{} = assessment} <-
+           Ash.get(TeacherAssistant.Academics.Assessment, assessment_id,
+             scope: scope,
+             not_found_error?: false
+           ) do
+      stored =
+        scope |> Assessment.list_marks(assessment) |> Enum.find(&(&1.student_id == student_id))
+
+      same_entry?(entry, MarkEntry.parse(if stored, do: mark_field(stored), else: ""))
+    else
+      _ -> false
+    end
+  end
 
   defp submit_assessment(socket, params) do
     params = normalize_assessment_params(params, socket)
@@ -868,11 +938,8 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
     end
   end
 
-  defp open_sheet(%{assigns: %{upcoming?: true}} = socket, :new_eval),
-    do: {:noreply, put_flash(socket, :error, not_open_message())}
-
   defp open_sheet(%{assigns: %{locked?: true}} = socket, :new_eval),
-    do: {:noreply, put_flash(socket, :error, gettext("Séquence verrouillée."))}
+    do: {:noreply, put_flash(socket, :error, closed_message(socket.assigns))}
 
   defp open_sheet(socket, :new_eval) do
     {:noreply,
@@ -1043,11 +1110,8 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
 
   # --- Saving a mark -----------------------------------------------------------------
 
-  defp save_entry(%{assigns: %{upcoming?: true}} = socket, _id, _raw),
-    do: put_flash(socket, :error, not_open_message())
-
   defp save_entry(%{assigns: %{locked?: true}} = socket, _id, _raw),
-    do: put_flash(socket, :error, gettext("Séquence verrouillée."))
+    do: put_flash(socket, :error, closed_message(socket.assigns))
 
   defp save_entry(socket, id, raw) do
     socket = assign(socket, :scores, Map.put(socket.assigns.scores, id, raw))
@@ -1121,32 +1185,9 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
         today = Reference.today()
 
         cond do
-          Lock.locked?(seq, today) ->
-            assign(socket,
-              seq: seq,
-              today: today,
-              upcoming?: false,
-              locked?: true,
-              keypad: nil,
-              errors: %{},
-              scores: socket.assigns.loaded
-            )
-            |> put_flash(:error, gettext("Séquence verrouillée."))
-
-          Lock.entry_not_open?(seq, today) ->
-            assign(socket,
-              seq: seq,
-              today: today,
-              upcoming?: true,
-              locked?: true,
-              keypad: nil,
-              errors: %{},
-              scores: socket.assigns.loaded
-            )
-            |> put_flash(:error, not_open_message())
-
-          true ->
-            put_error(socket, id, :failed)
+          Lock.locked?(seq, today) -> entry_closed(socket, seq, today, false)
+          Lock.entry_not_open?(seq, today) -> entry_closed(socket, seq, today, true)
+          true -> put_error(socket, id, :failed)
         end
 
       _ ->
@@ -1155,6 +1196,14 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
   end
 
   defp failed(socket, id), do: put_error(socket, id, :failed)
+
+  # The page as entry now stands: read-only, the keypad closed, unsaved text dropped.
+  defp entry_closed(socket, seq, today, upcoming?) do
+    socket
+    |> assign(seq: seq, today: today, upcoming?: upcoming?, locked?: true, keypad: nil)
+    |> assign(errors: %{}, scores: socket.assigns.loaded)
+    |> then(&put_flash(&1, :error, closed_message(&1.assigns)))
+  end
 
   defp assessment_for(%{course: %CombinedCourse{}, column: column, student_group: groups}, id),
     do: column && column.by_class_group_id[groups[id]]
@@ -1276,15 +1325,9 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
             else: []
           ),
         can_create?: assigns.seq != nil and not assigns.locked?,
-        editable?:
-          assigns.column != nil and
-            (not assigns.locked? or
-               (assigns.upcoming? and Lock.not_started?(assigns.seq, assigns.today))),
-        deletable?:
-          assigns.column != nil and
-            (not assigns.locked? or
-               (assigns.upcoming? and Lock.not_started?(assigns.seq, assigns.today))) and
-            no_marks?(assigns.loaded)
+        editable?: column_editable?(assigns),
+        deletable?: column_editable?(assigns) and no_marks?(assigns.loaded),
+        choices: sequence_choice_list(assigns.sequence_selection)
       )
 
     ~H"""
@@ -1397,7 +1440,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
         <.teaching_nav context_id={@ctx.id} label={@title} current={:marks} crumbs={false} />
 
         <section
-          :if={is_list(@sequence_selection)}
+          :if={@choices != []}
           id="marks-sequence-choice"
           aria-labelledby="marks-sequence-choice-title"
           class="max-w-xl rounded-box border border-base-300 bg-base-100 p-4 sm:p-5"
@@ -1407,11 +1450,11 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
           </h2>
           <div class="mt-3 divide-y divide-base-300">
             <.list_row
-              :for={%{sequence: seq, missing: missing} <- @sequence_selection}
-              id={"choose-sequence-#{seq.id}"}
-              patch={~p"/teacher/contexts/#{@ctx.id}/marks?seq=#{seq.id}"}
-              title={gettext("Séquence %{n}", n: seq.number)}
-              meta={sequence_choice_details(seq, missing)}
+              :for={choice <- @choices}
+              id={"choose-sequence-#{choice.sequence.id}"}
+              patch={~p"/teacher/contexts/#{@ctx.id}/marks?seq=#{choice.sequence.id}"}
+              title={gettext("Séquence %{n}", n: choice.sequence.number)}
+              meta={sequence_choice_details(choice)}
             />
           </div>
         </section>
@@ -1419,10 +1462,20 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
         <div :if={@unavailable?} id="marks-target-unavailable">
           <.empty_state
             icon="hero-exclamation-circle"
-            title={gettext("Séquence ou évaluation indisponible")}
-            message={gettext("Choisissez une séquence pour afficher ses évaluations.")}
+            title={unavailable_title(@sequence_selection)}
+            message={unavailable_message(@sequence_selection)}
           />
         </div>
+
+        <p
+          :if={@sequence_selection == {:selected, :default} && @seq && Lock.locked?(@seq, @today)}
+          id="marks-no-open-sequence"
+          role="status"
+          class="flex items-start gap-3 rounded-box border border-base-300 bg-base-200/60 px-4 py-3 text-sm"
+        >
+          <.icon name="hero-information-circle" class="mt-0.5 size-4 shrink-0 text-base-content/70" />
+          <span>{no_open_sequence_text(@sequences, @today)}</span>
+        </p>
 
         <.locked_banner
           :if={@seq && Lock.locked?(@seq, @today)}
@@ -2025,18 +2078,18 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
               )}
             </p>
           </div>
+          <%!-- Announced and focused (its first button) when it replaces the submit
+               button, so neither a screen reader nor a keyboard user is left behind. --%>
           <div
             :if={@date_warning}
             id="assessment-date-warning"
+            role="status"
+            aria-live="polite"
+            phx-mounted={JS.focus_first()}
             class="rounded-box border border-warning/50 bg-warning/10 p-3 text-sm"
           >
             <p class="font-medium">
-              {if @date_warning.target,
-                do:
-                  gettext("La date choisie appartient à la séquence %{n}.",
-                    n: @date_warning.target.number
-                  ),
-                else: gettext("La date choisie est en dehors de cette séquence.")}
+              {date_warning_text(@date_warning.target, @seq, @today)}
             </p>
             <div class="mt-2 flex flex-wrap gap-2">
               <button
@@ -2249,16 +2302,114 @@ defmodule TeacherAssistantWeb.Teacher.MarksLive do
     end
   end
 
-  defp sequence_choice_details(seq, 0),
-    do: gettext("Saisie jusqu’au %{date}", date: Dates.day_month(seq.grade_entry_deadline))
+  # « Saisie jusqu'au 8 nov. · 3 notes manquantes » (or « rien ne manque », or
+  # « aucune évaluation » when the course has none in it yet).
+  defp sequence_choice_details(%{sequence: seq} = choice) do
+    deadline =
+      gettext("Saisie jusqu'au %{date}", date: Dates.day_month(seq.grade_entry_deadline))
 
-  defp sequence_choice_details(seq, missing) do
-    sequence_choice_details(seq, 0) <>
-      " · " <>
-      ngettext("%{count} note manquante", "%{count} notes manquantes", missing)
+    deadline <> " · " <> choice_progress(choice)
   end
 
+  defp choice_progress(%{assessments: 0}), do: gettext("aucune évaluation")
+  defp choice_progress(%{missing: 0}), do: gettext("rien ne manque")
+
+  defp choice_progress(%{missing: missing}),
+    do: ngettext("%{count} note manquante", "%{count} notes manquantes", missing)
+
+  defp sequence_choice_list({:choose, choices}), do: choices
+  defp sequence_choice_list(_selection), do: []
+
+  defp unavailable_title({:unavailable, :assessment}), do: gettext("Évaluation indisponible")
+  defp unavailable_title(_selection), do: gettext("Séquence indisponible")
+
+  defp unavailable_message({:unavailable, :assessment}),
+    do:
+      gettext(
+        "Elle a peut-être été supprimée ou déplacée. Choisissez une évaluation de la séquence."
+      )
+
+  defp unavailable_message(_selection),
+    do: gettext("Choisissez une séquence pour afficher ses évaluations.")
+
+  # No séquence accepts marks today, the calendar's being locked: when the next opens.
+  defp no_open_sequence_text(sequences, today) do
+    none = gettext("Aucune séquence n'accepte de notes aujourd'hui.")
+
+    case Enum.find(sequences, &Lock.entry_not_open?(&1, today)) do
+      nil ->
+        none
+
+      next ->
+        none <>
+          " " <>
+          gettext("La saisie de la séquence %{n} ouvre le %{date}.",
+            n: next.number,
+            date: Dates.day_month(Lock.entry_opens_on(next))
+          )
+    end
+  end
+
+  # The date-mismatch box: where the date belongs and whether entry is open there.
+  defp date_warning_text(nil, seq, _today),
+    do:
+      gettext(
+        "La date choisie est en dehors de la séquence %{n} et ne correspond à aucune autre séquence.",
+        n: seq.number
+      )
+
+  defp date_warning_text(target, _seq, today) do
+    cond do
+      Lock.locked?(target, today) ->
+        gettext("La date choisie appartient à la séquence %{n}, déjà verrouillée.",
+          n: target.number
+        )
+
+      Lock.entry_not_open?(target, today) ->
+        gettext("La date choisie appartient à la séquence %{n}, dont la saisie ouvre le %{date}.",
+          n: target.number,
+          date: Dates.day_month(Lock.entry_opens_on(target))
+        )
+
+      true ->
+        gettext("La date choisie appartient à la séquence %{n}.", n: target.number)
+    end
+  end
+
+  defp target_closed_message(seq, today) do
+    if Lock.locked?(seq, today),
+      do: gettext("La séquence %{n} est verrouillée.", n: seq.number),
+      else: not_open_message()
+  end
+
+  # Why nothing can be written here: one text per state, never « verrouillée » for
+  # a séquence that is not open yet, being chosen or unavailable.
+  defp closed_message(%{upcoming?: true}), do: not_open_message()
+
+  defp closed_message(%{sequence_selection: {:unavailable, :assessment}}),
+    do: gettext("Évaluation indisponible : choisissez une évaluation de la séquence.")
+
+  defp closed_message(%{sequence_selection: {:unavailable, :sequence}}),
+    do: gettext("Séquence indisponible : choisissez une séquence.")
+
+  defp closed_message(%{seq: nil}), do: gettext("Choisissez d'abord une séquence.")
+  defp closed_message(_assigns), do: gettext("Séquence verrouillée.")
+
   defp not_open_message, do: gettext("La saisie de cette séquence n'est pas encore ouverte.")
+
+  defp stale_message,
+    do:
+      gettext(
+        "Note non enregistrée : l'évaluation affichée a changé. Vérifiez l'évaluation et saisissez la note de nouveau."
+      )
+
+  # Renaming, re-marking or deleting the selected evaluation: while entry is open, or
+  # before its séquence has even started (the domain allows that).
+  defp column_editable?(assigns) do
+    assigns.column != nil and
+      (not assigns.locked? or
+         (assigns.upcoming? and Lock.not_started?(assigns.seq, assigns.today)))
+  end
 
   defp empty_message(true, _locked?), do: not_open_message()
   defp empty_message(false, true), do: gettext("Cette séquence est verrouillée.")

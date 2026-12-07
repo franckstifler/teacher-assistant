@@ -512,12 +512,14 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
           <p id="marks-keypad-title" class="truncate text-[0.95rem] font-semibold">
             {gettext("%{label} · sur %{max}", label: @column.label, max: max_text(@column))}
           </p>
-          <p id="keypad-sequence" class="text-xs font-semibold text-primary">
-            {gettext("Séquence %{n}", n: @sequence_number)}
-          </p>
-          <%!-- the count never truncates: the course name gives way first on narrow phones --%>
+          <%!-- the count never truncates: the course name gives way first on narrow
+               phones; the séquence leads the line, so it stays (two lines in all) --%>
           <p class="ta-num flex gap-1 text-xs text-base-content/70">
-            <span class="min-w-0 truncate">{@course_title} · {@focus.class_group.label} ·</span>
+            <span class="min-w-0 truncate"><span
+              id="keypad-sequence"
+              class="font-semibold text-primary"
+            >{gettext("Séq. %{n}", n: @sequence_number)}</span>
+            · {@course_title} · {@focus.class_group.label} ·</span>
             <span id="keypad-progress" class="shrink-0">
               {gettext("%{done}/%{total} saisies", done: @done, total: @total)}
             </span>
