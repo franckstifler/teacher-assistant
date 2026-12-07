@@ -10,7 +10,7 @@ deletion flow refuses evaluations with marks or recorded absences.
 
 ## Opening mark entry
 
-- Give each séquence an optional school-wide mark-entry opening date in **Périodes**,
+- Give each séquence an optional school-wide mark-entry opening date in the academic-year calendar editor, next to **Limite de saisie**,
   editable by the censeur and head. With no date configured, entry opens on the
   séquence start date, including for existing schools and séquences. An opening
   date must fall between the calendar start and the effective entry deadline,
