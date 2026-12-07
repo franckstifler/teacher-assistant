@@ -62,6 +62,15 @@ defmodule TeacherAssistant.Academics.Enrollment do
       prepare build(load: [:student])
     end
 
+    # `for_class_group` for several classes in one read (the school results report).
+    read :for_class_groups do
+      argument :class_group_ids, {:array, :uuid}, allow_nil?: false
+      argument :current_on, :date
+      filter expr(class_group_id in ^arg(:class_group_ids))
+      filter expr(is_nil(^arg(:current_on)) or is_nil(left_on) or left_on > ^arg(:current_on))
+      prepare build(load: [:student])
+    end
+
     # Spec audit follow-ups A7: a student who leaves keeps their history. `left_on`
     # defaults to today; the inscription / réinscription status is untouched.
     update :leave do

@@ -698,6 +698,15 @@ defmodule TeacherAssistant.Curriculum do
     |> Ash.read!()
   end
 
+  @doc "`list_assignments_for_class/2` for several classes in one read, in the same order."
+  def list_assignments_for_classes(%Scope{}, []), do: []
+
+  def list_assignments_for_classes(%Scope{} = scope, class_group_ids) do
+    TeachingContext
+    |> Ash.Query.for_read(:for_class_groups, %{class_group_ids: class_group_ids}, scope: scope)
+    |> Ash.read!()
+  end
+
   @doc """
   Sibling `TeachingContext`s eligible to be combined with `ctx` via
   `combine_course/2`: same workspace, academic year, subject and teacher,

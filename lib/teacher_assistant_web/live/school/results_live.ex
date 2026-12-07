@@ -7,6 +7,7 @@ defmodule TeacherAssistantWeb.School.ResultsLive do
   alias TeacherAssistant.Enrollment
   alias TeacherAssistant.Organization
   alias TeacherAssistant.ReportCards
+  alias TeacherAssistant.Academics.PassCounts
 
   def mount(%{"id" => id}, _session, socket) do
     scope = socket.assigns.current_scope
@@ -49,15 +50,19 @@ defmodule TeacherAssistantWeb.School.ResultsLive do
       (year && param && Organization.resolve_period(socket.assigns.current_scope, year, param)) ||
         default_period(socket.assigns.sequences)
 
-    {status, publication, view} =
-      case period && ReportCards.view_for(socket.assigns.current_scope, socket.assigns.cg, period) do
-        {:published, pub, view} -> {:published, pub, view}
-        {:draft, view} -> {:draft, nil, view}
-        _ -> {:not_published, nil, nil}
-      end
+    # The same results and roster as the school results report (`class_pupils/4`).
+    {status, publication, results, roster} =
+      case period &&
+             ReportCards.results_for(socket.assigns.current_scope, socket.assigns.cg, period) do
+        %{source: :published} = shown ->
+          {:published, shown.publication, shown.results, shown.roster}
 
-    results = view && view.results
-    roster = (view && view.roster) || []
+        %{source: :live} = shown ->
+          {:draft, nil, shown.results, shown.roster}
+
+        _ ->
+          {:not_published, nil, nil, []}
+      end
 
     assign(socket,
       period: period,
@@ -66,6 +71,7 @@ defmodule TeacherAssistantWeb.School.ResultsLive do
       publication: publication,
       results: results,
       roster: roster,
+      counts: PassCounts.counts(PassCounts.pupils(results, roster)),
       rows: ranked_rows(results, roster)
     )
   end
@@ -98,13 +104,19 @@ defmodule TeacherAssistantWeb.School.ResultsLive do
 
   defp fmt(nil), do: "—"
   defp fmt(%Decimal{} = d), do: d |> Decimal.round(2) |> Decimal.to_string()
-  defp pct(rate), do: "#{round(rate * 100)}%"
+  # The school report's rate: half up from the counts, « — » when nobody has an average.
+  defp pct(counts) do
+    case PassCounts.percent(counts) do
+      nil -> "—"
+      rate -> gettext("%{rate} %", rate: rate)
+    end
+  end
 
-  # « 11.97 de moyenne » over « 100% de réussite » — the rate said, not a bare %.
+  # « 11.97 de moyenne » over « 100 % de réussite » — the rate said, not a bare %.
   defp by_sex(assigns) do
     ~H"""
     <p class="ta-num">{gettext("%{average} de moyenne", average: fmt(@group.class_average))}</p>
-    <p class="ta-num">{gettext("%{rate} de réussite", rate: pct(@group.pass_rate))}</p>
+    <p class="ta-num">{gettext("%{rate} de réussite", rate: pct(@counts))}</p>
     """
   end
 
@@ -176,7 +188,7 @@ defmodule TeacherAssistantWeb.School.ResultsLive do
               suffix="/20"
               tone={:primary}
             />
-            <.stat label={gettext("Taux de réussite")} value={pct(@results.pass_rate)} />
+            <.stat label={gettext("Taux de réussite")} value={pct(@counts.all)} />
             <.stat label={gettext("Plus forte moyenne")} value={fmt(@results.highest)} suffix="/20" />
             <.stat label={gettext("Plus faible moyenne")} value={fmt(@results.lowest)} suffix="/20" />
           </div>
@@ -194,13 +206,13 @@ defmodule TeacherAssistantWeb.School.ResultsLive do
               <p class="ta-eyebrow">{gettext("Effectif")}</p>
               <p class="ta-num">{@results.effectif}</p>
             </div>
-            <div class="ta-leaf">
+            <div id="results-sex-f" class="ta-leaf">
               <p class="ta-eyebrow">{gettext("Filles")}</p>
-              <.by_sex group={@results.by_sex.f} />
+              <.by_sex group={@results.by_sex.f} counts={@counts.f} />
             </div>
-            <div class="ta-leaf">
+            <div id="results-sex-m" class="ta-leaf">
               <p class="ta-eyebrow">{gettext("Garçons")}</p>
-              <.by_sex group={@results.by_sex.m} />
+              <.by_sex group={@results.by_sex.m} counts={@counts.m} />
             </div>
           </div>
 

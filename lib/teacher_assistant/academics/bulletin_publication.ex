@@ -91,8 +91,31 @@ defmodule TeacherAssistant.Academics.BulletinPublication do
       prepare build(select: @status_fields)
     end
 
+    # The publications in force for several classes and a period, with each one's
+    # `pupil_results` but not its `snapshot` (the school results report).
+    read :current_for_classes do
+      argument :class_group_ids, {:array, :uuid}, allow_nil?: false
+      argument :period_key, :string, allow_nil?: false
+
+      filter expr(
+               class_group_id in ^arg(:class_group_ids) and period_key == ^arg(:period_key) and
+                 status == :published
+             )
+
+      prepare build(select: [:pupil_results | @status_fields])
+    end
+
     create :publish do
-      accept [:class_group_id, :academic_year_id, :term_id, :period_kind, :period_key, :snapshot]
+      accept [
+        :class_group_id,
+        :academic_year_id,
+        :term_id,
+        :period_kind,
+        :period_key,
+        :snapshot,
+        :pupil_results
+      ]
+
       change set_attribute(:status, :published)
       change set_attribute(:snapshot_version, 5)
       change set_attribute(:published_at, &DateTime.utc_now/0)
@@ -149,6 +172,11 @@ defmodule TeacherAssistant.Academics.BulletinPublication do
       public?: true
 
     attribute :snapshot, :term, allow_nil?: false, public?: true
+
+    # What the school results report counts, frozen with the snapshot:
+    # `[%{id, sex, average}]` per pupil (`PassCounts.pupils/2`). Nil for publications
+    # made before it existed — the report then reads their snapshot.
+    attribute :pupil_results, :term, public?: true
     # 1: I2; 2: adds `council` (spec I3); 3: adds `template` (spec I5);
     # 4: adds student `photo_path` (spec 2026-10-12); 5: bulletin v2 keys (competences,
     # guardians, national_id, prior_terms, annual) — set by :publish.

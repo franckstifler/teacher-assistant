@@ -10,7 +10,7 @@ defmodule TeacherAssistant.Academics.SchoolResultsTest do
     TeacherFixtures
   }
 
-  alias TeacherAssistant.Academics.{BulletinPublication, SchoolResults}
+  alias TeacherAssistant.Academics.{BulletinPublication, PassCounts, SchoolResults}
 
   setup do
     %{scope: scope, head_user: head} = TeacherFixtures.school_fixture()
@@ -36,7 +36,37 @@ defmodule TeacherAssistant.Academics.SchoolResultsTest do
     {:ok, _} =
       Enrollment.add_student(scope, ungraded, %{full_name: "Élève sans moyenne", sex: :m})
 
-    %{scope: scope, year: year, term: term, seq: seq, a: a, b: b, ungraded: ungraded}
+    %{scope: scope, head: head, year: year, term: term, seq: seq, a: a, b: b, ungraded: ungraded}
+  end
+
+  def handle_query(_event, _measurements, %{query: query}, {pid, ref}) do
+    if self() == pid or pid in (Process.get(:"$callers") || []),
+      do: send(pid, {:query, ref, query})
+  end
+
+  # The SQL of every query `fun` runs, and its result.
+  defp capture_queries(fun) do
+    ref = make_ref()
+    id = "school-results-queries-#{inspect(ref)}"
+    event = [:teacher_assistant, :repo, :query]
+    :ok = :telemetry.attach(id, event, &__MODULE__.handle_query/4, {self(), ref})
+
+    result =
+      try do
+        fun.()
+      after
+        :telemetry.detach(id)
+      end
+
+    {collect(ref, []), result}
+  end
+
+  defp collect(ref, queries) do
+    receive do
+      {:query, ^ref, query} -> collect(ref, [query | queries])
+    after
+      0 -> Enum.reverse(queries)
+    end
   end
 
   test "counts pupils, including exactly 10, in unequal classes and by sex", c do
@@ -70,6 +100,77 @@ defmodule TeacherAssistant.Academics.SchoolResultsTest do
       assert row.counts.f.passed / row.counts.f.with_average == view.results.by_sex.f.pass_rate
       assert row.counts.m.passed / row.counts.m.with_average == view.results.by_sex.m.pass_rate
     end
+  end
+
+  test "a published and a live row count what each class's Résultats page shows", c do
+    {:ok, _} = TeacherFixtures.publish_trimester(c.scope, c.a.class, c.term)
+
+    for period <- [{:sequence, c.seq}, {:trimester, c.term}, {:annual, c.year}],
+        class <- [c.a.class, c.b.class] do
+      report = report!(c, period)
+      row = class_row(report, class)
+      shown = ReportCards.results_and_roster(c.scope, class, period)
+
+      assert row.source == shown.source
+      assert row.counts == PassCounts.counts(PassCounts.pupils(shown.results, shown.roster))
+      assert row.counts.all.enrolled == shown.results.effectif
+      assert row.counts.all.with_average == shown.results.graded_count
+    end
+
+    # The class page's live figures are the report card's.
+    for period <- [{:sequence, c.seq}, {:trimester, c.term}, {:annual, c.year}] do
+      {:draft, view} = ReportCards.class_view(c.scope, c.b.class, period)
+      shown = ReportCards.results_and_roster(c.scope, c.b.class, period)
+      assert shown.source == :live
+      assert shown.results == view.results
+      assert Enum.map(shown.roster, & &1.student.id) == Enum.map(view.roster, & &1.student.id)
+    end
+
+    {:published, _pub, snapshot} =
+      ReportCards.class_view(c.scope, c.a.class, {:trimester, c.term})
+
+    shown = ReportCards.results_and_roster(c.scope, c.a.class, {:trimester, c.term})
+    assert shown.source == :published
+    assert shown.results == snapshot.results
+  end
+
+  test "reads a published class's pupils without loading its snapshot", c do
+    {:ok, publication} = TeacherFixtures.publish_trimester(c.scope, c.a.class, c.term)
+
+    assert publication.pupil_results ==
+             PassCounts.pupils(publication.snapshot.results, publication.snapshot.roster)
+
+    period = Organization.period_param({:trimester, c.term})
+
+    {queries, {:ok, report}} =
+      capture_queries(fn -> SchoolResults.build(c.scope, c.year, period) end)
+
+    assert %{source: :published, counts: %{all: %{enrolled: 2, passed: 1}}} =
+             class_row(report, c.a.class)
+
+    refute Enum.any?(queries, &(&1 =~ ~s("snapshot")))
+  end
+
+  test "reads a fixed number of queries whatever the number of live classes", c do
+    period = fn p -> Organization.period_param(p) end
+    periods = [{:sequence, c.seq}, {:trimester, c.term}, {:annual, c.year}]
+
+    count = fn ->
+      for p <- periods do
+        {queries, {:ok, _}} =
+          capture_queries(fn -> SchoolResults.build(c.scope, c.year, period.(p)) end)
+
+        length(queries)
+      end
+    end
+
+    three_classes = count.()
+
+    for i <- 1..7,
+        do: class!(c.scope, c.head, c.year, c.seq, "6e Mesure #{i}", "6ème", [{:f, 12}, {:m, 8}])
+
+    ten_classes = count.()
+    assert ten_classes == three_classes
   end
 
   test "uses an issued snapshot for that class and period alongside live results", c do
