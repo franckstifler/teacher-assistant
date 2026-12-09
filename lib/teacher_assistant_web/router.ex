@@ -131,6 +131,7 @@ defmodule TeacherAssistantWeb.Router do
     get "/school/mark-sheets/print", MarkSheetPrintController, :all
     get "/school/statistics/me/print", StatisticsPrintController, :show
     get "/school/sequences/print", EntryReportPrintController, :show
+    get "/school/reste-a-saisir/print", MarksBacklogPrintController, :show
     get "/school/absence-totals/print", AbsenceTotalsPrintController, :show
     get "/school/fees/receipts/:id/print", ReceiptPrintController, :show
     get "/school/fees/notes/:id/print", FeePaperPrintController, :note
@@ -175,6 +176,7 @@ defmodule TeacherAssistantWeb.Router do
       ] do
       live "/school", School.DashboardLive, :index
       live "/school/courses", School.CoursesLive, :index
+      live "/school/reste-a-saisir", School.MarksBacklogLive, :index
       live "/school/courses/:id/roll-calls", School.RollCallHistoryLive, :index
       live "/school/statistics/me", Teacher.StatisticsLive, :index
       live "/school/classes", School.ClassesLive, :index

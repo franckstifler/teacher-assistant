@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang={Gettext.get_locale(TeacherAssistantWeb.Gettext)}>
+  <head>
+    <meta charset="utf-8" />
+    <TeacherAssistantWeb.PrintComponents.setup paper={:a4} />
+    <title>
+      {gettext("Reste à saisir")} — {User.display_name(@backlog.teacher)}
+    </title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        font-family: "IBM Plex Sans", Arial, Helvetica, sans-serif;
+        color: #111; background: #fff; margin: 0; padding: 12px;
+        font-size: 10pt; line-height: 1.35;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      @page { size: A4 portrait; margin: 10mm 12mm; }
+      @media print { body { padding: 0; } }
+      .print-actions { display: flex; gap: 10px; font-family: system-ui, sans-serif; font-size: 14px; margin-bottom: 8px; }
+      .header { display: grid; grid-template-columns: 1fr 36mm 1fr; gap: 2mm; text-align: center; font-size: 0.86em; }
+      .header .col div:first-child { font-weight: bold; text-transform: uppercase; }
+      .header .col div:nth-child(2) { font-style: italic; }
+      .header .col div:nth-child(n+3) { text-transform: uppercase; }
+      .header .mid img { max-height: 16mm; max-width: 30mm; }
+      .header .code { font-weight: 700; margin-top: 1mm; letter-spacing: .02em; }
+      .school { display: grid; grid-template-columns: 1fr 36mm 1fr; gap: 2mm; text-align: center; margin-top: 1mm; font-size: 0.9em; }
+      .school .name { font-size: 1.15em; font-weight: bold; text-transform: uppercase; }
+      .flag { height: 0.9mm; margin: 1.2mm 0 0;
+              background: linear-gradient(90deg, #007a5e 33.3%, #ce1126 33.3% 66.6%, #fcd116 66.6%); }
+      h1 { text-align: center; font-size: 1.25em; letter-spacing: .04em; margin: 3mm 0 1mm; text-transform: uppercase; }
+      .meta { text-align: center; margin: 0 0 1mm; }
+      .totals { text-align: center; font-weight: 700; margin: 2mm 0 3mm; }
+      table { width: 100%; border-collapse: collapse; }
+      thead { display: table-header-group; }
+      th, td { border: 0.2mm solid #555; padding: 1mm 1.5mm; text-align: left; vertical-align: top; }
+      th { background: #eee; font-size: 0.9em; }
+      tr { break-inside: avoid; }
+      .none { font-style: italic; }
+      .done { text-align: center; font-style: italic; margin-top: 6mm; }
+      .foot { display: flex; justify-content: space-between; gap: 6mm; margin-top: 6mm; }
+      .sign { text-align: center; min-width: 60mm; }
+      .sign .space { height: 18mm; }
+    </style>
+  </head>
+  <body>
+    <div class="print-actions">
+      <button type="button" data-print>{gettext("Imprimer")}</button>
+    </div>
+
+    <.official_header :if={@template} header={@template.header} logo?={@template.header.logo?} />
+
+    <h1>{gettext("Reste à saisir")} — {gettext("Séquence %{n}", n: @seq.number)}</h1>
+    <p class="meta">
+      <strong id="backlog-print-teacher">{User.display_name(@backlog.teacher)}</strong>
+      — {@school} — {gettext("Année scolaire")} {@year}
+    </p>
+    <p :if={@seq.grade_entry_deadline} class="meta">
+      {gettext("Saisie jusqu'au %{date}", date: date(@seq.grade_entry_deadline))}
+    </p>
+
+    <p :if={MarksBacklog.done?(@backlog)} class="done">
+      {gettext("Toutes les notes attendues sont saisies.")}
+    </p>
+
+    <div :if={not MarksBacklog.done?(@backlog)}>
+      <p class="totals">
+        {ngettext("%{count} note manquante", "%{count} notes manquantes", @backlog.missing)}
+        <span :if={@backlog.no_assessment > 0}>
+          · {ngettext(
+            "%{count} cours sans évaluation",
+            "%{count} cours sans évaluation",
+            @backlog.no_assessment
+          )}
+        </span>
+        <span :if={@backlog.competences > 0}>
+          · {ngettext(
+            "%{count} compétence à renseigner",
+            "%{count} compétences à renseigner",
+            @backlog.competences
+          )}
+        </span>
+      </p>
+
+      <table id="backlog-print-table">
+        <thead>
+          <tr>
+            <th>{gettext("Classe")}</th>
+            <th>{gettext("Matière")}</th>
+            <th>{gettext("Évaluation")}</th>
+            <th>{gettext("Élèves sans note")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <%= for course <- @backlog.courses, course.students > 0 do %>
+            <tr :if={course.evaluations == []}>
+              <td>{course.class_label}</td>
+              <td>{course.subject}</td>
+              <td colspan="2" class="none">{gettext("Aucune évaluation créée")}</td>
+            </tr>
+            <tr :for={ev <- Enum.reject(course.evaluations, & &1.complete?)}>
+              <td>{course.class_label}</td>
+              <td>{course.subject}</td>
+              <td>{ev.label} {max_score(ev.max_score)}</td>
+              <td :if={length(ev.missing) == course.students} class="none">
+                {ngettext(
+                  "Aucune note saisie (%{count} élève)",
+                  "Aucune note saisie (%{count} élèves)",
+                  course.students
+                )}
+              </td>
+              <td :if={length(ev.missing) < course.students}>
+                {Enum.map_join(ev.missing, ", ", & &1.name)}
+              </td>
+            </tr>
+            <tr :if={course.competence_missing?}>
+              <td>{course.class_label}</td>
+              <td>{course.subject}</td>
+              <td colspan="2" class="none">{gettext("Compétence non renseignée")}</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="foot">
+      <span>{gettext("Imprimé le %{date}", date: date(@printed_on))}</span>
+      <div class="sign">
+        <div>{gettext("Le Censeur")}</div>
+        <div class="space"></div>
+      </div>
+    </div>
+  </body>
+</html>
