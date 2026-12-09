@@ -122,10 +122,15 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLive do
       ~p"/teacher/contexts/#{course.context_id}/marks?#{[seq: seq.id, assessment: evaluation.id, missing: "1"]}"
 
   defp max_score(nil), do: nil
-  defp max_score(%Decimal{} = d), do: "/" <> (d |> Decimal.normalize() |> Decimal.to_string(:normal))
+
+  defp max_score(%Decimal{} = d),
+    do: "/" <> (d |> Decimal.normalize() |> Decimal.to_string(:normal))
 
   def render(assigns) do
-    assigns = assign(assigns, :shown_names, @shown_names)
+    {done, pending} =
+      Enum.split_with((assigns.backlog && assigns.backlog.courses) || [], &course_done?/1)
+
+    assigns = assign(assigns, shown_names: @shown_names, pending: pending, done: done)
 
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope} current_path={@current_path}>
@@ -168,7 +173,7 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLive do
               patch={backlog_path(s, @teacher, @own?)}
               class={[
                 "btn btn-sm min-h-11 rounded-full sm:min-h-0",
-                if(s.id == @seq.id, do: "btn-neutral", else: "btn-outline")
+                if(s.id == @seq.id, do: "btn-primary", else: "btn-outline")
               ]}
             >
               {gettext("Séq. %{n}", n: s.number)}
@@ -179,17 +184,17 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLive do
             <span :if={MarksBacklog.done?(@backlog)} class="badge badge-success badge-lg">
               {gettext("Tout est saisi ✓")}
             </span>
-            <span :if={@backlog.missing > 0} class="badge badge-warning badge-lg ta-num">
+            <span :if={@backlog.missing > 0} class="badge badge-warning badge-lg">
               {ngettext("%{count} note manquante", "%{count} notes manquantes", @backlog.missing)}
             </span>
-            <span :if={@backlog.no_assessment > 0} class="badge badge-warning badge-lg ta-num">
+            <span :if={@backlog.no_assessment > 0} class="badge badge-warning badge-lg">
               {ngettext(
                 "%{count} cours sans évaluation",
                 "%{count} cours sans évaluation",
                 @backlog.no_assessment
               )}
             </span>
-            <span :if={@backlog.competences > 0} class="badge badge-warning badge-lg ta-num">
+            <span :if={@backlog.competences > 0} class="badge badge-warning badge-lg">
               {ngettext(
                 "%{count} compétence à renseigner",
                 "%{count} compétences à renseigner",
@@ -239,7 +244,9 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLive do
             </div>
             <p id="backlog-copy-status" class="text-sm text-base-content/75" aria-live="polite"></p>
             <details id="backlog-message" class="ta-section px-4 py-3">
-              <summary class="cursor-pointer text-sm font-medium">{gettext("Voir le message")}</summary>
+              <summary class="cursor-pointer text-sm font-medium">
+                {gettext("Voir le message")}
+              </summary>
               <pre class="mt-2 whitespace-pre-wrap break-words font-sans text-sm">{@message}</pre>
             </details>
           </div>
@@ -252,92 +259,28 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLive do
             />
           </div>
 
-          <article
-            :for={course <- @backlog.courses}
-            id={"backlog-course-#{course.context_id}"}
-            class="ta-section overflow-hidden"
-          >
-            <header class="px-4 pt-3 pb-2">
-              <h2 class="font-semibold">{course.class_label} · {course.subject}</h2>
-              <p class="text-xs text-base-content/70">
-                {ngettext("%{count} élève", "%{count} élèves", course.students)}
-              </p>
-            </header>
+          <.course_card
+            :for={course <- @pending}
+            course={course}
+            seq={@seq}
+            own?={@own?}
+            shown_names={@shown_names}
+          />
 
-            <div
-              :if={course.evaluations == [] and course.students > 0}
-              class="flex items-center justify-between gap-3 border-t border-base-content/10 px-4 py-3"
-            >
-              <span class="text-sm font-medium text-warning">{gettext("Aucune évaluation créée")}</span>
-              <.link
-                :if={@own?}
-                navigate={marks_path(course, @seq, nil)}
-                class="btn btn-outline btn-sm min-h-11 sm:min-h-0"
-              >
-                {gettext("Créer")}
-              </.link>
+          <details :if={@done != []} id="backlog-done" class="ta-section px-4 py-3">
+            <summary class="cursor-pointer text-sm font-medium text-success">
+              {ngettext("%{count} cours complet ✓", "%{count} cours complets ✓", length(@done))}
+            </summary>
+            <div class="mt-3 space-y-3">
+              <.course_card
+                :for={course <- @done}
+                course={course}
+                seq={@seq}
+                own?={@own?}
+                shown_names={@shown_names}
+              />
             </div>
-
-            <div
-              :for={ev <- course.evaluations}
-              id={"backlog-eval-#{ev.id}"}
-              class="border-t border-base-content/10 px-4 py-3"
-            >
-              <div class="flex items-center justify-between gap-3">
-                <span class="font-medium">
-                  {ev.label}
-                  <span :if={max_score(ev.max_score)} class="ta-num text-sm text-base-content/60">
-                    {max_score(ev.max_score)}
-                  </span>
-                </span>
-                <span :if={ev.complete?} class="text-sm font-semibold text-success">
-                  {gettext("complet ✓")}
-                </span>
-                <.link
-                  :if={not ev.complete? and @own?}
-                  navigate={marks_path(course, @seq, ev)}
-                  class="btn btn-primary btn-sm min-h-11 sm:min-h-0"
-                >
-                  {gettext("Saisir")}
-                </.link>
-                <span
-                  :if={not ev.complete? and not @own?}
-                  class="ta-num text-sm font-semibold text-warning"
-                >
-                  {ngettext("%{count} manquante", "%{count} manquantes", length(ev.missing))}
-                </span>
-              </div>
-              <p
-                :if={ev.missing != [] and length(ev.missing) == course.students}
-                class="mt-1 text-sm text-base-content/75"
-              >
-                {ngettext(
-                  "Aucune note saisie (%{count} élève)",
-                  "Aucune note saisie (%{count} élèves)",
-                  course.students
-                )}
-              </p>
-              <div
-                :if={ev.missing != [] and length(ev.missing) < course.students}
-                class="mt-1 text-sm text-base-content/75"
-              >
-                {ev.missing |> Enum.take(@shown_names) |> Enum.map_join(", ", & &1.name)}
-                <details :if={length(ev.missing) > @shown_names} class="inline">
-                  <summary class="inline cursor-pointer font-medium text-base-content">
-                    {gettext("et %{count} autres", count: length(ev.missing) - @shown_names)}
-                  </summary>
-                  {ev.missing |> Enum.drop(@shown_names) |> Enum.map_join(", ", & &1.name)}
-                </details>
-              </div>
-            </div>
-
-            <div
-              :if={course.competence_missing?}
-              class="border-t border-base-content/10 px-4 py-3 text-sm font-medium text-warning"
-            >
-              {gettext("Compétence non renseignée")}
-            </div>
-          </article>
+          </details>
 
           <p :if={@backlog.courses != []} class="text-xs text-base-content/70">
             {gettext("Les élèves notés ABS ou ABJ comptent comme saisis.")}
@@ -345,6 +288,110 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLive do
         </div>
       </section>
     </Layouts.app>
+    """
+  end
+
+  # Nothing left in a course: every evaluation complete, its competence written (or
+  # no pupil at all).
+  defp course_done?(%{students: 0}), do: true
+
+  defp course_done?(course),
+    do:
+      course.evaluations != [] and Enum.all?(course.evaluations, & &1.complete?) and
+        not course.competence_missing?
+
+  attr :course, :map, required: true
+  attr :seq, :map, required: true
+  attr :own?, :boolean, required: true
+  attr :shown_names, :integer, required: true
+
+  defp course_card(assigns) do
+    ~H"""
+    <article
+      id={"backlog-course-#{@course.context_id}"}
+      class="ta-section overflow-hidden"
+    >
+      <header class="px-4 pt-3 pb-2">
+        <h2 class="font-semibold">{@course.class_label} · {@course.subject}</h2>
+        <p class="text-xs text-base-content/70">
+          {ngettext("%{count} élève", "%{count} élèves", @course.students)}
+        </p>
+      </header>
+
+      <div
+        :if={@course.evaluations == [] and @course.students > 0}
+        class="flex items-center justify-between gap-3 border-t border-base-content/10 px-4 py-3"
+      >
+        <span class="text-sm font-medium text-warning">{gettext("Aucune évaluation créée")}</span>
+        <.link
+          :if={@own?}
+          navigate={marks_path(@course, @seq, nil)}
+          class="btn btn-outline btn-sm min-h-11 sm:min-h-0"
+        >
+          {gettext("Créer")}
+        </.link>
+      </div>
+
+      <div
+        :for={ev <- @course.evaluations}
+        id={"backlog-eval-#{ev.id}"}
+        class="border-t border-base-content/10 px-4 py-3"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <span class="font-medium">
+            {ev.label}
+            <span :if={max_score(ev.max_score)} class="ta-num text-sm text-base-content/60">
+              {max_score(ev.max_score)}
+            </span>
+          </span>
+          <span :if={ev.complete?} class="text-sm font-semibold text-success">
+            {gettext("complet ✓")}
+          </span>
+          <.link
+            :if={not ev.complete? and @own?}
+            navigate={marks_path(@course, @seq, ev)}
+            class="btn btn-primary btn-sm min-h-11 sm:min-h-0"
+          >
+            {gettext("Saisir")}
+          </.link>
+          <span
+            :if={not ev.complete? and not @own?}
+            class="ta-num text-sm font-semibold text-warning"
+          >
+            {ngettext("%{count} manquante", "%{count} manquantes", length(ev.missing))}
+          </span>
+        </div>
+        <p
+          :if={ev.missing != [] and length(ev.missing) == @course.students}
+          class="mt-1 text-sm text-base-content/75"
+        >
+          {ngettext(
+            "Aucune note saisie (%{count} élève)",
+            "Aucune note saisie (%{count} élèves)",
+            @course.students
+          )}
+        </p>
+        <div
+          :if={ev.missing != [] and length(ev.missing) < @course.students}
+          class="mt-1 text-sm text-base-content/75"
+        >
+          {ev.missing |> Enum.take(@shown_names) |> Enum.map_join(", ", & &1.name)}
+          <details :if={length(ev.missing) > @shown_names} class="inline">
+            <summary class="inline cursor-pointer font-medium text-base-content">
+              {gettext("et %{count} autres", count: length(ev.missing) - @shown_names)}
+            </summary>
+            {ev.missing |> Enum.drop(@shown_names) |> Enum.map_join(", ", & &1.name)}
+          </details>
+        </div>
+      </div>
+
+      <div
+        :if={@course.competence_missing?}
+        class="border-t border-base-content/10 px-4 py-3 text-sm font-medium text-warning"
+      >
+        {gettext("Compétence non renseignée")}
+      </div>
+    </article>
     """
   end
 end

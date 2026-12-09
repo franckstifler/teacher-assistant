@@ -223,8 +223,11 @@ defmodule TeacherAssistantWeb.School.CoursesLiveTest do
       card_seq: seq
     } do
       [a] = TeacherAssistant.Assessment.list_assessments(scope, tc, seq)
+
       roster =
-        Enrollment.list_students(scope, %TeacherAssistant.Academics.ClassGroup{id: tc.class_group_id})
+        Enrollment.list_students(scope, %TeacherAssistant.Academics.ClassGroup{
+          id: tc.class_group_id
+        })
 
       :ok =
         TeacherAssistant.Assessment.upsert_marks(

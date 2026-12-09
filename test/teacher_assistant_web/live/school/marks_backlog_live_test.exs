@@ -126,7 +126,11 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLiveTest do
              entry_deadline: Date.add(today, 5)
            }},
           {second,
-           %{start_date: today, end_date: Date.add(today, 10), entry_deadline: Date.add(today, 15)}}
+           %{
+             start_date: today,
+             end_date: Date.add(today, 10),
+             entry_deadline: Date.add(today, 15)
+           }}
         ] do
       s |> Ash.Changeset.for_update(:update, attrs, scope: c.scope) |> Ash.update!()
     end

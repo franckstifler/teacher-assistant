@@ -63,23 +63,7 @@
     </p>
 
     <div :if={not MarksBacklog.done?(@backlog)}>
-      <p class="totals">
-        {ngettext("%{count} note manquante", "%{count} notes manquantes", @backlog.missing)}
-        <span :if={@backlog.no_assessment > 0}>
-          · {ngettext(
-            "%{count} cours sans évaluation",
-            "%{count} cours sans évaluation",
-            @backlog.no_assessment
-          )}
-        </span>
-        <span :if={@backlog.competences > 0}>
-          · {ngettext(
-            "%{count} compétence à renseigner",
-            "%{count} compétences à renseigner",
-            @backlog.competences
-          )}
-        </span>
-      </p>
+      <p class="totals">{totals(@backlog)}</p>
 
       <table id="backlog-print-table">
         <thead>
