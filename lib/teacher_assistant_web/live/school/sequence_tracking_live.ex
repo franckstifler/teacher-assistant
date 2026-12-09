@@ -13,7 +13,7 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
 
   alias TeacherAssistant.Accounts.User
   alias TeacherAssistant.{Assessment, Organization, Pilotage, ReportCards}
-  alias TeacherAssistant.Academics.{Lock, MissingMarksReport, Reference}
+  alias TeacherAssistant.Academics.{EntryProgress, Lock, MissingMarksReport, Reference}
   alias TeacherAssistantWeb.Dates
 
   @views ~w(teachers classes subjects students)
@@ -258,8 +258,9 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
   # --- Teachers and subjects ---------------------------------------------------------
 
   # One row per teacher having a course this year: their subjects, how many courses,
-  # how many started (a mark entered), the competences still to write and their last
-  # entry; `lagging` are the courses under 100 % (who « Relancer » reaches).
+  # the marks entered of those expected, the courses without an evaluation, the
+  # competences still to write and their last entry; `lagging` are the courses under
+  # 100 % (who « Relancer » reaches). Least advanced first.
   defp teacher_rows(grid, competences) do
     labels = Map.new(grid.subjects, &{&1.key, &1.label})
 
@@ -284,7 +285,10 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
           for(%{pct: pct} = c <- cells, is_integer(pct), pct < 100, do: c.teaching_context.id)
       })
     end)
-    |> Enum.sort_by(&{&1.lagging == [], &1.started, String.downcase(&1.name)})
+    |> Enum.sort_by(
+      &{&1.lagging == [], EntryProgress.pct(&1.entered, &1.expected) || 0,
+       String.downcase(&1.name)}
+    )
   end
 
   defp subject_rows(grid, competences) do
@@ -314,6 +318,9 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
       measurable: length(measurable),
       started: Enum.count(measurable, &(&1.entered > 0)),
       complete: Enum.count(measurable, &(&1.pct == 100)),
+      entered: Enum.sum_by(measurable, & &1.entered),
+      expected: Enum.sum_by(measurable, & &1.expected),
+      no_assessment: Enum.count(measurable, &(&1.assessments == [])),
       competences_left: Enum.count(cells, &Pilotage.competence_missing?(competences, &1)),
       last_entry_at:
         cells
@@ -321,6 +328,27 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
         |> Enum.reject(&is_nil/1)
         |> Enum.max(DateTime, fn -> nil end)
     }
+  end
+
+  # « 3 notes · 1 cours sans évaluation »: what is left of a lagging teacher's entry.
+  defp remaining_text(t) do
+    notes =
+      if t.expected > t.entered,
+        do: [ngettext("%{count} note", "%{count} notes", t.expected - t.entered)],
+        else: []
+
+    courses =
+      if t.no_assessment > 0,
+        do: [
+          ngettext(
+            "%{count} cours sans évaluation",
+            "%{count} cours sans évaluation",
+            t.no_assessment
+          )
+        ],
+        else: []
+
+    Enum.join(notes ++ courses, " · ")
   end
 
   defp reminded_today?(reminders, %{lagging: lagging}),
@@ -620,6 +648,7 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
             reminders={@reminders}
             competences?={@competences != nil}
             member_ids={@member_ids}
+            seq_id={@seq.id}
           />
 
           <.subject_table
@@ -815,6 +844,7 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
   attr :reminders, :map, required: true
   attr :competences?, :boolean, required: true
   attr :member_ids, :map, required: true
+  attr :seq_id, :string, required: true
 
   defp teacher_table(assigns) do
     pickable = for t <- assigns.teachers, pickable?(t, assigns.reminders), do: t.id
@@ -843,7 +873,7 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
             </th>
             <th class="font-medium">{gettext("Enseignant")}</th>
             <th class="hidden font-medium sm:table-cell">{gettext("Cours")}</th>
-            <th class="w-44 font-medium sm:w-56">{gettext("Cours commencés")}</th>
+            <th class="w-44 font-medium sm:w-56">{gettext("Notes saisies · reste")}</th>
             <th :if={@competences?} class="hidden font-medium md:table-cell">
               {gettext("Compétences")}
             </th>
@@ -888,21 +918,30 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
               >
                 {gettext("Relancé aujourd'hui ✓")}
               </span>
-              <span
-                :if={t.lagging == [] and t.measurable > 0}
-                class="text-xs font-semibold text-primary"
-              >
-                {gettext("Tout est saisi ✓")}
-              </span>
             </td>
             <td class="ta-num hidden text-sm text-base-content/75 sm:table-cell">
               {ngettext("%{count} cours", "%{count} cours", t.courses)}
             </td>
-            <td>
-              <.progress_meter :if={t.measurable > 0} value={t.started} total={t.measurable} />
+            <td class="space-y-1">
+              <.progress_meter :if={t.expected > 0} value={t.entered} total={t.expected} />
               <span :if={t.measurable == 0} class="text-xs text-base-content/70">
                 {gettext("aucun élève")}
               </span>
+              <span
+                :if={t.lagging == [] and t.measurable > 0}
+                class="block text-xs font-semibold text-primary"
+              >
+                {gettext("Tout est saisi ✓")}
+              </span>
+              <.link
+                :if={t.lagging != []}
+                id={"backlog-link-#{t.id}"}
+                navigate={~p"/school/reste-a-saisir?#{[seq: @seq_id, teacher: t.id]}"}
+                class="flex min-h-11 items-center gap-1 text-xs font-semibold text-warning hover:underline sm:min-h-0"
+              >
+                <span>{remaining_text(t)}</span>
+                <.icon name="hero-chevron-right" class="size-3.5 shrink-0" />
+              </.link>
             </td>
             <td
               :if={@competences?}

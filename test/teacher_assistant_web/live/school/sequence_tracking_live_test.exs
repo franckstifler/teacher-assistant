@@ -154,10 +154,18 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLiveTest do
 
     # Maths 3e A at 50 % (started), Anglais 3e A and 4e B at 0 %
     assert has_element?(view, "#teacher-#{ctx.head.id}", "Maths")
-    assert has_element?(view, "#teacher-#{ctx.head.id}", "1/1")
+    # marks entered of those expected (ABS counts), and what is left, opening the list
+    assert has_element?(view, "#teacher-#{ctx.head.id}", "3/6")
+
+    assert has_element?(
+             view,
+             "#backlog-link-#{ctx.head.id}[href='/school/reste-a-saisir?seq=#{ctx.seq.id}&teacher=#{ctx.head.id}']",
+             "3 notes"
+           )
+
     assert has_element?(view, "#teacher-#{ctx.english.id}", "Anglais")
     assert has_element?(view, "#teacher-#{ctx.english.id}", "2 cours")
-    assert has_element?(view, "#teacher-#{ctx.english.id}", "0/2")
+    assert has_element?(view, "#backlog-link-#{ctx.english.id}", "2 cours sans évaluation")
     refute has_element?(view, "#entry-grid")
 
     # the whole school's relevé des notes for the séquence on screen

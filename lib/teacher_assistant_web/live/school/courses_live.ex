@@ -33,6 +33,7 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
          page_title: gettext("Mes cours"),
          courses: courses,
          resume: if(connected?(socket), do: resume_entry(scope, seq, today, courses)),
+         backlog: backlog(scope, seq, courses),
          seq: seq,
          today: today,
          # Each class once, even when the teacher has it in two subjects.
@@ -49,6 +50,55 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
     else
       {:ok, push_navigate(socket, to: ~p"/school")}
     end
+  end
+
+  # The « Reste à saisir » card's figures, from the courses' séquence progress; nil
+  # when nothing is left (or no séquence, no Notes module).
+  defp backlog(_scope, nil, _courses), do: nil
+
+  defp backlog(scope, _seq, courses) do
+    with true <- Scope.module?(scope, :notes),
+         measured = Enum.filter(courses, &(&1.students > 0)),
+         evaluated = Enum.filter(measured, &(&1.progress.assessments > 0)),
+         figures = %{
+           missing: Enum.sum_by(evaluated, &max(&1.progress.expected - &1.progress.entered, 0)),
+           courses: Enum.count(evaluated, &(&1.progress.entered < &1.progress.expected)),
+           no_assessment: length(measured) - length(evaluated),
+           competences: Enum.count(courses, &(&1.competence == :missing))
+         },
+         true <- figures.missing + figures.no_assessment + figures.competences > 0 do
+      figures
+    else
+      _ -> nil
+    end
+  end
+
+  # « 58 notes manquantes dans 2 cours · 1 cours sans évaluation ».
+  defp backlog_text(figures) do
+    [
+      figures.missing > 0 &&
+        ngettext(
+          "%{count} note manquante",
+          "%{count} notes manquantes",
+          figures.missing
+        ) <>
+          " " <>
+          ngettext("dans %{count} cours", "dans %{count} cours", figures.courses),
+      figures.no_assessment > 0 &&
+        ngettext(
+          "%{count} cours sans évaluation",
+          "%{count} cours sans évaluation",
+          figures.no_assessment
+        ),
+      figures.competences > 0 &&
+        ngettext(
+          "%{count} compétence à renseigner",
+          "%{count} compétences à renseigner",
+          figures.competences
+        )
+    ]
+    |> Enum.filter(&is_binary/1)
+    |> Enum.join(" · ")
   end
 
   defp resume_entry(_scope, nil, _today, _courses), do: nil
@@ -257,6 +307,23 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
             </span>
           </span>
           <.icon name="hero-arrow-right" class="size-4 shrink-0 text-primary" />
+        </.link>
+
+        <.link
+          :if={@backlog}
+          id="backlog-card"
+          navigate={~p"/school/reste-a-saisir?#{[seq: @seq.id]}"}
+          class="ta-section flex min-h-14 items-center justify-between gap-3 border-warning/40 bg-warning/5 px-4 py-3 hover:bg-warning/10"
+        >
+          <span class="min-w-0 space-y-1">
+            <span class="block text-sm font-semibold">
+              {gettext("Reste à saisir")} · {gettext("Séquence %{n}", n: @seq.number)}
+            </span>
+            <span class="block text-xs text-base-content/75">{backlog_text(@backlog)}</span>
+          </span>
+          <span class="flex shrink-0 items-center gap-1 text-sm font-semibold text-primary">
+            {gettext("Voir la liste")} <.icon name="hero-arrow-right" class="size-4" />
+          </span>
         </.link>
 
         <div :if={@courses == []} id="courses-empty">

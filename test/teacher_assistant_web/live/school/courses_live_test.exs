@@ -203,6 +203,40 @@ defmodule TeacherAssistantWeb.School.CoursesLiveTest do
                "#stats-row-#{tc.id}"
     end
 
+    test "the « Reste à saisir » card counts what is left and opens the list", %{
+      conn: conn,
+      card_seq: seq
+    } do
+      {:ok, view, _} = live(conn, ~p"/school/courses")
+
+      assert has_element?(
+               view,
+               "#backlog-card[href='/school/reste-a-saisir?seq=#{seq.id}']",
+               "1 note manquante dans 1 cours"
+             )
+    end
+
+    test "no « Reste à saisir » card once every mark is entered", %{
+      conn: conn,
+      scope: scope,
+      card_tc: tc,
+      card_seq: seq
+    } do
+      [a] = TeacherAssistant.Assessment.list_assessments(scope, tc, seq)
+      roster =
+        Enrollment.list_students(scope, %TeacherAssistant.Academics.ClassGroup{id: tc.class_group_id})
+
+      :ok =
+        TeacherAssistant.Assessment.upsert_marks(
+          scope,
+          a,
+          Enum.map(roster, &%{student_id: &1.id, score: Decimal.new(11)})
+        )
+
+      {:ok, view, _} = live(conn, ~p"/school/courses")
+      refute has_element?(view, "#backlog-card")
+    end
+
     test "the resume count is the resumed assessment's own when a label repeats", %{
       conn: conn,
       scope: scope,
