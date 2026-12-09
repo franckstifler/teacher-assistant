@@ -69,10 +69,13 @@ defmodule TeacherAssistant.Academics.SchoolResults do
     classes = Enrollment.list_class_groups(scope, year)
     sources = ReportCards.class_pupils(scope, classes, period, period_opts(period, opts))
     rows = Enum.map(classes, &class_row(&1, Map.fetch!(sources, &1.id)))
-    groups = Enum.group_by(Enum.flat_map(rows, & &1.pupils), & &1.id)
-    duplicates = for {id, [_, _ | _]} <- groups, do: id
-    canonical = canonical_classes(scope, year, duplicates)
-    {pupils, unresolved} = resolve_pupils(groups, canonical)
+    {pupils, unresolved} = unique_pupils(scope, year, Enum.flat_map(rows, & &1.pupils))
+
+    duplicates =
+      Enum.count(Enum.frequencies_by(Enum.flat_map(rows, & &1.pupils), & &1.id), fn {_, n} ->
+        n > 1
+      end)
+
     pupils_by_level = Enum.group_by(pupils, & &1.level)
     unresolved_by_level = Enum.frequencies(Enum.flat_map(unresolved, & &1))
 
@@ -95,7 +98,7 @@ defmodule TeacherAssistant.Academics.SchoolResults do
       published_count: Enum.count(rows, &(&1.source == :published)),
       class_count: length(classes),
       unresolved_pupil_count: length(unresolved),
-      resolved_duplicate_count: length(duplicates) - length(unresolved),
+      resolved_duplicate_count: duplicates - length(unresolved),
       unspecified?: Enum.any?(rows, &(&1.counts.unspecified.enrolled > 0))
     }
   end
@@ -107,6 +110,18 @@ defmodule TeacherAssistant.Academics.SchoolResults do
   defp class_row(class, %{source: source, pupils: pupils}) do
     pupils = Enum.map(pupils, &Map.merge(&1, %{class_id: class.id, level: class.level}))
     %{class: class, source: source, counts: PassCounts.counts(pupils), pupils: pupils}
+  end
+
+  @doc """
+  One copy per pupil of `pupils` (`%{id, class_id, level, …}`, from every class's
+  roster): a pupil listed in two classes (moved during the period) keeps the copy of
+  the class they are enrolled in this year. `{pupils, unresolved}`, `unresolved` being
+  the levels of each pupil that could not be settled (left out of totals).
+  """
+  def unique_pupils(scope, year, pupils) do
+    groups = Enum.group_by(pupils, & &1.id)
+    duplicates = for {id, [_, _ | _]} <- groups, do: id
+    resolve_pupils(groups, canonical_classes(scope, year, duplicates))
   end
 
   defp canonical_classes(_scope, _year, []), do: %{}

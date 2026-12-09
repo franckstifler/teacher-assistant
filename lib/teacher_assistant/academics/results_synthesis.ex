@@ -16,7 +16,14 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
   require Ash.Query
 
   alias TeacherAssistant.{Accounts, Enrollment, ReportCards, Scope}
-  alias TeacherAssistant.Academics.{AcademicYear, PassCounts, SchoolTemplates, Student}
+
+  alias TeacherAssistant.Academics.{
+    AcademicYear,
+    PassCounts,
+    SchoolResults,
+    SchoolTemplates,
+    Student
+  }
 
   # Technical filières by family (confirmed by a technical school's censeur, 2026-12-09),
   # matched on the key's first token (« MACO/MENU » → MACO, « F4-BA » → F4).
@@ -41,7 +48,7 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
   """
   def layout(%Scope{} = scope, classes) do
     case Accounts.fetch_school_profile(scope) do
-      {:ok, %{results_layout: [_ | _] = saved}} ->
+      {:ok, %{results_layout: saved}} when is_list(saved) ->
         Enum.map(saved, fn section ->
           %{
             name: section.name,
@@ -56,7 +63,11 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
 
   @doc "Whether the school has saved its own groupings."
   def saved?(%Scope{} = scope),
-    do: match?({:ok, %{results_layout: [_ | _]}}, Accounts.fetch_school_profile(scope))
+    do:
+      match?(
+        {:ok, %{results_layout: list}} when is_list(list),
+        Accounts.fetch_school_profile(scope)
+      )
 
   @doc """
   The groupings when the school has saved none: technical filières by family (Section
@@ -70,11 +81,10 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
       |> Enum.sort_by(&SchoolTemplates.class_sort_key/1)
       |> Enum.map(&{class_key(&1), &1})
       |> Enum.reject(&(elem(&1, 0) == ""))
-      |> Enum.uniq_by(&elem(&1, 0))
 
     {technical, general} = Enum.split_with(keyed, fn {key, _} -> family(key) != nil end)
 
-    technical_sections(technical) ++ general_sections(general)
+    technical_sections(Enum.uniq_by(technical, &elem(&1, 0))) ++ general_sections(general)
   end
 
   @doc "The keys of `classes` no group of `layout` lists, in class order."
@@ -100,15 +110,30 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
   def sheets(%Scope{} = scope, %AcademicYear{} = year, period) do
     if ReportCards.can_publish?(scope) do
       classes = Enrollment.list_class_groups(scope, year)
-      {:ok, build_sheets(scope, classes, period, layout(scope, classes))}
+      {:ok, build_sheets(scope, year, classes, period, layout(scope, classes))}
     else
       {:error, :forbidden}
     end
   end
 
-  defp build_sheets(scope, classes, period, layout) do
+  defp build_sheets(scope, year, classes, period, layout) do
     sources = ReportCards.class_pupils(scope, classes, period)
     names = names(scope, sources)
+
+    # A pupil listed in two classes (moved during the period) counts in totals once, with
+    # the class they are enrolled in — as on « Résultats de l'établissement ».
+    {kept, _unresolved} =
+      SchoolResults.unique_pupils(
+        scope,
+        year,
+        for(
+          cg <- classes,
+          p <- Map.fetch!(sources, cg.id).pupils,
+          do: Map.merge(p, %{class_id: cg.id, level: cg.level})
+        )
+      )
+
+    counted = MapSet.new(kept, &{&1.id, &1.class_id})
 
     class_rows =
       Map.new(classes, fn cg ->
@@ -128,7 +153,7 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
       end
 
     (layout ++ others)
-    |> Enum.map(&sheet(&1, by_key, sources, class_rows))
+    |> Enum.map(&sheet(&1, by_key, {sources, counted}, class_rows))
     |> Enum.reject(&(&1.lines == []))
   end
 
@@ -164,8 +189,16 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
     subsystems = keyed |> Enum.map(fn {_, cg} -> cg.subsystem end) |> Enum.uniq()
 
     if length(subsystems) > 1 do
+      # A key both subsystems use cannot sit on one sheet: it waits under « À classer ».
+      shared =
+        keyed
+        |> Enum.group_by(&elem(&1, 0), fn {_, cg} -> cg.subsystem end)
+        |> Enum.filter(fn {_, subs} -> length(Enum.uniq(subs)) > 1 end)
+        |> MapSet.new(&elem(&1, 0))
+
       for subsystem <- [:francophone, :anglophone],
-          keys = for({key, %{subsystem: ^subsystem}} <- keyed, do: key),
+          keys =
+            for({key, %{subsystem: ^subsystem}} <- keyed, key not in shared, uniq: true, do: key),
           keys != [] do
         %{name: section_name(subsystem), groups: Enum.map(keys, &general_group/1)}
       end
@@ -173,7 +206,7 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
       [
         %{
           name: gettext("Enseignement général"),
-          groups: Enum.map(keyed, fn {key, _} -> general_group(key) end)
+          groups: keyed |> Enum.map(&elem(&1, 0)) |> Enum.uniq() |> Enum.map(&general_group/1)
         }
       ]
     end
@@ -225,19 +258,23 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
 
     %{
       name: section.name,
+      class_group: List.first(all),
       lines: lines,
       total: total(gettext("Total général"), all, sources, class_rows)
     }
   end
 
-  # A pupil in two classes of the total counts once; best and lowest are among its
-  # classes' own.
+  # Only the pupils `counted` (once each, in their class of the year); best and lowest
+  # are among its classes' own.
   defp total(label, classes, sources, class_rows) do
     rows = Enum.map(classes, &class_rows[&1.id])
 
+    {sources, counted} = sources
+
     classes
-    |> Enum.flat_map(&Map.fetch!(sources, &1.id).pupils)
-    |> Enum.uniq_by(& &1.id)
+    |> Enum.flat_map(fn cg ->
+      for p <- Map.fetch!(sources, cg.id).pupils, MapSet.member?(counted, {p.id, cg.id}), do: p
+    end)
     |> row_figures()
     |> Map.merge(%{
       label: label,

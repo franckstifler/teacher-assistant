@@ -25,7 +25,7 @@ defmodule TeacherAssistantWeb.School.SchoolResultsLiveTest do
     [term | _] = Organization.list_terms(c.head, c.year)
     trimester = Organization.period_param({:trimester, term})
     {:ok, view, _html} = live(head_conn, ~p"/school/results")
-    render_async(view)
+    render_async(view, 2_000)
 
     assert has_element?(
              view,
@@ -49,7 +49,7 @@ defmodule TeacherAssistantWeb.School.SchoolResultsLiveTest do
     assert_patch(view, ~p"/school/results?#{[period: trimester]}")
     # The previous figures stay, dimmed, while the period is computed.
     assert html =~ ~s(id="school-results-refreshing")
-    render_async(view)
+    render_async(view, 2_000)
     refute has_element?(view, "#school-results-refreshing")
 
     assert has_element?(
@@ -75,7 +75,7 @@ defmodule TeacherAssistantWeb.School.SchoolResultsLiveTest do
        %{conn: conn} do
     w = results_world()
     {:ok, view, _html} = live(school_conn(conn, w.scope), ~p"/school/results?#{[period: w.trim]}")
-    render_async(view)
+    render_async(view, 2_000)
 
     # Totals: 3 admis of 5 with an average, 7 enrolled; one pupil of unknown sex.
     total = "#school-results-total"
@@ -121,7 +121,7 @@ defmodule TeacherAssistantWeb.School.SchoolResultsLiveTest do
     w = results_world()
     conn = school_conn(conn, w.scope)
     {:ok, view, _html} = live(conn, ~p"/school/results?#{[period: w.trim]}")
-    render_async(view)
+    render_async(view, 2_000)
 
     for class <- [w.a, w.b, w.d] do
       {:ok, page, _} = live(conn, ~p"/school/classes/#{class.id}/results?#{[period: w.trim]}")
@@ -154,7 +154,7 @@ defmodule TeacherAssistantWeb.School.SchoolResultsLiveTest do
     assert {:ok, view, _html} =
              live(school_conn(conn, c.head), ~p"/school/results?#{[period: foreign]}")
 
-    render_async(view)
+    render_async(view, 2_000)
     assert has_element?(view, "#school-results-invalid-period")
     assert has_element?(view, "#school-results-period-select")
     # The prompt shows the period is not one of the choices, and cannot be chosen.

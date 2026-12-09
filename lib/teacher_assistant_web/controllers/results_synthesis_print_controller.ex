@@ -9,7 +9,7 @@ defmodule TeacherAssistantWeb.ResultsSynthesisPrintController do
 
   plug TeacherAssistantWeb.Plug.SchoolAccess
 
-  alias TeacherAssistant.{Enrollment, Organization, ReportCards, Scope}
+  alias TeacherAssistant.{Organization, ReportCards, Scope}
   alias TeacherAssistant.Academics.{Reference, ResultsSynthesis}
 
   def show(conn, params) do
@@ -23,9 +23,8 @@ defmodule TeacherAssistantWeb.ResultsSynthesisPrintController do
       |> put_layout(false)
       |> put_root_layout(false)
       |> render(:show,
-        sheets: sheets,
+        sheets: Enum.map(sheets, &Map.put(&1, :template, template(scope, &1.class_group))),
         period: period,
-        template: template(scope, year),
         year: year.name,
         printed_on: Reference.today()
       )
@@ -34,11 +33,8 @@ defmodule TeacherAssistantWeb.ResultsSynthesisPrintController do
     end
   end
 
-  # The school's official header, resolved for its first class.
-  defp template(scope, year) do
-    case Enrollment.list_class_groups(scope, year) do
-      [cg | _] -> ReportCards.template(scope, cg)
-      [] -> nil
-    end
-  end
+  # The school's official header, resolved for the sheet's first class: an anglophone
+  # section prints under its own header.
+  defp template(_scope, nil), do: nil
+  defp template(scope, cg), do: ReportCards.template(scope, cg)
 end

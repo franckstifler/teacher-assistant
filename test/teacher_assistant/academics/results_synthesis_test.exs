@@ -57,6 +57,18 @@ defmodule TeacherAssistant.Academics.ResultsSynthesisTest do
       assert Enum.map(groups, & &1.keys) == [["6ème"], ["C"], ["D"]]
     end
 
+    test "a key both subsystems use waits to be placed" do
+      classes = [
+        cg("2nde TI", "2nde", "TI"),
+        %{cg("Lower Sixth TI", "Lower Sixth", "TI") | subsystem: :anglophone},
+        %{cg("Form 1", "Form 1", nil) | subsystem: :anglophone}
+      ]
+
+      layout = ResultsSynthesis.default_layout(classes)
+      assert [%{name: "Section anglophone", groups: [%{keys: ["Form 1"]}]}] = layout
+      assert ResultsSynthesis.unassigned(layout, classes) == ["TI"]
+    end
+
     test "a bilingual school: one section per subsystem" do
       classes = [cg("6e A", "6ème", nil), %{cg("Form 1", "Form 1", nil) | subsystem: :anglophone}]
 
@@ -88,7 +100,7 @@ defmodule TeacherAssistant.Academics.ResultsSynthesisTest do
       b = class!(scope, head, year, seq, "2nde F3", "2nde", "F3", [{:m, 10}, {:m, 6}, {:f, nil}])
       e = class!(scope, head, year, seq, "ESF 1", "1ère Année", "ESF", [{:f, nil}])
 
-      %{scope: scope, year: year, seq: seq, a: a, b: b, e: e}
+      %{scope: scope, year: year, term: term, seq: seq, a: a, b: b, e: e}
     end
 
     test "per class, per group and per section", c do
@@ -140,6 +152,33 @@ defmodule TeacherAssistant.Academics.ResultsSynthesisTest do
              ) == ["ESF"]
     end
 
+    test "a pupil who moved class counts once in totals, in the class of the year", c do
+      {:ok, _} = TeacherFixtures.publish_trimester(c.scope, c.a, c.term)
+      # The ELEQ pupil with 14 moves to 2nde F3 (no mark there yet).
+      entry =
+        Enum.find(
+          Enrollment.list_roster(c.scope, c.a),
+          &(&1.student.full_name == "Élève ELEQ 1 1")
+        )
+
+      {:ok, _} = Enrollment.transfer(c.scope, entry.enrollment, c.b)
+
+      assert {:ok, [industrielle | _]} =
+               ResultsSynthesis.sheets(c.scope, c.year, {:trimester, c.term})
+
+      {:total, _, group} = List.last(industrielle.lines)
+      # 8, 10, 6 with an average; the moved pupil once, without one (as on
+      # « Résultats de l'établissement »).
+      assert %{t: 5, with_average: 3, passed: 1, rate: 33} = group
+      assert industrielle.total.t == 5
+    end
+
+    test "an emptied layout stays empty: every class prints under « Autres classes »", c do
+      {:ok, _} = Accounts.update_results_layout(c.scope, [])
+      assert ResultsSynthesis.saved?(c.scope)
+      assert {:ok, [%{name: "Autres classes"}]} = sheets(c)
+    end
+
     test "the censeur may read it and save the groups, a teacher neither", c do
       censeur = TeacherFixtures.member_scope_fixture(c.scope, %{roles: [:vice_principal]})
       teacher = TeacherFixtures.member_scope_fixture(c.scope)
@@ -149,7 +188,7 @@ defmodule TeacherAssistant.Academics.ResultsSynthesisTest do
 
       layout = [%{name: "S", groups: [%{name: "G", keys: ["ELEQ"]}]}]
       assert {:ok, _} = Accounts.update_results_layout(censeur, layout)
-      assert {:error, _} = Accounts.update_results_layout(teacher, layout)
+      assert {:error, %Ash.Error.Forbidden{}} = Accounts.update_results_layout(teacher, layout)
     end
   end
 

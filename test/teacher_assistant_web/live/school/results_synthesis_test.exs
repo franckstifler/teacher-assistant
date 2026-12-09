@@ -2,7 +2,7 @@ defmodule TeacherAssistantWeb.School.ResultsSynthesisTest do
   use TeacherAssistantWeb.ConnCase, async: true
   import Phoenix.LiveViewTest
 
-  alias TeacherAssistant.{Accounts, Assessment, MarksFixtures, Organization}
+  alias TeacherAssistant.{Accounts, Assessment, MarksFixtures, Organization, TeacherFixtures}
   alias TeacherAssistant.Academics.ResultsSynthesis
 
   setup do
@@ -99,6 +99,40 @@ defmodule TeacherAssistantWeb.School.ResultsSynthesisTest do
       |> render_change()
 
       assert has_element?(view, "#layout-unassigned", key)
+    end
+
+    test "a page left open does not overwrite a change made elsewhere", %{conn: conn} = c do
+      {:ok, stale, _} = live(school_conn(conn, c.head), ~p"/school/results/groups")
+      {:ok, fresh, _} = live(school_conn(build_conn(), c.head), ~p"/school/results/groups")
+
+      fresh
+      |> form("#layout-section-name-0-0", %{s: "0", name: "Section générale"})
+      |> render_change()
+
+      stale |> element("#layout-add-section") |> render_click()
+
+      assert {:ok, %{results_layout: [%{name: "Section générale"}]}} =
+               Accounts.fetch_school_profile(c.head)
+
+      assert render(stale) =~ "modifiés entre-temps"
+      assert has_element?(stale, "#layout-section-0 input[value='Section générale']")
+    end
+
+    test "a censeur can arrange them; unknown keys and blank names are ignored",
+         %{conn: conn} = c do
+      censeur = TeacherFixtures.member_scope_fixture(c.head, %{roles: [:vice_principal]})
+      {:ok, view, _} = live(school_conn(conn, censeur), ~p"/school/results/groups")
+      key = ResultsSynthesis.class_key(c.cg)
+
+      render_hook(view, "move", %{"key" => "NOT A CLASS", "to" => "0-0"})
+      render_hook(view, "move", %{"key" => key, "to" => "9-9"})
+
+      view
+      |> form("#layout-section-name-0-0", %{s: "0", name: "   "})
+      |> render_change()
+
+      assert {:ok, %{results_layout: nil}} = Accounts.fetch_school_profile(c.head)
+      assert has_element?(view, "#layout-section-name-0-1 input[value='Enseignement général']")
     end
 
     test "a teacher is sent away", %{conn: conn} = c do

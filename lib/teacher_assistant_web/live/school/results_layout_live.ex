@@ -14,8 +14,9 @@ defmodule TeacherAssistantWeb.School.ResultsLayoutLive do
     scope = socket.assigns.current_scope
     year = scope.current_academic_year || Organization.current_academic_year(scope)
 
-    if ReportCards.can_publish?(scope) and year do
-      classes = Enrollment.list_class_groups(scope, year)
+    if ReportCards.can_publish?(scope) do
+      # The groupings outlive the year: without one, they can still be arranged.
+      classes = if year, do: Enrollment.list_class_groups(scope, year), else: []
 
       {:ok,
        socket
@@ -23,7 +24,8 @@ defmodule TeacherAssistantWeb.School.ResultsLayoutLive do
          page_title: gettext("Regroupements de la synthèse"),
          classes: classes,
          counts: Enum.frequencies_by(classes, &ResultsSynthesis.class_key/1),
-         saved?: ResultsSynthesis.saved?(scope)
+         saved?: ResultsSynthesis.saved?(scope),
+         rev: 0
        )
        |> put_sections(ResultsSynthesis.layout(scope, classes))}
     else
@@ -32,38 +34,70 @@ defmodule TeacherAssistantWeb.School.ResultsLayoutLive do
     end
   end
 
-  def handle_event("move", %{"key" => key, "to" => to}, socket) do
-    sections = remove_key(socket.assigns.sections, key)
+  def handle_event("reset", _params, socket), do: reset(socket)
 
-    sections =
-      case target(sections, to) do
-        {s, g} -> update_group(sections, s, g, &%{&1 | keys: &1.keys ++ [key]})
-        nil -> sections
-      end
+  # Every change applies to the groupings as saved: a page left open while someone else
+  # changed them reloads instead of overwriting their work (its positions may be stale).
+  def handle_event(event, params, socket) do
+    %{current_scope: scope, classes: classes, sections: sections} = socket.assigns
 
-    {:noreply, save(socket, sections)}
+    case ResultsSynthesis.layout(scope, classes) do
+      ^sections ->
+        change(event, params, socket)
+
+      fresh ->
+        {:noreply,
+         socket
+         |> assign(saved?: ResultsSynthesis.saved?(scope), rev: socket.assigns.rev + 1)
+         |> put_sections(fresh)
+         |> put_flash(
+           :error,
+           gettext(
+             "Les regroupements ont été modifiés entre-temps. Voici la version à jour : refaites votre changement."
+           )
+         )}
+    end
   end
 
-  def handle_event("rename_section", %{"s" => s, "name" => name}, socket) do
-    with {s, ""} <- Integer.parse(s),
-         name when name != "" <- String.trim(name),
+  defp change("move", %{"key" => key, "to" => to}, socket) do
+    sections = socket.assigns.sections
+
+    with true <- known_key?(socket.assigns, key),
+         {:ok, dest} <- destination(sections, to) do
+      sections = remove_key(sections, key)
+
+      sections =
+        case dest do
+          {s, g} -> update_group(sections, s, g, &%{&1 | keys: &1.keys ++ [key]})
+          :unassigned -> sections
+        end
+
+      {:noreply, save(socket, sections)}
+    else
+      _ -> {:noreply, socket}
+    end
+  end
+
+  defp change("rename_section", %{"s" => s, "name" => name}, socket) do
+    with {s, ""} when s >= 0 <- Integer.parse(s),
+         {:ok, name} <- valid_name(name),
          %{} <- Enum.at(socket.assigns.sections, s) do
       {:noreply, save(socket, List.update_at(socket.assigns.sections, s, &%{&1 | name: name}))}
     else
-      _ -> {:noreply, socket}
+      _ -> {:noreply, refresh_names(socket)}
     end
   end
 
-  def handle_event("rename_group", %{"to" => to, "name" => name}, socket) do
+  defp change("rename_group", %{"to" => to, "name" => name}, socket) do
     with {s, g} <- target(socket.assigns.sections, to),
-         name when name != "" <- String.trim(name) do
+         {:ok, name} <- valid_name(name) do
       {:noreply, save(socket, update_group(socket.assigns.sections, s, g, &%{&1 | name: name}))}
     else
-      _ -> {:noreply, socket}
+      _ -> {:noreply, refresh_names(socket)}
     end
   end
 
-  def handle_event("add_group", %{"s" => s}, socket) do
+  defp change("add_group", %{"s" => s}, socket) do
     case Integer.parse(s) do
       {s, ""} when s >= 0 and s < length(socket.assigns.sections) ->
         group = %{name: gettext("Nouveau groupe"), keys: []}
@@ -79,13 +113,13 @@ defmodule TeacherAssistantWeb.School.ResultsLayoutLive do
     end
   end
 
-  def handle_event("add_section", _params, socket) do
+  defp change("add_section", _params, socket) do
     section = %{name: gettext("Nouvelle section"), groups: []}
     {:noreply, save(socket, socket.assigns.sections ++ [section])}
   end
 
   # Only an empty group or section goes: its keys would otherwise silently fall out.
-  def handle_event("delete_group", %{"to" => to}, socket) do
+  defp change("delete_group", %{"to" => to}, socket) do
     case target(socket.assigns.sections, to) do
       {s, g} ->
         sections = socket.assigns.sections
@@ -105,8 +139,8 @@ defmodule TeacherAssistantWeb.School.ResultsLayoutLive do
     end
   end
 
-  def handle_event("delete_section", %{"s" => s}, socket) do
-    with {s, ""} <- Integer.parse(s),
+  defp change("delete_section", %{"s" => s}, socket) do
+    with {s, ""} when s >= 0 <- Integer.parse(s),
          %{groups: []} <- Enum.at(socket.assigns.sections, s) do
       {:noreply, save(socket, List.delete_at(socket.assigns.sections, s))}
     else
@@ -114,7 +148,9 @@ defmodule TeacherAssistantWeb.School.ResultsLayoutLive do
     end
   end
 
-  def handle_event("reset", _params, socket) do
+  defp change(_event, _params, socket), do: {:noreply, socket}
+
+  defp reset(socket) do
     case Accounts.update_results_layout(socket.assigns.current_scope, nil) do
       {:ok, _} ->
         {:noreply,
@@ -140,6 +176,37 @@ defmodule TeacherAssistantWeb.School.ResultsLayoutLive do
       sections: sections,
       unassigned: ResultsSynthesis.unassigned(sections, socket.assigns.classes)
     )
+  end
+
+  @max_name 80
+
+  defp valid_name(name) when is_binary(name) do
+    case String.trim(name) do
+      "" -> :error
+      name -> if String.length(name) <= @max_name, do: {:ok, name}, else: :error
+    end
+  end
+
+  defp valid_name(_name), do: :error
+
+  # A refused name: the inputs render again with the saved names.
+  defp refresh_names(socket), do: assign(socket, :rev, socket.assigns.rev + 1)
+
+  # A key of this year's classes, or one a group already lists.
+  defp known_key?(%{counts: counts, sections: sections}, key) when is_binary(key),
+    do:
+      Map.has_key?(counts, key) or
+        Enum.any?(sections, fn s -> Enum.any?(s.groups, &(key in &1.keys)) end)
+
+  defp known_key?(_assigns, _key), do: false
+
+  defp destination(_sections, ""), do: {:ok, :unassigned}
+
+  defp destination(sections, to) do
+    case target(sections, to) do
+      nil -> :error
+      sg -> {:ok, sg}
+    end
   end
 
   # "s-g" → {s, g} when that group exists.
@@ -264,7 +331,7 @@ defmodule TeacherAssistantWeb.School.ResultsLayoutLive do
           class="overflow-hidden rounded-box border border-base-300 bg-base-100"
         >
           <form
-            id={"layout-section-name-#{s}"}
+            id={"layout-section-name-#{s}-#{@rev}"}
             phx-submit="rename_section"
             phx-change="rename_section"
             class="flex items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-3"
@@ -275,6 +342,8 @@ defmodule TeacherAssistantWeb.School.ResultsLayoutLive do
               name="name"
               value={section.name}
               phx-debounce="blur"
+              required
+              maxlength="80"
               aria-label={gettext("Nom de la section")}
               class="input input-sm grow font-semibold"
             />
@@ -283,6 +352,7 @@ defmodule TeacherAssistantWeb.School.ResultsLayoutLive do
               type="button"
               phx-click="delete_section"
               phx-value-s={s}
+              aria-label={gettext("Supprimer la section %{name}", name: section.name)}
               class="btn btn-ghost btn-sm"
             >
               {gettext("Supprimer")}
@@ -295,7 +365,7 @@ defmodule TeacherAssistantWeb.School.ResultsLayoutLive do
             class="border-b border-base-300 px-4 py-3 last:border-b-0"
           >
             <form
-              id={"layout-group-name-#{s}-#{g}"}
+              id={"layout-group-name-#{s}-#{g}-#{@rev}"}
               phx-change="rename_group"
               phx-submit="rename_group"
               class="flex items-center gap-2"
@@ -307,6 +377,8 @@ defmodule TeacherAssistantWeb.School.ResultsLayoutLive do
                 name="name"
                 value={group.name}
                 phx-debounce="blur"
+                required
+                maxlength="80"
                 aria-label={gettext("Nom du groupe")}
                 class="input input-sm grow"
               />
@@ -315,6 +387,7 @@ defmodule TeacherAssistantWeb.School.ResultsLayoutLive do
                 type="button"
                 phx-click="delete_group"
                 phx-value-to={"#{s}-#{g}"}
+                aria-label={gettext("Supprimer le groupe %{name}", name: group.name)}
                 class="btn btn-ghost btn-sm"
               >
                 {gettext("Supprimer")}
