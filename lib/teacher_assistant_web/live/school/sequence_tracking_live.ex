@@ -59,6 +59,8 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
            q: "",
            picked: MapSet.new(),
            member_ids: MemberLinks.member_ids(scope),
+           # A departed teacher's courses still show; their list cannot be opened.
+           active_ids: MapSet.new(TeacherAssistant.Accounts.list_members(scope), & &1.user_id),
            loading?: false
          )}
     end
@@ -348,7 +350,10 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
         ],
         else: []
 
-    Enum.join(notes ++ courses, " · ")
+    case notes ++ courses do
+      [] -> gettext("À compléter")
+      parts -> Enum.join(parts, " · ")
+    end
   end
 
   defp reminded_today?(reminders, %{lagging: lagging}),
@@ -649,6 +654,7 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
             competences?={@competences != nil}
             member_ids={@member_ids}
             seq_id={@seq.id}
+            active_ids={@active_ids}
           />
 
           <.subject_table
@@ -845,6 +851,7 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
   attr :competences?, :boolean, required: true
   attr :member_ids, :map, required: true
   attr :seq_id, :string, required: true
+  attr :active_ids, :any, required: true, doc: "the school's active members' user ids"
 
   defp teacher_table(assigns) do
     pickable = for t <- assigns.teachers, pickable?(t, assigns.reminders), do: t.id
@@ -934,7 +941,7 @@ defmodule TeacherAssistantWeb.School.SequenceTrackingLive do
                 {gettext("Tout est saisi ✓")}
               </span>
               <.link
-                :if={t.lagging != []}
+                :if={t.lagging != [] and MapSet.member?(@active_ids, t.id)}
                 id={"backlog-link-#{t.id}"}
                 navigate={~p"/school/reste-a-saisir?#{[seq: @seq_id, teacher: t.id]}"}
                 class="flex min-h-11 items-center gap-1 text-xs font-semibold text-warning hover:underline sm:min-h-0"

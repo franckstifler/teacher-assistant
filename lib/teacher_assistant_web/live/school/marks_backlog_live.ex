@@ -233,7 +233,7 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLive do
                 <.icon name="hero-printer" class="size-4" /> {gettext("Imprimer")}
               </a>
               <button
-                :if={not @own?}
+                :if={not @own? and MarksBacklog.remindable?(@backlog)}
                 id="backlog-remind"
                 type="button"
                 phx-click="remind"

@@ -15,7 +15,7 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
   use TeacherAssistantWeb, :live_view
 
   alias TeacherAssistant.{Organization, ReportCards, Scope}
-  alias TeacherAssistant.Academics.{EntryProgress, Lock, Reference, TeacherCourses}
+  alias TeacherAssistant.Academics.{EntryProgress, Lock, MarksBacklog, Reference, TeacherCourses}
   alias TeacherAssistantWeb.{BulletinTimeline, Dates}
 
   @filters ~w(all marks competence)
@@ -33,7 +33,7 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
          page_title: gettext("Mes cours"),
          courses: courses,
          resume: if(connected?(socket), do: resume_entry(scope, seq, today, courses)),
-         backlog: backlog(scope, seq, courses),
+         backlog: if(connected?(socket), do: backlog(scope, today)),
          seq: seq,
          today: today,
          # Each class once, even when the teacher has it in two subjects.
@@ -52,25 +52,12 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
     end
   end
 
-  # The « Reste à saisir » card's figures, from the courses' séquence progress; nil
-  # when nothing is left (or no séquence, no Notes module).
-  defp backlog(_scope, nil, _courses), do: nil
-
-  defp backlog(scope, _seq, courses) do
-    with true <- Scope.module?(scope, :notes),
-         measured = Enum.filter(courses, &(&1.students > 0)),
-         evaluated = Enum.filter(measured, &(&1.progress.assessments > 0)),
-         figures = %{
-           missing: Enum.sum_by(evaluated, &max(&1.progress.expected - &1.progress.entered, 0)),
-           courses: Enum.count(evaluated, &(&1.progress.entered < &1.progress.expected)),
-           no_assessment: length(measured) - length(evaluated),
-           competences: Enum.count(courses, &(&1.competence == :missing))
-         },
-         true <- figures.missing + figures.no_assessment + figures.competences > 0 do
-      figures
-    else
-      _ -> nil
-    end
+  # The « Reste à saisir » card: the teacher's list in the first séquence open for
+  # entry that still has something left (`MarksBacklog.first_pending/3`, the same
+  # figures as the list); nil when nothing is left or without the Notes module.
+  defp backlog(scope, today) do
+    if Scope.module?(scope, :notes) and scope.current_academic_year,
+      do: MarksBacklog.first_pending(scope, scope.current_user, today)
   end
 
   # « 58 notes manquantes dans 2 cours · 1 cours sans évaluation ».
@@ -83,7 +70,11 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
           figures.missing
         ) <>
           " " <>
-          ngettext("dans %{count} cours", "dans %{count} cours", figures.courses),
+          ngettext(
+            "dans %{count} cours",
+            "dans %{count} cours",
+            MarksBacklog.courses_short(figures)
+          ),
       figures.no_assessment > 0 &&
         ngettext(
           "%{count} cours sans évaluation",
@@ -312,12 +303,12 @@ defmodule TeacherAssistantWeb.School.CoursesLive do
         <.link
           :if={@backlog}
           id="backlog-card"
-          navigate={~p"/school/reste-a-saisir?#{[seq: @seq.id]}"}
+          navigate={~p"/school/reste-a-saisir?#{[seq: @backlog.sequence.id]}"}
           class="ta-section flex min-h-14 items-center justify-between gap-3 border-warning/40 bg-warning/5 px-4 py-3 hover:bg-warning/10"
         >
           <span class="min-w-0 space-y-1">
             <span class="block text-sm font-semibold">
-              {gettext("Reste à saisir")} · {gettext("Séquence %{n}", n: @seq.number)}
+              {gettext("Reste à saisir")} · {gettext("Séquence %{n}", n: @backlog.sequence.number)}
             </span>
             <span class="block text-xs text-base-content/75">{backlog_text(@backlog)}</span>
           </span>

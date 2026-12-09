@@ -102,6 +102,28 @@ defmodule TeacherAssistant.Academics.MarksBacklog do
     }
   end
 
+  @doc """
+  The teacher's backlog in the first séquence of the year open for entry on `today`
+  that still has something left; nil when every open séquence is done (or none is
+  open). Two séquences can be open at once: the older one, about to lock, first.
+  """
+  def first_pending(%Scope{current_academic_year: year} = scope, %User{} = teacher, today) do
+    scope
+    |> Organization.list_sequences(year)
+    |> Enum.filter(&Lock.entry_open?(&1, today))
+    |> Enum.find_value(fn seq ->
+      backlog = for_teacher(scope, year, seq, teacher)
+      if not done?(backlog), do: backlog
+    end)
+  end
+
+  @doc "How many courses have marks still to enter."
+  def courses_short(%{courses: courses}),
+    do: Enum.count(courses, fn c -> Enum.any?(c.evaluations, &(not &1.complete?)) end)
+
+  @doc "Whether « Relancer » has something to send: marks missing or a course without evaluation."
+  def remindable?(%{missing: missing, no_assessment: none}), do: missing + none > 0
+
   @doc "Whether nothing is left: every mark entered, every course evaluated and its competence written."
   def done?(%{missing: 0, no_assessment: 0, competences: 0}), do: true
   def done?(_backlog), do: false

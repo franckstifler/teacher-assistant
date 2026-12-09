@@ -152,6 +152,29 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLiveTest do
     assert has_element?(view, "#backlog-eval-#{c.devoir.id} details summary", "et 2 autres")
   end
 
+  test "a combined course: the Mes cours card and the list count alike", c do
+    {:ok, _} = Curriculum.combine_course(c.scope, [c.tc, c.tc2])
+    conn = conn_for(c.school, c.teacher)
+
+    {:ok, courses, _} = live(conn, ~p"/school/courses")
+    card = courses |> element("#backlog-card") |> render()
+    assert card =~ "1 note manquante dans 1 cours"
+    assert card =~ "1 cours sans évaluation"
+
+    {:ok, list, _} = live(conn, ~p"/school/reste-a-saisir")
+    assert has_element?(list, "#backlog-totals", "1 note manquante")
+    assert has_element?(list, "#backlog-totals", "1 cours sans évaluation")
+  end
+
+  test "a departed teacher's row on the tracking page has no list link", c do
+    {:ok, member} = Accounts.fetch_school_membership(c.scope, c.teacher)
+    {:ok, _} = Accounts.deactivate_member(c.scope, member)
+
+    {:ok, view, _} = live(c.conn, ~p"/school/sequences?#{[seq: c.seq.id]}")
+    assert has_element?(view, "#teacher-#{c.teacher.id}")
+    refute has_element?(view, "#backlog-link-#{c.teacher.id}")
+  end
+
   describe "print" do
     test "prints the asked teacher's list for the censeur", c do
       html =
