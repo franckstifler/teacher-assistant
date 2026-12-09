@@ -205,6 +205,7 @@ msgid "Très bien"
 msgstr "Very good"
 
 #: lib/teacher_assistant/report_cards.ex:641
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html.ex:10
 #: lib/teacher_assistant_web/controllers/statistics_print_html.ex:10
 #: lib/teacher_assistant_web/live/school/absence_totals_params.ex:99
 #: lib/teacher_assistant_web/live/school/absence_totals_params.ex:105
@@ -236,6 +237,7 @@ msgstr "Year"
 #: lib/teacher_assistant_web/controllers/receipt_verify_html/show.html.heex:39
 #: lib/teacher_assistant_web/controllers/receipt_verify_html/show.html.heex:51
 #: lib/teacher_assistant_web/controllers/receipt_verify_html/show.html.heex:77
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:81
 #: lib/teacher_assistant_web/controllers/timetable_print_html/general.html.heex:46
 #: lib/teacher_assistant_web/controllers/timetable_print_html/show.html.heex:60
 #: lib/teacher_assistant_web/live/school/absence_totals_live.ex:104
@@ -395,7 +397,7 @@ msgstr "students"
 msgid "Élève"
 msgstr "Student"
 
-#: lib/teacher_assistant/modules.ex:134
+#: lib/teacher_assistant/modules.ex:136
 #: lib/teacher_assistant_web/controllers/page_html.ex:191
 #: lib/teacher_assistant_web/controllers/page_html.ex:241
 #: lib/teacher_assistant_web/live/school/class_shell.ex:280
@@ -408,6 +410,7 @@ msgstr "Discipline"
 #: lib/teacher_assistant_web/controllers/class_list_print_html/roster.html.heex:89
 #: lib/teacher_assistant_web/controllers/class_list_print_html/working.html.heex:73
 #: lib/teacher_assistant_web/controllers/council_print_html/show.html.heex:77
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:82
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:74
 #: lib/teacher_assistant_web/live/school/council_live.ex:598
 #: lib/teacher_assistant_web/live/school/results_live.ex:206
@@ -424,6 +427,7 @@ msgstr "Class size"
 #: lib/teacher_assistant_web/controllers/council_print_html/show.html.heex:53
 #: lib/teacher_assistant_web/controllers/entry_report_print_html/show.html.heex:69
 #: lib/teacher_assistant_web/controllers/marks_backlog_print_html/show.html.heex:55
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:75
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:66
 #: lib/teacher_assistant_web/controllers/timetable_print_html/general.html.heex:36
 #: lib/teacher_assistant_web/controllers/timetable_print_html/show.html.heex:54
@@ -625,6 +629,8 @@ msgstr "Members"
 msgid "Membres"
 msgstr "Members"
 
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:94
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:96
 #: lib/teacher_assistant_web/live/school/evaluations_live.ex:301
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:312
 #: lib/teacher_assistant_web/live/school/rooms_live.ex:257
@@ -1104,6 +1110,7 @@ msgstr "Congratulations"
 #: lib/teacher_assistant_web/controllers/fee_paper_print_html/warnings.html.heex:41
 #: lib/teacher_assistant_web/controllers/mark_sheet_print_html/show.html.heex:42
 #: lib/teacher_assistant_web/controllers/marks_backlog_print_html/show.html.heex:47
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:54
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:46
 #: lib/teacher_assistant_web/live/school/absence_totals_live.ex:77
 #: lib/teacher_assistant_web/live/school/bulletin_live.ex:130
@@ -1172,11 +1179,13 @@ msgstr "Mark"
 msgid "Note×Coef"
 msgstr "Mark×Coef"
 
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:86
 #: lib/teacher_assistant_web/live/school/results_live.ex:193
 #, elixir-autogen, elixir-format
 msgid "Plus faible moyenne"
 msgstr "Lowest average"
 
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:85
 #: lib/teacher_assistant_web/live/school/results_live.ex:192
 #, elixir-autogen, elixir-format
 msgid "Plus forte moyenne"
@@ -1189,6 +1198,7 @@ msgstr "Honour roll"
 
 #: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:398
 #: lib/teacher_assistant_web/controllers/council_print_html/show.html.heex:79
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:84
 #: lib/teacher_assistant_web/live/school/council_live.ex:606
 #: lib/teacher_assistant_web/live/school/results_live.ex:191
 #, elixir-autogen, elixir-format
@@ -1315,7 +1325,7 @@ msgid "Cours"
 msgstr "Lesson"
 
 #: lib/teacher_assistant/accounts/school_role.ex:108
-#: lib/teacher_assistant/modules.ex:135
+#: lib/teacher_assistant/modules.ex:137
 #: lib/teacher_assistant_web/controllers/page_html.ex:190
 #: lib/teacher_assistant_web/controllers/page_html.ex:233
 #: lib/teacher_assistant_web/controllers/timetable_print_html/show.html.heex:6
@@ -1410,6 +1420,8 @@ msgstr "Saturday"
 #: lib/teacher_assistant_web/live/school/fee_settings_live.ex:701
 #: lib/teacher_assistant_web/live/school/holidays_live.ex:196
 #: lib/teacher_assistant_web/live/school/periods_live.ex:293
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:288
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:320
 #: lib/teacher_assistant_web/live/school/rooms_live.ex:238
 #: lib/teacher_assistant_web/live/school/sanctions_live.ex:433
 #: lib/teacher_assistant_web/live/school/settings_live.ex:644
@@ -1469,6 +1481,7 @@ msgstr "Absent"
 #: lib/teacher_assistant_web/live/school/discipline_live.ex:43
 #: lib/teacher_assistant_web/live/school/my_day_live.ex:140
 #: lib/teacher_assistant_web/live/school/register_live.ex:39
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:31
 #: lib/teacher_assistant_web/live/school/roll_call_history_live.ex:30
 #: lib/teacher_assistant_web/live/school/roll_sheet_live.ex:29
 #: lib/teacher_assistant_web/live/school/school_results_live.ex:29
@@ -1780,6 +1793,7 @@ msgstr "Delete this tranche?"
 #: lib/teacher_assistant_web/controllers/receipt_print_html/show.html.heex:69
 #: lib/teacher_assistant_web/live/school/fee_settings_live.ex:584
 #: lib/teacher_assistant_web/live/school/fees_live.ex:649
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:304
 #, elixir-autogen, elixir-format
 msgid "Total"
 msgstr "Total"
@@ -2319,6 +2333,7 @@ msgstr "These classes are now taught together."
 #: lib/teacher_assistant_web/live/school/fee_settings_live.ex:595
 #: lib/teacher_assistant_web/live/school/lesson_components.ex:51
 #: lib/teacher_assistant_web/live/school/my_timetable_live.ex:134
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:193
 #: lib/teacher_assistant_web/live/school/timetable_editor_live.ex:594
 #: lib/teacher_assistant_web/live/teacher/marks_live.ex:2215
 #, elixir-autogen, elixir-format
@@ -2635,6 +2650,7 @@ msgstr "Summary"
 #: lib/teacher_assistant_web/controllers/entry_report_print_html/show.html.heex:67
 #: lib/teacher_assistant_web/controllers/mark_sheet_print_html.ex:16
 #: lib/teacher_assistant_web/controllers/marks_backlog_print_html/show.html.heex:52
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html.ex:8
 #: lib/teacher_assistant_web/controllers/statistics_print_html.ex:8
 #: lib/teacher_assistant_web/live/school/absence_totals_params.ex:97
 #: lib/teacher_assistant_web/live/school/absence_totals_params.ex:103
@@ -2680,6 +2696,7 @@ msgstr "Town / borough"
 #: lib/teacher_assistant/report_cards.ex:638
 #: lib/teacher_assistant_web/controllers/bulletin_verify_html.ex:9
 #: lib/teacher_assistant_web/controllers/council_print_controller.ex:81
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html.ex:9
 #: lib/teacher_assistant_web/controllers/statistics_print_html.ex:9
 #: lib/teacher_assistant_web/live/school/absence_totals_params.ex:98
 #: lib/teacher_assistant_web/live/school/absence_totals_params.ex:104
@@ -3015,6 +3032,7 @@ msgid "Enregistrer les coefficients"
 msgstr "Save coefficients"
 
 #: lib/teacher_assistant_web/live/school/coefficients_live.ex:86
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:345
 #, elixir-autogen, elixir-format
 msgid "Groupe"
 msgstr "Group"
@@ -6669,6 +6687,7 @@ msgstr "No other class at this level."
 msgid "Aucune classe ne correspond à ce filtre."
 msgstr "No class matches this filter."
 
+#: lib/teacher_assistant/academics/results_synthesis.ex:127
 #: lib/teacher_assistant_web/components/ui_components.ex:493
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:779
 #: lib/teacher_assistant_web/live/school/classes_live.ex:719
@@ -7195,6 +7214,7 @@ msgid "Erreur"
 msgstr "Error"
 
 #: lib/teacher_assistant_web/controllers/class_list_print_html/working.html.heex:73
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:91
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:76
 #: lib/teacher_assistant_web/live/school/enroll_import_live.ex:291
 #: lib/teacher_assistant_web/live/teacher/statistics_live.ex:244
@@ -7208,6 +7228,7 @@ msgid "Format attendu · une ligne par élève"
 msgstr "Expected format · one line per student"
 
 #: lib/teacher_assistant_web/controllers/class_list_print_html/working.html.heex:73
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:90
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:75
 #: lib/teacher_assistant_web/live/school/enroll_import_live.ex:290
 #: lib/teacher_assistant_web/live/teacher/statistics_live.ex:243
@@ -9147,6 +9168,8 @@ msgstr "Member updated."
 msgid "Mercredi après-midi libre"
 msgstr "Wednesday afternoon off"
 
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:93
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:95
 #: lib/teacher_assistant_web/live/school/council_live.ex:481
 #, elixir-autogen, elixir-format
 msgid "Moy."
@@ -9167,7 +9190,7 @@ msgstr "Averages"
 msgid "Nom du type"
 msgstr "Type name"
 
-#: lib/teacher_assistant/modules.ex:132
+#: lib/teacher_assistant/modules.ex:134
 #: lib/teacher_assistant_web/live/school/settings_live.ex:852
 #, elixir-autogen, elixir-format
 msgid "Notes et bulletins"
@@ -9606,7 +9629,7 @@ msgstr "Accounts by phone"
 msgid "Faut-il un ordinateur ?"
 msgstr "Do we need a computer?"
 
-#: lib/teacher_assistant/modules.ex:136
+#: lib/teacher_assistant/modules.ex:138
 #: lib/teacher_assistant_web/live/school/settings_live.ex:932
 #, elixir-autogen, elixir-format
 msgid "Frais de scolarité"
@@ -9695,7 +9718,7 @@ msgstr "Access"
 msgid "Administration"
 msgstr "Administration"
 
-#: lib/teacher_assistant/modules.ex:133
+#: lib/teacher_assistant/modules.ex:135
 #: lib/teacher_assistant_web/controllers/page_html.ex:201
 #, elixir-autogen, elixir-format
 msgid "Appel et absences"
@@ -9772,7 +9795,7 @@ msgstr "Name or town"
 msgid "Nom, téléphone ou e-mail"
 msgstr "Name, phone or email"
 
-#: lib/teacher_assistant/modules.ex:137
+#: lib/teacher_assistant/modules.ex:139
 #, elixir-autogen, elixir-format
 msgid "Photos et cartes"
 msgstr "Photos and ID cards"
@@ -11092,6 +11115,7 @@ msgid "Le Directeur"
 msgstr "The Principal"
 
 #: lib/teacher_assistant/accounts/head_title.ex:15
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:127
 #, elixir-autogen, elixir-format
 msgid "Le Proviseur"
 msgstr "The Principal"
@@ -11649,7 +11673,7 @@ msgid "Appel sur la feuille, à saisir"
 msgstr "Roll call on paper, to type in"
 
 #: lib/teacher_assistant_web/live/school/school_life_settings_live.ex:337
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:236
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:255
 #, elixir-autogen, elixir-format
 msgid "Aucune classe"
 msgstr "No class"
@@ -15720,6 +15744,7 @@ msgstr "Print the record of marks"
 #: lib/teacher_assistant_web/controllers/entry_report_print_html/show.html.heex:144
 #: lib/teacher_assistant_web/controllers/mark_sheet_print_html/show.html.heex:112
 #: lib/teacher_assistant_web/controllers/marks_backlog_print_html/show.html.heex:110
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:131
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:110
 #, elixir-autogen, elixir-format
 msgid "Imprimé le %{date}"
@@ -17284,7 +17309,7 @@ msgstr "Active assessments"
 msgid "Évaluations archivées"
 msgstr "Archived assessments"
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:274
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:293
 #, elixir-autogen, elixir-format
 msgid "%{published}/%{total} classes avec bulletins publiés"
 msgstr "%{published}/%{total} classes with published report cards"
@@ -17295,12 +17320,12 @@ msgstr "%{published}/%{total} classes with published report cards"
 msgid "%{rate} %"
 msgstr "%{rate}%"
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:237
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:256
 #, elixir-autogen, elixir-format
 msgid "Ajoutez des classes à l’année scolaire pour afficher les résultats."
 msgstr "Add classes to the academic year to view results."
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:208
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:227
 #, elixir-autogen, elixir-format
 msgid "Aucun calendrier scolaire"
 msgstr "No academic calendar"
@@ -17310,7 +17335,7 @@ msgstr "No academic calendar"
 msgid "Bulletins publiés"
 msgstr "Published report cards"
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:220
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:239
 #, elixir-autogen, elixir-format
 msgid "Cette période est indisponible. Choisissez une période de l’année en cours."
 msgstr "This period is unavailable. Choose a period in the current academic year."
@@ -17320,7 +17345,7 @@ msgstr "This period is unavailable. Choose a period in the current academic year
 msgid "Choisir une période"
 msgstr "Choose a period"
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:209
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:228
 #, elixir-autogen, elixir-format
 msgid "Configurez les séquences de l’année pour afficher les résultats."
 msgstr "Set up the year's sequences to view results."
@@ -17330,28 +17355,29 @@ msgstr "Set up the year's sequences to view results."
 msgid "Ensemble"
 msgstr "All pupils"
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:306
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:325
 #, elixir-autogen, elixir-format
 msgid "La réussite correspond à une moyenne générale d’au moins 10/20 parmi les élèves avec une moyenne."
 msgstr "The pass rate counts pupils who scored at least 10/20 among those with a general average."
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:316
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:335
 #, elixir-autogen, elixir-format
 msgid "Les élèves qui figurent dans plusieurs classes sont rattachés à leur inscription de l’année pour les totaux."
 msgstr "Pupils listed in multiple classes are counted in the class recorded on this year's enrolment."
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:329
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:348
 #, elixir-autogen, elixir-format
 msgid "L’inscription d’un élève figurant dans plusieurs classes reste à vérifier. Les totaux excluent cet élève et les taux concernés sont masqués."
 msgid_plural "Les inscriptions de %{count} élèves figurant dans plusieurs classes restent à vérifier. Les totaux excluent ces élèves et les taux concernés sont masqués."
 msgstr[0] "The enrolment of one pupil listed in multiple classes needs to be checked. Totals exclude this pupil and the affected rates are hidden."
 msgstr[1] "The enrolments of %{count} pupils listed in multiple classes need to be checked. Totals exclude these pupils and the affected rates are hidden."
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:356
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:375
 #, elixir-autogen, elixir-format
 msgid "Niveau ou classe"
 msgstr "Level or class"
 
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:220
 #: lib/teacher_assistant_web/live/school/school_results_live.ex:17
 #: lib/teacher_assistant_web/spaces.ex:459
 #, elixir-autogen, elixir-format
@@ -17363,7 +17389,7 @@ msgstr "School results"
 msgid "Résultats en direct"
 msgstr "Live results"
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:340
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:359
 #, elixir-autogen, elixir-format
 msgid "Résultats par niveau et classe"
 msgstr "Results by level and class"
@@ -17373,12 +17399,12 @@ msgstr "Results by level and class"
 msgid "Sexe non renseigné"
 msgstr "Sex unspecified"
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:357
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:376
 #, elixir-autogen, elixir-format
 msgid "Source"
 msgstr "Source"
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:267
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:286
 #, elixir-autogen, elixir-format
 msgid "Taux de réussite de l’établissement"
 msgstr "School pass rate"
@@ -17485,17 +17511,17 @@ msgstr "Assessment unavailable: choose an assessment of the sequence."
 msgid "Évaluation non créée : la séquence affichée a changé. Vérifiez puis recommencez."
 msgstr "Assessment not created: the sequence on screen has changed. Check, then try again."
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:248
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:267
 #, elixir-autogen, elixir-format
 msgid "Calcul des résultats de la période…"
 msgstr "Computing the period’s results…"
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:343
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:362
 #, elixir-autogen, elixir-format
 msgid "Chaque case : admis / avec moyenne · taux de réussite, puis inscrits."
 msgstr "Each cell: passed / with an average · success rate, then enrolled."
 
-#: lib/teacher_assistant_web/live/school/school_results_live.ex:230
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:249
 #, elixir-autogen, elixir-format
 msgid "Le calcul des résultats n’a pas abouti. Choisissez à nouveau la période."
 msgstr "The results could not be computed. Choose the period again."
@@ -18038,3 +18064,215 @@ msgid "%{count} cours complet ✓"
 msgid_plural "%{count} cours complets ✓"
 msgstr[0] "%{count} course complete ✓"
 msgstr[1] "%{count} courses complete ✓"
+
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:61
+#, elixir-autogen, elixir-format
+msgid "Aucune classe cette année."
+msgstr "No classes this year."
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:324
+#, elixir-autogen, elixir-format
+msgid "Aucune série ou filière : choisissez ce groupe dans la liste d’une classe."
+msgstr "No series or field yet: pick this group in a class's list."
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:127
+#, elixir-autogen, elixir-format
+msgid "Autres classes"
+msgstr "Other classes"
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:246
+#, elixir-autogen, elixir-format
+msgid "Ces classes s’impriment sous « Autres classes » tant qu’elles n’ont pas de groupe."
+msgstr "These classes print under “Other classes” until they have a group."
+
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:117
+#, elixir-autogen, elixir-format
+msgid "Conclusion :"
+msgstr "Conclusion:"
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:127
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:134
+#, elixir-autogen, elixir-format
+msgid "Enregistrement impossible."
+msgstr "Could not save."
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:175
+#, elixir-autogen, elixir-format
+msgid "Enseignement général"
+msgstr "General education"
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:199
+#, elixir-autogen, elixir-format
+msgid "Groupe de %{key}"
+msgstr "Group of %{key}"
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:190
+#, elixir-autogen, elixir-format
+msgid "Génie civil"
+msgstr "Civil engineering"
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:191
+#, elixir-autogen, elixir-format
+msgid "Génie mécanique"
+msgstr "Mechanical engineering"
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:189
+#, elixir-autogen, elixir-format
+msgid "Génie électrique"
+msgstr "Electrical engineering"
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:192
+#, elixir-autogen, elixir-format
+msgid "Habillement"
+msgstr "Clothing"
+
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:123
+#, elixir-autogen, elixir-format
+msgid "Le Responsable de la pédagogie"
+msgstr "Head of teaching"
+
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:87
+#, elixir-autogen, elixir-format
+msgid "Moy. générale"
+msgstr "Overall avg."
+
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:83
+#, elixir-autogen, elixir-format
+msgid "Moy. ≥ 10"
+msgstr "Avg. ≥ 10"
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:278
+#, elixir-autogen, elixir-format
+msgid "Nom de la section"
+msgstr "Section name"
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:310
+#, elixir-autogen, elixir-format
+msgid "Nom du groupe"
+msgstr "Group name"
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:69
+#, elixir-autogen, elixir-format
+msgid "Nouveau groupe"
+msgstr "New group"
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:83
+#, elixir-autogen, elixir-format
+msgid "Nouvelle section"
+msgstr "New section"
+
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:218
+#, elixir-autogen, elixir-format
+msgid "Regroupements"
+msgstr "Groupings"
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:23
+#, elixir-autogen, elixir-format
+msgid "Regroupements de la synthèse"
+msgstr "Summary groupings"
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:234
+#, elixir-autogen, elixir-format
+msgid "Regroupements proposés d’après les séries et filières. Ils sont enregistrés dès votre première modification."
+msgstr "Groupings suggested from the series and fields. They are saved as soon as you change anything."
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:124
+#, elixir-autogen, elixir-format
+msgid "Regroupements proposés rétablis."
+msgstr "Suggested groupings restored."
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:364
+#, elixir-autogen, elixir-format
+msgid "Revenir aux regroupements proposés"
+msgstr "Back to the suggested groupings"
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:360
+#, elixir-autogen, elixir-format
+msgid "Revenir aux regroupements proposés ? Vos changements seront perdus."
+msgstr "Go back to the suggested groupings? Your changes will be lost."
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:352
+#, elixir-autogen, elixir-format
+msgid "Section"
+msgstr "Section"
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:184
+#, elixir-autogen, elixir-format
+msgid "Section Industrielle"
+msgstr "Industrial section"
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:185
+#, elixir-autogen, elixir-format
+msgid "Section STT"
+msgstr "STT section"
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:187
+#, elixir-autogen, elixir-format
+msgid "Section anglophone"
+msgstr "Anglophone section"
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:186
+#, elixir-autogen, elixir-format
+msgid "Section francophone"
+msgstr "Francophone section"
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:194
+#, elixir-autogen, elixir-format
+msgid "Social"
+msgstr "Social"
+
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:6
+#, elixir-autogen, elixir-format
+msgid "Synthèse des taux de réussite"
+msgstr "Pass-rate summary"
+
+#: lib/teacher_assistant_web/live/school/school_results_live.ex:211
+#, elixir-autogen, elixir-format
+msgid "Synthèse par section"
+msgstr "Summary by section"
+
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:72
+#, elixir-autogen, elixir-format
+msgid "Synthèse statistique des taux de réussite"
+msgstr "Statistical summary of pass rates"
+
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:92
+#, elixir-autogen, elixir-format
+msgid "T"
+msgstr "T"
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:193
+#, elixir-autogen, elixir-format
+msgid "Tertiaire"
+msgstr "Tertiary"
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:219
+#, elixir-autogen, elixir-format
+msgid "Total %{group}"
+msgstr "Total %{group}"
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:229
+#, elixir-autogen, elixir-format
+msgid "Total général"
+msgstr "Grand total"
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:226
+#, elixir-autogen, elixir-format
+msgid "Une feuille par section, une ligne « Total » par groupe. Gardés d’une année à l’autre."
+msgstr "One sheet per section, one “Total” line per group. Kept from one year to the next."
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:194
+#, elixir-autogen, elixir-format
+msgid "aucune classe cette année"
+msgstr "no classes this year"
+
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:202
+#: lib/teacher_assistant_web/live/school/results_layout_live.ex:244
+#, elixir-autogen, elixir-format
+msgid "À classer"
+msgstr "To be grouped"
+
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:56
+#, elixir-autogen, elixir-format
+msgid "Écrivez la conclusion de chaque feuille dans son cadre avant d'imprimer."
+msgstr "Type each sheet's conclusion in its box before printing."

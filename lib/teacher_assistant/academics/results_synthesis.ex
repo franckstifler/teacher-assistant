@@ -1,0 +1,316 @@
+defmodule TeacherAssistant.Academics.ResultsSynthesis do
+  @moduledoc """
+  « Synthèse statistique des taux de réussite » (2026-12-09): the paper form a school
+  hands the delegation, one sheet per section. Per class, then per group of classes
+  (« Total Génie électrique ») and for the section (« Total général »): effectif G/F/T,
+  pupils at 10 or more, success rate, best and lowest average with the pupil's name,
+  general average.
+
+  The pupils and averages are those of « Résultats de l'établissement »
+  (`ReportCards.class_pupils/4`, `PassCounts`). The groupings are the school's
+  (`SchoolProfile.results_layout`), else `default_layout/1`: a class belongs to the group
+  listing its key — its série or filière, else its level (`class_key/1`).
+  """
+  use Gettext, backend: TeacherAssistantWeb.Gettext
+
+  require Ash.Query
+
+  alias TeacherAssistant.{Accounts, Enrollment, ReportCards, Scope}
+  alias TeacherAssistant.Academics.{AcademicYear, PassCounts, SchoolTemplates, Student}
+
+  # Technical filières by family (confirmed by a technical school's censeur, 2026-12-09),
+  # matched on the key's first token (« MACO/MENU » → MACO, « F4-BA » → F4).
+  @families [
+    {:industrielle, :electrique, ~w(ELEQ F3 F2 ELEC ELT)},
+    {:industrielle, :civil, ~w(MACO MENU F4 IB AMEB BOIS EB BA TP)},
+    {:industrielle, :mecanique, ~w(MEAU MEFA F1 MA MECA MEMA)},
+    {:industrielle, :habillement, ~w(COME IH IHA)},
+    {:stt, :tertiaire,
+     ~w(ACA ACC AC SES ESCOM CG GESTION G1 G2 G3 COMPTA TCCOM SECRETARIAT STT CF)},
+    {:stt, :social, ~w(ESF)}
+  ]
+
+  @doc "A class's key in a grouping: its série or filière, else its level."
+  def class_key(%{serie: serie}) when is_binary(serie) and serie != "", do: String.trim(serie)
+  def class_key(%{level: level}) when is_binary(level), do: String.trim(level)
+  def class_key(_class), do: ""
+
+  @doc """
+  The school's groupings: the saved ones, else `default_layout/1` of `classes`.
+  `[%{name, groups: [%{name, keys}]}]`.
+  """
+  def layout(%Scope{} = scope, classes) do
+    case Accounts.fetch_school_profile(scope) do
+      {:ok, %{results_layout: [_ | _] = saved}} ->
+        Enum.map(saved, fn section ->
+          %{
+            name: section.name,
+            groups: Enum.map(section.groups, &%{name: &1.name, keys: &1.keys})
+          }
+        end)
+
+      _ ->
+        default_layout(classes)
+    end
+  end
+
+  @doc "Whether the school has saved its own groupings."
+  def saved?(%Scope{} = scope),
+    do: match?({:ok, %{results_layout: [_ | _]}}, Accounts.fetch_school_profile(scope))
+
+  @doc """
+  The groupings when the school has saved none: technical filières by family (Section
+  Industrielle, Section STT), every other class under « Enseignement général » — or one
+  section per subsystem in a bilingual school — one group per level in the first cycle
+  and per série in the second.
+  """
+  def default_layout(classes) do
+    keyed =
+      classes
+      |> Enum.sort_by(&SchoolTemplates.class_sort_key/1)
+      |> Enum.map(&{class_key(&1), &1})
+      |> Enum.reject(&(elem(&1, 0) == ""))
+      |> Enum.uniq_by(&elem(&1, 0))
+
+    {technical, general} = Enum.split_with(keyed, fn {key, _} -> family(key) != nil end)
+
+    technical_sections(technical) ++ general_sections(general)
+  end
+
+  @doc "The keys of `classes` no group of `layout` lists, in class order."
+  def unassigned(layout, classes) do
+    known = MapSet.new(for s <- layout, g <- s.groups, k <- g.keys, do: k)
+
+    classes
+    |> Enum.sort_by(&SchoolTemplates.class_sort_key/1)
+    |> Enum.map(&class_key/1)
+    |> Enum.uniq()
+    |> Enum.reject(&(&1 == "" or MapSet.member?(known, &1)))
+  end
+
+  @doc """
+  The sheets for `period` (`{:ok, sheets}`, or `{:error, :forbidden}` for whoever may
+  not open « Résultats de l'établissement »), one per section of the school's layout
+  with classes this year (then
+  « Autres classes » for keys no group lists): `[%{name, lines, total}]`, `lines` being
+  `{:class, row}` and `{:total, group_name, row}` (none for a group of one class) in print order, `total` the section's.
+  A row is `%{label, g, f, t, with_average, passed, rate, best, lowest, mean}`;
+  `best` / `lowest` are `%{average, name}` or nil, `rate` whole percent or nil.
+  """
+  def sheets(%Scope{} = scope, %AcademicYear{} = year, period) do
+    if ReportCards.can_publish?(scope) do
+      classes = Enrollment.list_class_groups(scope, year)
+      {:ok, build_sheets(scope, classes, period, layout(scope, classes))}
+    else
+      {:error, :forbidden}
+    end
+  end
+
+  defp build_sheets(scope, classes, period, layout) do
+    sources = ReportCards.class_pupils(scope, classes, period)
+    names = names(scope, sources)
+
+    class_rows =
+      Map.new(classes, fn cg ->
+        {cg.id, row(cg.label, Map.fetch!(sources, cg.id).pupils, names)}
+      end)
+
+    by_key =
+      classes |> Enum.sort_by(&SchoolTemplates.class_sort_key/1) |> Enum.group_by(&class_key/1)
+
+    others =
+      case unassigned(layout, classes) do
+        [] ->
+          []
+
+        keys ->
+          [%{name: gettext("Autres classes"), groups: [%{name: gettext("Autres"), keys: keys}]}]
+      end
+
+    (layout ++ others)
+    |> Enum.map(&sheet(&1, by_key, sources, class_rows))
+    |> Enum.reject(&(&1.lines == []))
+  end
+
+  # --- Default layout ---------------------------------------------------------------
+
+  defp family(key) do
+    token =
+      key |> String.upcase() |> String.split(["/", "-", " ", "_"], trim: true) |> List.first()
+
+    Enum.find(@families, fn {_section, _family, tokens} -> token in tokens end)
+  end
+
+  defp technical_sections([]), do: []
+
+  defp technical_sections(keyed) do
+    by_family = Enum.group_by(keyed, fn {key, _} -> elem(family(key), 1) end, &elem(&1, 0))
+
+    for section <- [:industrielle, :stt],
+        groups =
+          for(
+            {^section, fam, _} <- @families,
+            keys = Map.get(by_family, fam, []),
+            keys != [],
+            do: %{name: family_name(fam), keys: keys}
+          ),
+        groups != [],
+        do: %{name: section_name(section), groups: groups}
+  end
+
+  defp general_sections([]), do: []
+
+  defp general_sections(keyed) do
+    subsystems = keyed |> Enum.map(fn {_, cg} -> cg.subsystem end) |> Enum.uniq()
+
+    if length(subsystems) > 1 do
+      for subsystem <- [:francophone, :anglophone],
+          keys = for({key, %{subsystem: ^subsystem}} <- keyed, do: key),
+          keys != [] do
+        %{name: section_name(subsystem), groups: Enum.map(keys, &general_group/1)}
+      end
+    else
+      [
+        %{
+          name: gettext("Enseignement général"),
+          groups: Enum.map(keyed, fn {key, _} -> general_group(key) end)
+        }
+      ]
+    end
+  end
+
+  defp general_group(key), do: %{name: key, keys: [key]}
+
+  defp section_name(:industrielle), do: gettext("Section Industrielle")
+  defp section_name(:stt), do: gettext("Section STT")
+  defp section_name(:francophone), do: gettext("Section francophone")
+  defp section_name(:anglophone), do: gettext("Section anglophone")
+
+  defp family_name(:electrique), do: gettext("Génie électrique")
+  defp family_name(:civil), do: gettext("Génie civil")
+  defp family_name(:mecanique), do: gettext("Génie mécanique")
+  defp family_name(:habillement), do: gettext("Habillement")
+  defp family_name(:tertiaire), do: gettext("Tertiaire")
+  defp family_name(:social), do: gettext("Social")
+
+  # --- Figures ----------------------------------------------------------------------
+
+  defp sheet(section, by_key, sources, class_rows) do
+    groups =
+      for group <- section.groups,
+          classes = Enum.flat_map(group.keys, &Map.get(by_key, &1, [])),
+          classes != [] do
+        {group.name, classes}
+      end
+
+    # A group of one class prints no « Total » line: it would repeat the class's.
+    lines =
+      Enum.flat_map(groups, fn {name, classes} ->
+        rows = Enum.map(classes, &{:class, class_rows[&1.id]})
+
+        case classes do
+          [_] ->
+            rows
+
+          _ ->
+            rows ++
+              [
+                {:total, name,
+                 total(gettext("Total %{group}", group: name), classes, sources, class_rows)}
+              ]
+        end
+      end)
+
+    all = Enum.flat_map(groups, &elem(&1, 1))
+
+    %{
+      name: section.name,
+      lines: lines,
+      total: total(gettext("Total général"), all, sources, class_rows)
+    }
+  end
+
+  # A pupil in two classes of the total counts once; best and lowest are among its
+  # classes' own.
+  defp total(label, classes, sources, class_rows) do
+    rows = Enum.map(classes, &class_rows[&1.id])
+
+    classes
+    |> Enum.flat_map(&Map.fetch!(sources, &1.id).pupils)
+    |> Enum.uniq_by(& &1.id)
+    |> row_figures()
+    |> Map.merge(%{
+      label: label,
+      best: rows |> Enum.map(& &1.best) |> Enum.reject(&is_nil/1) |> max_by_average(),
+      lowest: rows |> Enum.map(& &1.lowest) |> Enum.reject(&is_nil/1) |> min_by_average()
+    })
+  end
+
+  defp max_by_average([]), do: nil
+  defp max_by_average(list), do: Enum.max_by(list, & &1.average, Decimal)
+  defp min_by_average([]), do: nil
+  defp min_by_average(list), do: Enum.min_by(list, & &1.average, Decimal)
+
+  defp row(label, pupils, names) do
+    graded = Enum.reject(pupils, &is_nil(&1.average))
+
+    pupils
+    |> row_figures()
+    |> Map.merge(%{
+      label: label,
+      best: extreme(graded, &Enum.max_by/3, names),
+      lowest: extreme(graded, &Enum.min_by/3, names)
+    })
+  end
+
+  defp row_figures(pupils) do
+    %{all: all, f: f, m: m} = PassCounts.counts(pupils)
+    averages = for %{average: %Decimal{} = a} <- pupils, do: a
+
+    %{
+      g: m.enrolled,
+      f: f.enrolled,
+      t: all.enrolled,
+      with_average: all.with_average,
+      passed: all.passed,
+      rate: PassCounts.percent(all),
+      mean: mean(averages)
+    }
+  end
+
+  defp extreme([], _pick, _names), do: nil
+
+  defp extreme(graded, pick, names) do
+    pupil = pick.(graded, & &1.average, Decimal)
+    %{average: pupil.average, name: Map.get(names, pupil.id, "")}
+  end
+
+  defp mean([]), do: nil
+
+  defp mean(averages),
+    do:
+      averages |> Enum.reduce(&Decimal.add/2) |> Decimal.div(length(averages)) |> Decimal.round(2)
+
+  # The names of every class's best and lowest pupil, in one read.
+  defp names(scope, sources) do
+    ids =
+      for %{pupils: pupils} <- Map.values(sources),
+          graded = Enum.reject(pupils, &is_nil(&1.average)),
+          graded != [],
+          pick <- [&Enum.max_by/3, &Enum.min_by/3],
+          uniq: true,
+          do: pick.(graded, & &1.average, Decimal).id
+
+    case ids do
+      [] ->
+        %{}
+
+      ids ->
+        Student
+        |> Ash.Query.filter(id in ^ids)
+        |> Ash.Query.select([:id, :full_name])
+        |> Ash.read!(scope: scope)
+        |> Map.new(&{&1.id, &1.full_name})
+    end
+  end
+end

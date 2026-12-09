@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang={Gettext.get_locale(TeacherAssistantWeb.Gettext)}>
+  <head>
+    <meta charset="utf-8" />
+    <TeacherAssistantWeb.PrintComponents.setup paper={:a4} />
+    <title>{gettext("Synthèse des taux de réussite")} — {period_label(@period)}</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        font-family: "IBM Plex Sans", Arial, Helvetica, sans-serif;
+        color: #111; background: #fff; margin: 0; padding: 12px;
+        font-size: 9pt; line-height: 1.3;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      @page { size: A4 portrait; margin: 9mm 10mm; }
+      @media print {
+        body { padding: 0; }
+        .print-actions, .hint { display: none; }
+        .conclusion .box:empty { border-style: solid; }
+      }
+      .print-actions { display: flex; gap: 10px; align-items: center; font-family: system-ui, sans-serif; font-size: 14px; margin-bottom: 8px; }
+      .hint { color: #555; }
+      .sheet + .sheet { break-before: page; }
+      .header { display: grid; grid-template-columns: 1fr 36mm 1fr; gap: 2mm; text-align: center; font-size: 0.86em; }
+      .header .col div:first-child { font-weight: bold; text-transform: uppercase; }
+      .header .col div:nth-child(2) { font-style: italic; }
+      .header .col div:nth-child(n+3) { text-transform: uppercase; }
+      .header .mid img { max-height: 16mm; max-width: 30mm; }
+      .header .code { font-weight: 700; margin-top: 1mm; letter-spacing: .02em; }
+      .school { display: grid; grid-template-columns: 1fr 36mm 1fr; gap: 2mm; text-align: center; margin-top: 1mm; font-size: 0.9em; }
+      .school .name { font-size: 1.15em; font-weight: bold; text-transform: uppercase; }
+      .flag { height: 0.9mm; margin: 1.2mm 0 0;
+              background: linear-gradient(90deg, #007a5e 33.3%, #ce1126 33.3% 66.6%, #fcd116 66.6%); }
+      h1 { text-align: center; font-size: 1.15em; letter-spacing: .03em; margin: 3mm 0 1mm; text-transform: uppercase; }
+      .meta { text-align: center; margin: 0 0 3mm; }
+      table { width: 100%; border-collapse: collapse; }
+      thead { display: table-header-group; }
+      th, td { border: 0.2mm solid #444; padding: 0.8mm 1.2mm; text-align: center; }
+      th { background: #eee; font-size: 0.88em; }
+      td.l { text-align: left; }
+      tr { break-inside: avoid; }
+      tr.total td { font-weight: bold; background: #f1f1f1; }
+      tr.grand td { font-weight: bold; background: #ddd; }
+      .conclusion { margin-top: 4mm; }
+      .conclusion .box { min-height: 16mm; border: 0.2mm dashed #888; padding: 1.5mm 2mm; white-space: pre-wrap; }
+      .foot { display: flex; justify-content: space-between; gap: 6mm; margin-top: 5mm; }
+      .sign { text-align: center; min-width: 60mm; }
+      .sign .space { height: 18mm; }
+      .printed { font-size: 0.85em; color: #444; margin-top: 2mm; }
+    </style>
+  </head>
+  <body>
+    <div class="print-actions">
+      <button type="button" data-print>{gettext("Imprimer")}</button>
+      <span class="hint">
+        {gettext("Écrivez la conclusion de chaque feuille dans son cadre avant d'imprimer.")}
+      </span>
+    </div>
+
+    <p :if={@sheets == []} id="synthesis-empty">
+      {gettext("Aucune classe cette année.")}
+    </p>
+
+    <section
+      :for={{sheet, i} <- Enum.with_index(@sheets)}
+      class="sheet"
+      id={"synthesis-sheet-#{i}"}
+    >
+      <.official_header :if={@template} header={@template.header} logo?={@template.header.logo?} />
+
+      <h1>
+        {gettext("Synthèse statistique des taux de réussite")} — {sheet.name}
+      </h1>
+      <p class="meta">
+        {period_label(@period)} — {gettext("Année scolaire")} {@year}
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2">{gettext("Classe")}</th>
+            <th colspan="3">{gettext("Effectif")}</th>
+            <th rowspan="2">{gettext("Moy. ≥ 10")}</th>
+            <th rowspan="2">{gettext("Taux de réussite")}</th>
+            <th colspan="2">{gettext("Plus forte moyenne")}</th>
+            <th colspan="2">{gettext("Plus faible moyenne")}</th>
+            <th rowspan="2">{gettext("Moy. générale")}</th>
+          </tr>
+          <tr>
+            <th>{gettext("G")}</th>
+            <th>{gettext("F")}</th>
+            <th>{gettext("T")}</th>
+            <th>{gettext("Moy.")}</th>
+            <th>{gettext("Nom")}</th>
+            <th>{gettext("Moy.")}</th>
+            <th>{gettext("Nom")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr :for={{kind, row} <- rows(sheet)} class={kind}>
+            <td class="l">{row.label}</td>
+            <td>{row.g}</td>
+            <td>{row.f}</td>
+            <td>{row.t}</td>
+            <td>{passed(row)}</td>
+            <td>{rate(row.rate)}</td>
+            <td>{mark(row.best)}</td>
+            <td class="l">{name(row.best)}</td>
+            <td>{mark(row.lowest)}</td>
+            <td class="l">{name(row.lowest)}</td>
+            <td>{avg(row.mean)}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="conclusion">
+        <strong>{gettext("Conclusion :")}</strong>
+        <div class="box" contenteditable="true" id={"synthesis-conclusion-#{i}"}></div>
+      </div>
+
+      <div class="foot">
+        <div class="sign">
+          <div>{gettext("Le Responsable de la pédagogie")}</div>
+          <div class="space"></div>
+        </div>
+        <div class="sign">
+          <div>{gettext("Le Proviseur")}</div>
+          <div class="space"></div>
+        </div>
+      </div>
+      <p class="printed">{gettext("Imprimé le %{date}", date: date(@printed_on))}</p>
+    </section>
+  </body>
+</html>

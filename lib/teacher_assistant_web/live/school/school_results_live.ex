@@ -200,6 +200,25 @@ defmodule TeacherAssistantWeb.School.SchoolResultsLive do
           </:actions>
         </.page_header>
 
+        <div :if={@sequences != []} class="flex flex-wrap items-center gap-2">
+          <.link
+            :if={@period_param}
+            id="school-results-synthesis"
+            href={~p"/school/results/synthesis/print?#{[period: @period_param]}"}
+            target="_blank"
+            class="btn btn-sm btn-primary"
+          >
+            <.icon name="hero-printer" class="size-4" /> {gettext("Synthèse par section")}
+          </.link>
+          <.link
+            id="school-results-groups"
+            navigate={~p"/school/results/groups"}
+            class="btn btn-sm btn-ghost"
+          >
+            <.icon name="hero-squares-2x2" class="size-4" /> {gettext("Regroupements")}
+          </.link>
+        </div>
+
         <.loading_panel :if={@loading? and is_nil(@report)} id="school-results-loading" />
 
         <div :if={@sequences == []} id="school-results-no-calendar">

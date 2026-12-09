@@ -105,6 +105,17 @@ defmodule TeacherAssistant.Accounts do
     end
   end
 
+  @doc "Saves the school's « Synthèse des taux de réussite » groupings (nil: back to the defaults)."
+  def update_results_layout(%Scope{} = scope, sections) do
+    with {:ok, profile} <- fetch_school_profile(scope) do
+      profile
+      |> Ash.Changeset.for_update(:update_results_layout, %{results_layout: sections},
+        scope: scope
+      )
+      |> Ash.update()
+    end
+  end
+
   @doc "Spec KLM6: saves the official header lines and the signature and stamp paths (head only)."
   def update_official_header(%Scope{} = scope, attrs) do
     with {:ok, profile} <- fetch_school_profile(scope) do

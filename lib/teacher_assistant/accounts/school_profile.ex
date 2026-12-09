@@ -149,6 +149,11 @@ defmodule TeacherAssistant.Accounts.SchoolProfile do
       accept [:logo_path]
     end
 
+    # The « Synthèse des taux de réussite » groupings (2026-12-09): head and censeur.
+    update :update_results_layout do
+      accept [:results_layout]
+    end
+
     update :update_official_header do
       accept [:official_header_lines, :official_header_lines_en, :signature_path, :stamp_path]
     end
@@ -196,6 +201,10 @@ defmodule TeacherAssistant.Accounts.SchoolProfile do
     policy action(:update_school_life) do
       authorize_if {Checks.SchoolRole, any_of: :admin}
       authorize_if {Checks.SchoolRole, any_of: :conduct}
+    end
+
+    policy action(:update_results_layout) do
+      authorize_if {Checks.SchoolRole, any_of: :admin}
     end
 
     policy action(:update_official_header) do
@@ -396,6 +405,9 @@ defmodule TeacherAssistant.Accounts.SchoolProfile do
 
     # nil = `SanctionPoints` defaults.
     attribute :sanction_points, TeacherAssistant.Accounts.SanctionPoints, public?: true
+
+    # nil = `ResultsSynthesis.default_layout/1`, from the year's classes.
+    attribute :results_layout, {:array, TeacherAssistant.Accounts.ResultsSection}, public?: true
 
     # nil = every sanction type.
     attribute :sanction_types_in_use, {:array, TeacherAssistant.Academics.SanctionType},
