@@ -99,6 +99,7 @@ defmodule TeacherAssistant.Modules do
     {W.ClassListPrintController, :working} => :core,
     {W.ClassListPrintController, :teacher} => :notes,
     {W.ClassListPrintController, :teacher_all} => :notes,
+    {W.ClassListPrintController, :marks_sheet} => :notes,
     {W.StudentPhotoController, :show} => :core,
     {W.SchoolLogoController, :show} => :core
   }

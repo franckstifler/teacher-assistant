@@ -10,7 +10,7 @@ defmodule TeacherAssistantWeb.ClassListPrintController do
 
   alias TeacherAssistant.{Curriculum, Enrollment, Organization, ReportCards}
   alias TeacherAssistant.Accounts.User
-  alias TeacherAssistant.Academics.SchoolTemplates
+  alias TeacherAssistant.Academics.{SchoolTemplates, StaffMarks}
   alias TeacherAssistantWeb.School.ClassShell
 
   def roster(conn, %{"id" => id}) do
@@ -117,6 +117,73 @@ defmodule TeacherAssistantWeb.ClassListPrintController do
     end
   end
 
+  @doc """
+  « Fiche de notes » (spec 2026-12-11 B): the working list of a course (`course=`) or of
+  every course of a class (`class=`), for the Proviseur/Censeur to hand to teachers who
+  report marks on paper. One column per séquence of the year, the pupils taking the
+  subject numbered as on « Saisie rapide », a line for the teacher's signature.
+  """
+  def marks_sheet(conn, params) do
+    with %{current_workspace: %{}, current_academic_year: %{} = year} = scope <-
+           conn.assigns.current_scope,
+         true <- StaffMarks.manage?(scope),
+         {:ok, courses} <- StaffMarks.courses(scope, year),
+         [first | _] = picked <- pick_courses(courses, params) do
+      sequences = Organization.list_sequences(scope, year)
+      sheets = Enum.map(picked, &marks_sheet_page(scope, &1, sequences))
+
+      title =
+        case params do
+          %{"class" => _} ->
+            gettext("Fiches de notes") <> " — " <> first.class_group.label
+
+          _ ->
+            gettext("Fiche de notes") <> " — " <> first.class_group.label <> " " <> first.subject
+        end
+
+      render_working(conn, scope, sheets, title)
+    else
+      [] ->
+        conn
+        |> put_flash(:error, gettext("Aucun cours à imprimer pour ce choix."))
+        |> redirect(to: ~p"/school/quick-entry")
+
+      _ ->
+        redirect(conn, to: ~p"/school")
+    end
+  end
+
+  defp pick_courses(courses, %{"course" => id}), do: Enum.filter(courses, &(&1.id == id))
+
+  defp pick_courses(courses, %{"class" => id}),
+    do:
+      courses
+      |> Enum.filter(&(&1.class_group_id == id))
+      |> Enum.sort_by(&String.downcase(&1.subject || ""))
+
+  defp pick_courses(_courses, _params), do: []
+
+  defp marks_sheet_page(scope, course, sequences) do
+    exempt = Curriculum.exempt_student_ids(scope, course)
+
+    rows =
+      scope
+      |> Enrollment.list_roster(course.class_group)
+      |> Enum.reject(&MapSet.member?(exempt, &1.student.id))
+      |> numbered()
+
+    scope
+    |> sheet(course.class_group, course.subject)
+    |> Map.merge(%{
+      teacher: course.teacher && User.display_name(course.teacher),
+      rows: rows,
+      density: density(length(rows)),
+      heading: gettext("FICHE DE NOTES"),
+      columns: Enum.map(sequences, &"S#{&1.number}"),
+      signature?: true
+    })
+  end
+
   defp my_contexts(scope) do
     scope
     |> Curriculum.list_units_for_scope()
@@ -140,7 +207,10 @@ defmodule TeacherAssistantWeb.ClassListPrintController do
       subject: subject,
       teacher: subject && User.display_name(scope.current_user),
       rows: rows,
-      density: density(length(rows))
+      density: density(length(rows)),
+      heading: gettext("LISTE DE CLASSE"),
+      columns: List.duplicate("", 6),
+      signature?: false
     }
   end
 

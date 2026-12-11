@@ -132,6 +132,7 @@ defmodule TeacherAssistantWeb.Router do
     get "/school/statistics/me/print", StatisticsPrintController, :show
     get "/school/sequences/print", EntryReportPrintController, :show
     get "/school/reste-a-saisir/print", MarksBacklogPrintController, :show
+    get "/school/quick-entry/print", ClassListPrintController, :marks_sheet
     get "/school/results/synthesis/print", ResultsSynthesisPrintController, :show
     get "/school/absence-totals/print", AbsenceTotalsPrintController, :show
     get "/school/fees/receipts/:id/print", ReceiptPrintController, :show
