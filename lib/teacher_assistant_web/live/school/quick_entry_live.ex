@@ -47,7 +47,17 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
       present(params["class"]) ||
         Enum.find_value(socket.assigns.courses, &(&1.id == course_id && &1.class_group_id))
 
-    socket = assign(socket, class_id: class_id, course_id: course_id, typed: %{}, error: nil)
+    # `written`: cells saved during this visit (fixing one's own typo notifies no one);
+    # `notified`: columns whose teacher was already told.
+    socket =
+      assign(socket,
+        class_id: class_id,
+        course_id: course_id,
+        typed: %{},
+        error: nil,
+        written: MapSet.new(),
+        notified: MapSet.new()
+      )
 
     case course_id && QuickEntry.grid(socket.assigns.current_scope, course_id) do
       nil ->
@@ -98,7 +108,9 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
     case QuickEntry.save(scope, course_id, key, student_id, raw) do
       {:ok, grid} ->
         {:noreply,
-         assign(socket, grid: grid, typed: Map.delete(typed, {student_id, key}), error: nil)}
+         socket
+         |> notify_if_replaced(grid, key, student_id)
+         |> assign(grid: grid, typed: Map.delete(typed, {student_id, key}), error: nil)}
 
       {:error, reason} when reason in [:unreadable, :out_of_range] ->
         # The keyboard flow has moved on: bring the cursor back to the refused cell.
@@ -127,6 +139,25 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
            value: stored_value(grid, student_id, key)
          })
          |> put_flash(:error, refusal(reason))}
+    end
+  end
+
+  # A mark stored before this visit, now changed or cleared: one notice per column.
+  defp notify_if_replaced(socket, grid, key, student_id) do
+    %{grid: before, written: written, notified: notified, current_scope: scope} = socket.assigns
+    old = stored_value(before, student_id, key)
+
+    if old != "" and old != stored_value(grid, student_id, key) and
+         not MapSet.member?(written, {student_id, key}) and not MapSet.member?(notified, key) do
+      column = Enum.find(grid.columns, &(&1.key == key))
+      :ok = QuickEntry.notify_teacher(scope, grid.course, column)
+
+      assign(socket,
+        written: MapSet.put(written, {student_id, key}),
+        notified: MapSet.put(notified, key)
+      )
+    else
+      assign(socket, :written, MapSet.put(written, {student_id, key}))
     end
   end
 

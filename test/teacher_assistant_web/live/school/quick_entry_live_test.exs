@@ -2,7 +2,7 @@ defmodule TeacherAssistantWeb.School.QuickEntryLiveTest do
   use TeacherAssistantWeb.ConnCase, async: true
   import Phoenix.LiveViewTest
 
-  alias TeacherAssistant.{Assessment, Enrollment, MarksFixtures}
+  alias TeacherAssistant.{Assessment, Enrollment, MarksFixtures, Notifications}
   alias TeacherAssistant.Academics.Reference
 
   setup %{conn: conn} do
@@ -43,6 +43,37 @@ defmodule TeacherAssistantWeb.School.QuickEntryLiveTest do
     assert has_element?(view, "#quick-entry-error", "Beti")
     assert_push_event(view, "qe-focus", %{id: id})
     assert id == "qe-cell-#{c.s2.id}-#{c.a.id}"
+  end
+
+  defp notices(c),
+    do: Enum.filter(Notifications.bell(c.t).latest, &(&1.kind == :staff_mark_change))
+
+  test "changing marks the teacher had entered notifies them once per evaluation", c do
+    :ok =
+      Assessment.upsert_marks(c.t, c.a, [
+        %{student_id: c.s1.id, score: Decimal.new(9)},
+        %{student_id: c.s2.id, score: Decimal.new(11)}
+      ])
+
+    {:ok, view, _} = live(c.conn, path(c))
+
+    view |> cell(c.s1, c.a.id) |> render_blur(%{value: "10"})
+    assert [notice] = notices(c)
+    assert notice.params["assessment"] == "Devoir 1"
+    assert notice.params["operation"] == "marks"
+    assert notice.link == "/teacher/contexts/#{c.tc.id}/marks"
+
+    # Clearing another of their marks on the same evaluation: no second notice.
+    view |> cell(c.s2, c.a.id) |> render_blur(%{value: ""})
+    assert length(notices(c)) == 1
+  end
+
+  test "first marks, and fixing a mark typed in the same visit, notify no one", c do
+    {:ok, view, _} = live(c.conn, path(c))
+
+    view |> cell(c.s1, c.a.id) |> render_blur(%{value: "10"})
+    view |> cell(c.s1, c.a.id) |> render_blur(%{value: "12"})
+    assert notices(c) == []
   end
 
   test "a refused save puts the stored value back in the cell", c do

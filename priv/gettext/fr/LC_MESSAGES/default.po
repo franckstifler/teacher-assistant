@@ -242,7 +242,7 @@ msgstr "Année"
 #: lib/teacher_assistant_web/live/school/enroll_drawer.ex:107
 #: lib/teacher_assistant_web/live/school/fees_overview_live.ex:146
 #: lib/teacher_assistant_web/live/school/my_day_live.ex:869
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:246
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:277
 #: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:771
 #: lib/teacher_assistant_web/live/school/staff_mark_history_live.ex:217
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:509
@@ -380,7 +380,7 @@ msgstr "élèves"
 #: lib/teacher_assistant_web/live/school/discipline_live.ex:324
 #: lib/teacher_assistant_web/live/school/discipline_live.ex:394
 #: lib/teacher_assistant_web/live/school/fees_live.ex:547
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:335
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:366
 #: lib/teacher_assistant_web/live/school/register_live.ex:405
 #: lib/teacher_assistant_web/live/school/roll_sheet_live.ex:270
 #: lib/teacher_assistant_web/live/school/sanctions_live.ex:529
@@ -896,7 +896,7 @@ msgstr "Masculin"
 #: lib/teacher_assistant_web/controllers/entry_report_print_html/show.html.heex:123
 #: lib/teacher_assistant_web/controllers/marks_backlog_print_html/show.html.heex:72
 #: lib/teacher_assistant_web/live/school/coefficients_live.ex:85
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:255
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:286
 #: lib/teacher_assistant_web/live/school/sequence_tracking_live.ex:981
 #: lib/teacher_assistant_web/live/school/settings_live.ex:579
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:736
@@ -1872,7 +1872,7 @@ msgstr "CETIC"
 msgid "Centre"
 msgstr "Centre"
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:257
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:288
 #: lib/teacher_assistant_web/live/school/teachings_live.ex:182
 #, elixir-autogen, elixir-format
 msgid "Choisir une matière"
@@ -2548,7 +2548,7 @@ msgstr ""
 #: lib/teacher_assistant_web/controllers/page_html.ex:187
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:754
 #: lib/teacher_assistant_web/live/school/my_day_live.ex:709
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:230
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:261
 #: lib/teacher_assistant_web/live/teacher/marks_live.ex:44
 #: lib/teacher_assistant_web/live/teacher/marks_live.ex:108
 #, elixir-autogen, elixir-format
@@ -2662,7 +2662,7 @@ msgstr "Récapitulatif"
 #: lib/teacher_assistant_web/live/school/dashboard_live.ex:455
 #: lib/teacher_assistant_web/live/school/marks_backlog_live.ex:153
 #: lib/teacher_assistant_web/live/school/my_day_live.ex:260
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:342
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:373
 #: lib/teacher_assistant_web/live/school/school_results_live.ex:95
 #: lib/teacher_assistant_web/live/school/settings_live.ex:453
 #: lib/teacher_assistant_web/live/school/staff_marks_live.ex:379
@@ -7161,7 +7161,7 @@ msgstr ""
 
 #: lib/teacher_assistant_web/live/school/class_live.ex:370
 #: lib/teacher_assistant_web/live/school/enroll_drawer.ex:109
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:248
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:279
 #, elixir-autogen, elixir-format
 msgid "Choisir une classe"
 msgstr ""
@@ -18286,12 +18286,12 @@ msgstr ""
 msgid "Supprimer le groupe %{name}"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:170
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:201
 #, elixir-autogen, elixir-format
 msgid "%{name} : « %{value} » dépasse le barème."
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:164
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:195
 #, elixir-autogen, elixir-format
 msgid "%{name} : « %{value} » n'est pas une note (ex. 12,5 · abs · abj)."
 msgstr ""
@@ -18301,7 +18301,7 @@ msgstr ""
 msgid "Aucun cours à imprimer pour ce choix."
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:327
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:358
 #, elixir-autogen, elixir-format
 msgid "Aucune séquence n'est ouverte à la saisie pour le moment."
 msgstr ""
@@ -18321,22 +18321,22 @@ msgstr ""
 msgid "Bonjour, merci de m'ajouter à notre établissement sur Scolaka : %{who}"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:348
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:379
 #, elixir-autogen, elixir-format
 msgid "Bulletin publié — Gestion des notes"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:63
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:73
 #, elixir-autogen, elixir-format
 msgid "Ce cours est introuvable."
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:175
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:206
 #, elixir-autogen, elixir-format
 msgid "Cette séquence n'est plus ouverte à la saisie : rien n'a été enregistré."
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:288
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:319
 #, elixir-autogen, elixir-format
 msgid "Chercher un élève"
 msgstr ""
@@ -18361,7 +18361,7 @@ msgstr ""
 msgid "Fiche de notes"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:317
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:348
 #, elixir-autogen, elixir-format
 msgid "Fiches de la classe"
 msgstr ""
@@ -18371,12 +18371,12 @@ msgstr ""
 msgid "Fiches de notes"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:420
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:451
 #, elixir-autogen, elixir-format
 msgid "Hors saisie :"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:309
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:340
 #, elixir-autogen, elixir-format
 msgid "Imprimer la fiche"
 msgstr ""
@@ -18401,12 +18401,12 @@ msgstr ""
 msgid "Ne créez pas d'établissement : c'est votre établissement qui vous ajoute. Donnez ceci à votre censeur ou à votre proviseur :"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:285
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:316
 #, elixir-autogen, elixir-format
 msgid "Nom de l'élève…"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:180
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:211
 #, elixir-autogen, elixir-format
 msgid "Note non enregistrée. Rechargez la page et réessayez."
 msgstr ""
@@ -18427,7 +18427,7 @@ msgid "Qui êtes-vous ?"
 msgstr ""
 
 #: lib/teacher_assistant_web/live/school/quick_entry_live.ex:21
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:231
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:262
 #: lib/teacher_assistant_web/spaces.ex:480
 #, elixir-autogen, elixir-format
 msgid "Saisie rapide"
@@ -18438,7 +18438,7 @@ msgstr ""
 msgid "Saisir à sa place"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:300
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:331
 #, elixir-autogen, elixir-format
 msgid "Seulement les élèves sans note"
 msgstr ""
@@ -18448,12 +18448,12 @@ msgstr ""
 msgid "Signature de l'enseignant"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:234
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:265
 #, elixir-autogen, elixir-format
 msgid "Tapez la fiche d'un enseignant : une classe, une matière, toutes les séquences ouvertes. Cherchez l'élève par son nom, tapez ses notes, Entrée pour passer au suivant."
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:178
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:209
 #, elixir-autogen, elixir-format
 msgid "Un bulletin est publié pour cette période : passez par « Gestion des notes »."
 msgstr ""
@@ -18468,17 +18468,17 @@ msgstr ""
 msgid "Vous êtes enseignant(e) ? Ne créez pas d'établissement : votre école vous ajoute."
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:390
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:421
 #, elixir-autogen, elixir-format
 msgid "complet"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:428
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:459
 #, elixir-autogen, elixir-format
 msgid "les corrections passent par « Gestion des notes »."
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:363
+#: lib/teacher_assistant_web/live/school/quick_entry_live.ex:394
 #, elixir-autogen, elixir-format
 msgid "créée à la 1re note"
 msgstr ""

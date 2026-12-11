@@ -13,7 +13,17 @@ defmodule TeacherAssistant.Academics.QuickEntry do
   """
   require Ash.Query
 
-  alias TeacherAssistant.{Accounts, Assessment, Curriculum, Enrollment, Organization, Repo}
+  alias TeacherAssistant.{
+    Accounts,
+    Assessment,
+    Curriculum,
+    Enrollment,
+    Notifications,
+    Organization,
+    Repo
+  }
+
+  alias TeacherAssistant.Accounts.User
 
   alias TeacherAssistant.Academics.{
     AssessmentWriteLock,
@@ -56,6 +66,30 @@ defmodule TeacherAssistant.Academics.QuickEntry do
            Assessment.upsert_marks(scope, assessment, [Map.put(entry, :student_id, student_id)]) do
       grid(scope, course_id)
     end
+  end
+
+  @doc """
+  Tells the course's teacher that staff changed marks already in `column` (the same
+  « Notes modifiées » notice as « Gestion des notes »), linking to their marks page.
+  """
+  def notify_teacher(scope, course, column) do
+    recipients =
+      Enum.reject([course.teacher_user_id], &(is_nil(&1) or &1 == scope.current_user.id))
+
+    Notifications.deliver(
+      scope,
+      :staff_mark_change,
+      recipients,
+      %{
+        operation: :marks,
+        assessment: column.label,
+        subject: course.subject,
+        classes: course.class_group.label,
+        sequence: column.sequence.number,
+        by: User.display_name(scope.current_user)
+      },
+      "/teacher/contexts/#{course.id}/marks"
+    )
   end
 
   # --- access ----------------------------------------------------------------------
