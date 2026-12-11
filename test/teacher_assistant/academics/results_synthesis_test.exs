@@ -100,7 +100,7 @@ defmodule TeacherAssistant.Academics.ResultsSynthesisTest do
       b = class!(scope, head, year, seq, "2nde F3", "2nde", "F3", [{:m, 10}, {:m, 6}, {:f, nil}])
       e = class!(scope, head, year, seq, "ESF 1", "1ère Année", "ESF", [{:f, nil}])
 
-      %{scope: scope, year: year, term: term, seq: seq, a: a, b: b, e: e}
+      %{scope: scope, head: head, year: year, term: term, seq: seq, a: a, b: b, e: e}
     end
 
     test "per class, per group and per section", c do
@@ -112,8 +112,8 @@ defmodule TeacherAssistant.Academics.ResultsSynthesisTest do
                industrielle.lines
 
       assert %{label: "ELEQ 1", g: 1, f: 1, t: 2, with_average: 2, passed: 1, rate: 50} = eleq
-      assert eleq.best == %{average: Decimal.new("14.00"), name: "Élève ELEQ 1 1"}
-      assert eleq.lowest.name == "Élève ELEQ 1 2"
+      assert eleq.best == %{average: Decimal.new("14.00"), names: ["Élève ELEQ 1 1"]}
+      assert eleq.lowest.names == ["Élève ELEQ 1 2"]
       assert Decimal.equal?(eleq.mean, 11)
 
       assert %{t: 3, g: 2, f: 1, with_average: 2, passed: 1, rate: 50} = f3
@@ -123,7 +123,7 @@ defmodule TeacherAssistant.Academics.ResultsSynthesisTest do
 
       assert Decimal.equal?(group.best.average, 14)
       assert Decimal.equal?(group.lowest.average, 6)
-      assert group.lowest.name == "Élève 2nde F3 2"
+      assert group.lowest.names == ["Élève 2nde F3 2"]
       assert Decimal.equal?(group.mean, Decimal.new("9.5"))
       assert industrielle.total.label == "Total général"
       assert industrielle.total.t == 5
@@ -132,6 +132,24 @@ defmodule TeacherAssistant.Academics.ResultsSynthesisTest do
       # « Total Social » repeating it.
       assert [{:class, esf}] = stt.lines
       assert %{t: 1, with_average: 0, rate: nil, best: nil, lowest: nil, mean: nil} = esf
+    end
+
+    test "ties list every pupil, on class and total lines", c do
+      class!(c.scope, c.head, c.year, c.seq, "MACO 1", "1ère Année", "MACO", [{:m, 6}, {:f, 6}])
+
+      assert {:ok, [industrielle | _]} = sheets(c)
+
+      maco =
+        Enum.find_value(industrielle.lines, fn
+          {:class, %{label: "MACO 1"} = r} -> r
+          _ -> nil
+        end)
+
+      assert maco.best.names == ["Élève MACO 1 1", "Élève MACO 1 2"]
+      assert maco.lowest.names == ["Élève MACO 1 1", "Élève MACO 1 2"]
+
+      assert industrielle.total.lowest.names ==
+               ["Élève 2nde F3 2", "Élève MACO 1 1", "Élève MACO 1 2"]
     end
 
     test "a saved layout wins; a key it misses prints under « Autres classes »", c do

@@ -105,7 +105,7 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
   « Autres classes » for keys no group lists): `[%{name, lines, total}]`, `lines` being
   `{:class, row}` and `{:total, group_name, row}` (none for a group of one class) in print order, `total` the section's.
   A row is `%{label, g, f, t, with_average, passed, rate, best, lowest, mean}`;
-  `best` / `lowest` are `%{average, name}` or nil, `rate` whole percent or nil.
+  `best` / `lowest` are `%{average, names}` (every pupil at that average) or nil, `rate` whole percent or nil.
   """
   def sheets(%Scope{} = scope, %AcademicYear{} = year, period) do
     if ReportCards.can_publish?(scope) do
@@ -278,15 +278,28 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
     |> row_figures()
     |> Map.merge(%{
       label: label,
-      best: rows |> Enum.map(& &1.best) |> Enum.reject(&is_nil/1) |> max_by_average(),
-      lowest: rows |> Enum.map(& &1.lowest) |> Enum.reject(&is_nil/1) |> min_by_average()
+      best: rows |> Enum.map(& &1.best) |> tied(&Enum.max_by/3),
+      lowest: rows |> Enum.map(& &1.lowest) |> tied(&Enum.min_by/3)
     })
   end
 
-  defp max_by_average([]), do: nil
-  defp max_by_average(list), do: Enum.max_by(list, & &1.average, Decimal)
-  defp min_by_average([]), do: nil
-  defp min_by_average(list), do: Enum.min_by(list, & &1.average, Decimal)
+  # The extreme of the classes' own best (or lowest): every pupil at that average, in
+  # class order.
+  defp tied(extremes, pick) do
+    case Enum.reject(extremes, &is_nil/1) do
+      [] ->
+        nil
+
+      list ->
+        %{average: average} = pick.(list, & &1.average, Decimal)
+
+        %{
+          average: average,
+          names:
+            for(e <- list, Decimal.equal?(e.average, average), n <- e.names, uniq: true, do: n)
+        }
+    end
+  end
 
   defp row(label, pupils, names) do
     graded = Enum.reject(pupils, &is_nil(&1.average))
@@ -318,8 +331,14 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
   defp extreme([], _pick, _names), do: nil
 
   defp extreme(graded, pick, names) do
-    pupil = pick.(graded, & &1.average, Decimal)
-    %{average: pupil.average, name: Map.get(names, pupil.id, "")}
+    pupils = at_extreme(graded, pick)
+    %{average: hd(pupils).average, names: Enum.map(pupils, &Map.get(names, &1.id, ""))}
+  end
+
+  # Every graded pupil at the best (or lowest) average: ties all print.
+  defp at_extreme(graded, pick) do
+    %{average: average} = pick.(graded, & &1.average, Decimal)
+    Enum.filter(graded, &Decimal.equal?(&1.average, average))
   end
 
   defp mean([]), do: nil
@@ -328,15 +347,16 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
     do:
       averages |> Enum.reduce(&Decimal.add/2) |> Decimal.div(length(averages)) |> Decimal.round(2)
 
-  # The names of every class's best and lowest pupil, in one read.
+  # The names of every class's best and lowest pupils, in one read.
   defp names(scope, sources) do
     ids =
       for %{pupils: pupils} <- Map.values(sources),
           graded = Enum.reject(pupils, &is_nil(&1.average)),
           graded != [],
           pick <- [&Enum.max_by/3, &Enum.min_by/3],
+          pupil <- at_extreme(graded, pick),
           uniq: true,
-          do: pick.(graded, & &1.average, Decimal).id
+          do: pupil.id
 
     case ids do
       [] ->

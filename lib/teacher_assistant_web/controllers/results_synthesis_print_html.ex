@@ -32,7 +32,7 @@ defmodule TeacherAssistantWeb.ResultsSynthesisPrintHTML do
   defp passed(%{passed: passed}), do: passed
 
   defp name(nil), do: "—"
-  defp name(%{name: name}), do: name
+  defp name(%{names: names}), do: Enum.join(names, ", ")
 
   defp mark(nil), do: "—"
   defp mark(%{average: average}), do: avg(average)
