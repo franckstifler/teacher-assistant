@@ -34,6 +34,18 @@ defmodule TeacherAssistantWeb.QuickEntryPrintTest do
     assert html =~ "Beti"
   end
 
+  test "with both a course and a class, the one course prints under its own title", c do
+    {:ok, _} = Curriculum.assign_teacher(c.head, c.cg, c.t.current_user, %{subject: "Histoire"})
+
+    html =
+      c.conn
+      |> get(~p"/school/quick-entry/print?#{[class: c.cg.id, course: c.tc.id]}")
+      |> html_response(200)
+
+    assert length(String.split(html, ~s(class="sheet))) - 1 == 1
+    assert html =~ "<title>Fiche de notes — #{c.cg.label} #{c.tc.subject}</title>"
+  end
+
   test "a whole class prints one sheet per course", c do
     {:ok, _} = Curriculum.assign_teacher(c.head, c.cg, c.t.current_user, %{subject: "Histoire"})
 

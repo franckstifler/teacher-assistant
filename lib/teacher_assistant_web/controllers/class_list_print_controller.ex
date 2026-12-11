@@ -133,13 +133,10 @@ defmodule TeacherAssistantWeb.ClassListPrintController do
       sheets = Enum.map(picked, &marks_sheet_page(scope, &1, sequences))
 
       title =
-        case params do
-          %{"class" => _} ->
-            gettext("Fiches de notes") <> " — " <> first.class_group.label
-
-          _ ->
-            gettext("Fiche de notes") <> " — " <> first.class_group.label <> " " <> first.subject
-        end
+        if match?(%{"course" => _}, params),
+          do:
+            gettext("Fiche de notes") <> " — " <> first.class_group.label <> " " <> first.subject,
+          else: gettext("Fiches de notes") <> " — " <> first.class_group.label
 
       render_working(conn, scope, sheets, title)
     else
@@ -153,6 +150,7 @@ defmodule TeacherAssistantWeb.ClassListPrintController do
     end
   end
 
+  # `course=` wins over `class=`, as in the title.
   defp pick_courses(courses, %{"course" => id}), do: Enum.filter(courses, &(&1.id == id))
 
   defp pick_courses(courses, %{"class" => id}),

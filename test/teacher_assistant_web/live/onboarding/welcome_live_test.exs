@@ -34,6 +34,16 @@ defmodule TeacherAssistantWeb.Onboarding.WelcomeLiveTest do
 
     assert has_element?(view, "#welcome-identity", to_string(user.email))
     assert has_element?(view, ~s(#welcome-whatsapp[href^="https://wa.me/?text="]))
+
+    href =
+      view
+      |> element("#welcome-whatsapp")
+      |> render()
+      |> then(&Regex.run(~r/href="([^"]+)"/, &1))
+      |> List.last()
+
+    assert href =~ "Bonjour%2C%20merci"
+    refute href =~ "+"
     assert has_element?(view, ~s(#welcome-teacher-create[href="/schools/new"]))
   end
 

@@ -377,7 +377,7 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
                 >
                   <th
                     scope="row"
-                    class="sticky left-0 z-10 bg-base-100 px-3 py-1.5 text-left font-normal"
+                    class="sticky left-0 z-10 bg-base-100 px-3 py-1.5 text-left font-normal max-sm:max-w-[9.5rem] max-sm:px-2 max-sm:text-xs max-sm:leading-tight max-sm:break-words"
                   >
                     <span class="ta-num mr-2 inline-block w-6 text-right text-base-content/50">
                       {row.number}
@@ -406,7 +406,7 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
                       phx-value-student={row.student.id}
                       aria-label={"#{row.student.full_name} — #{col.label}"}
                       class={[
-                        "input input-sm ta-num w-20 text-center",
+                        "input input-sm ta-num w-20 text-center max-sm:w-16",
                         Map.has_key?(@typed, {row.student.id, col.key}) && "input-error"
                       ]}
                     />

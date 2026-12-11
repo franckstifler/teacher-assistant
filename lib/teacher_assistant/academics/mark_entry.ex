@@ -23,8 +23,10 @@ defmodule TeacherAssistant.Academics.MarkEntry do
         {:ok, :excused}
 
       normalized ->
+        # « nan » and « inf » parse as Decimals but are not marks (and NaN raises in
+        # comparisons).
         case Decimal.parse(normalized) do
-          {d, ""} -> {:ok, {:graded, d}}
+          {d, ""} -> if Decimal.nan?(d) or Decimal.inf?(d), do: :error, else: {:ok, {:graded, d}}
           _ -> :error
         end
     end

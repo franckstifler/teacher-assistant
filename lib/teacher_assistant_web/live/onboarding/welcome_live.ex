@@ -41,7 +41,8 @@ defmodule TeacherAssistantWeb.Onboarding.WelcomeLive do
         who: identity(user)
       )
 
-    "https://wa.me/?text=" <> URI.encode_www_form(text)
+    # %20, not « + »: some WhatsApp clients show a « + » literally.
+    "https://wa.me/?text=" <> URI.encode(text, &URI.char_unreserved?/1)
   end
 
   def render(assigns) do
@@ -90,7 +91,10 @@ defmodule TeacherAssistantWeb.Onboarding.WelcomeLive do
 
           <p
             id="welcome-identity"
-            class="ta-num rounded-box bg-base-200 px-4 py-3 text-center text-2xl font-semibold tracking-wide"
+            class={[
+              "ta-num rounded-box bg-base-200 px-4 py-3 text-center font-semibold tracking-wide break-all",
+              if(@current_scope.current_user.phone, do: "text-2xl", else: "text-lg sm:text-xl")
+            ]}
           >
             {identity(@current_scope.current_user)}
           </p>

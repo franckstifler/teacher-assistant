@@ -13,9 +13,10 @@ defmodule TeacherAssistant.Academics.QuickEntry do
   """
   require Ash.Query
 
-  alias TeacherAssistant.{Accounts, Assessment, Curriculum, Enrollment, Organization}
+  alias TeacherAssistant.{Accounts, Assessment, Curriculum, Enrollment, Organization, Repo}
 
   alias TeacherAssistant.Academics.{
+    AssessmentWriteLock,
     BulletinPublication,
     Lock,
     Mark,
@@ -230,10 +231,34 @@ defmodule TeacherAssistant.Academics.QuickEntry do
 
   defp assessment(_scope, _course, %{assessment: %{} = assessment}), do: {:ok, assessment}
 
-  defp assessment(scope, %{combined_course_id: nil} = course, column),
+  # A placeholder's first mark creates « Séquence N ». Under the classes' write lock and
+  # after a fresh look, so two people starting the same column at once make one evaluation.
+  defp assessment(scope, course, column) do
+    Repo.transaction(fn ->
+      AssessmentWriteLock.classes(class_ids(scope, course))
+
+      existing =
+        scope
+        |> Assessment.list_assessments(course, column.sequence)
+        |> Enum.find(&(&1.label == column.label))
+
+      case existing || create(scope, course, column) do
+        {:error, reason} -> Repo.rollback(reason)
+        {:ok, assessment} -> assessment
+        assessment -> assessment
+      end
+    end)
+  end
+
+  defp class_ids(_scope, %{combined_course_id: nil, class_group_id: id}), do: [id]
+
+  defp class_ids(scope, %{combined_course_id: id}),
+    do: id |> Curriculum.contexts_of_course!(scope: scope) |> Enum.map(& &1.class_group_id)
+
+  defp create(scope, %{combined_course_id: nil} = course, column),
     do: Assessment.create_assessment(scope, course, column.sequence, %{label: column.label})
 
-  defp assessment(scope, course, column) do
+  defp create(scope, course, column) do
     with {:ok, combined} <- Curriculum.get_course(scope, course.combined_course_id),
          {:ok, created} <-
            Assessment.create_combined_assessment(scope, combined, column.sequence, %{
