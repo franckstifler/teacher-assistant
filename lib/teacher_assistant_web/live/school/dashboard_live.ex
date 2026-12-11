@@ -37,12 +37,13 @@ defmodule TeacherAssistantWeb.School.DashboardLive do
       true ->
         # A stale workspace id (or a deactivated membership) can leave the
         # resolved scope without a workspace even though the user has a real
-        # school — send them there instead of prompting to create a new one.
+        # school — send them there instead of prompting to create a new one. With no
+        # school at all, « Qui êtes-vous ? » asks before anyone creates one.
         case Organization.list_workspaces_for(%TeacherAssistant.Scope{
                current_user: scope.current_user
              }) do
           [first | _] -> {:ok, assign(socket, :open_school_id, first.id)}
-          [] -> {:ok, push_navigate(socket, to: ~p"/schools/new")}
+          [] -> {:ok, push_navigate(socket, to: ~p"/welcome")}
         end
     end
   end

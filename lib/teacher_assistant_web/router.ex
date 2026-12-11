@@ -252,6 +252,7 @@ defmodule TeacherAssistantWeb.Router do
 
     ash_authentication_live_session :onboarding,
       on_mount: [{TeacherAssistantWeb.LiveUserAuth, :live_user_required}] do
+      live "/welcome", Onboarding.WelcomeLive
       live "/schools/new", Onboarding.CreateSchoolLive
     end
 

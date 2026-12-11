@@ -171,10 +171,10 @@ defmodule TeacherAssistantWeb.School.DashboardLiveTest do
     assert redirected_to(conn) == ~p"/school"
   end
 
-  test "a user with no workspace in session and no school is sent to /schools/new" do
+  test "a user with no workspace in session and no school is sent to /welcome" do
     user = TeacherAssistant.TeacherFixtures.user_fixture()
     conn = Phoenix.ConnTest.build_conn() |> log_in_user(user)
-    assert {:error, {:live_redirect, %{to: "/schools/new"}}} = live(conn, ~p"/school")
+    assert {:error, {:live_redirect, %{to: "/welcome"}}} = live(conn, ~p"/school")
   end
 
   test "a logged-out visitor on /school is sent to /sign-in" do

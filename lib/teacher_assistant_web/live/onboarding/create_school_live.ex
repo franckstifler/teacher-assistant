@@ -111,6 +111,20 @@ defmodule TeacherAssistantWeb.Onboarding.CreateSchoolLive do
           title={gettext("Your school's identity")}
         />
 
+        <p
+          id="create-school-teacher-hint"
+          class="ta-leaf flex flex-wrap items-center gap-x-2 gap-y-1 border-l-4 border-info text-sm"
+        >
+          <span>
+            {gettext(
+              "Vous êtes enseignant(e) ? Ne créez pas d'établissement : votre école vous ajoute."
+            )}
+          </span>
+          <.link navigate={~p"/welcome?as=teacher"} class="link link-primary font-semibold">
+            {gettext("Comment rejoindre mon école")}
+          </.link>
+        </p>
+
         <p class="max-w-2xl text-sm leading-relaxed text-base-content/70 text-balance">
           {gettext("These details appear on report cards and are used by our team for verification.")}
         </p>
