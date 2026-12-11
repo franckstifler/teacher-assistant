@@ -116,6 +116,14 @@ defmodule TeacherAssistant.Academics.QuickEntryTest do
     assert Assessment.list_assessments(c.head, c.tc, s2) == []
   end
 
+  test "clearing a placeholder cell creates no evaluation", c do
+    [_s1, s2 | _] = MarksFixtures.start_sequences!(c.head, c.year)
+
+    assert {:ok, grid} = QuickEntry.save(c.head, c.tc.id, "new-" <> s2.id, c.s1.id, " ")
+    assert Assessment.list_assessments(c.head, c.tc, s2) == []
+    assert %{assessment: nil} = column(grid, s2)
+  end
+
   test "a published bulletin makes the séquence read-only", c do
     :ok = Assessment.upsert_marks(c.t, c.a, [%{student_id: c.s1.id, score: Decimal.new(9)}])
     term = Enum.find(Organization.list_terms(c.head, c.year), &(&1.id == c.seq.term_id))

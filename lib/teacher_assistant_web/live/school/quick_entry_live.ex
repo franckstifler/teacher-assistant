@@ -117,10 +117,23 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
             _ -> socket.assigns.grid
           end
 
+        # The rebuilt grid may equal the old one, leaving the typed text in the browser's
+        # input as if saved: put the stored value back explicitly.
         {:noreply,
          socket
          |> assign(grid: grid, typed: Map.delete(typed, {student_id, key}), error: nil)
+         |> push_event("qe-reset", %{
+           id: "qe-cell-#{student_id}-#{key}",
+           value: stored_value(grid, student_id, key)
+         })
          |> put_flash(:error, refusal(reason))}
+    end
+  end
+
+  defp stored_value(grid, student_id, key) do
+    case Enum.find(grid.rows, &(&1.student.id == student_id)) do
+      %{values: values} -> Map.get(values, key, "")
+      _ -> ""
     end
   end
 

@@ -49,6 +49,7 @@ defmodule TeacherAssistant.Academics.QuickEntry do
          :ok <- writable(column),
          :ok <- on_roster(grid, student_id),
          {:ok, entry} <- parse(raw, column.max),
+         :write <- if(placeholder_blank?(column, entry), do: {:ok, grid}, else: :write),
          {:ok, assessment} <- assessment(scope, grid.course, column),
          :ok <-
            Assessment.upsert_marks(scope, assessment, [Map.put(entry, :student_id, student_id)]) do
@@ -195,6 +196,12 @@ defmodule TeacherAssistant.Academics.QuickEntry do
       column -> {:ok, column}
     end
   end
+
+  # Nothing to clear in a séquence without evaluation: no empty « Séquence N » is created.
+  defp placeholder_blank?(%{assessment: nil}, %{score: nil} = entry),
+    do: not Map.has_key?(entry, :status)
+
+  defp placeholder_blank?(_column, _entry), do: false
 
   defp writable(%{read_only?: true}), do: {:error, :read_only}
   defp writable(_column), do: :ok

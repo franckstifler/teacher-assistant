@@ -16,10 +16,14 @@ export const QuickEntry = {
     this.onKey = (e) => {
       const target = e.target
 
+      // The filter runs on the server: send the box's current text now and focus once
+      // the reply has patched the rows, never a row left over from the previous search.
       if (target.id === "quick-entry-search" && e.key === "Enter") {
         e.preventDefault()
-        const row = this.el.querySelector("[data-qe-row]")
-        if (row) focusCell(cellsOf(row)[0])
+        this.pushEvent("search", {q: target.value}, () => {
+          const row = this.el.querySelector("[data-qe-row]")
+          if (row) focusCell(cellsOf(row)[0])
+        })
         return
       }
 
@@ -54,6 +58,11 @@ export const QuickEntry = {
     this.el.addEventListener("keydown", this.onKey)
     // A refused value: the server sends the cursor back to its cell.
     this.handleEvent("qe-focus", ({id}) => focusCell(document.getElementById(id)))
+    // A refused save: show the stored value again, not the refused text.
+    this.handleEvent("qe-reset", ({id, value}) => {
+      const cell = document.getElementById(id)
+      if (cell) cell.value = value
+    })
   },
 
   destroyed() {

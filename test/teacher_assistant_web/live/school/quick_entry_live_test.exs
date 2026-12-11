@@ -45,6 +45,19 @@ defmodule TeacherAssistantWeb.School.QuickEntryLiveTest do
     assert id == "qe-cell-#{c.s2.id}-#{c.a.id}"
   end
 
+  test "a refused save puts the stored value back in the cell", c do
+    :ok = Assessment.upsert_marks(c.head, c.a, [%{student_id: c.s1.id, score: Decimal.new(9)}])
+    other = MarksFixtures.marks_world()
+    {:ok, view, _} = live(c.conn, path(c))
+
+    # A pupil the grid does not hold (another school's) is refused.
+    view |> cell(c.s1, c.a.id) |> render_blur(%{value: "12", student: other.s1.id})
+    assert_push_event(view, "qe-reset", %{id: id, value: ""})
+    assert id == "qe-cell-#{other.s1.id}-#{c.a.id}"
+    assert [%{score: score}] = Assessment.list_marks(c.head, c.a)
+    assert Decimal.equal?(score, Decimal.new(9))
+  end
+
   test "a placeholder column creates « Séquence N » on the first mark", c do
     [_s1, s2 | _] = MarksFixtures.start_sequences!(c.head, c.year)
     {:ok, view, _} = live(c.conn, path(c))
