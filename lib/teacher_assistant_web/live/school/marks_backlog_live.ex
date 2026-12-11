@@ -13,7 +13,7 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLive do
 
   alias TeacherAssistant.{Assessment, Organization, Scope}
   alias TeacherAssistant.Accounts.User
-  alias TeacherAssistant.Academics.{Lock, MarksBacklog, Reference}
+  alias TeacherAssistant.Academics.{Lock, MarksBacklog, Reference, StaffMarks}
   alias TeacherAssistantWeb.Dates
 
   # Names shown before « et N autres » on screen; the message and the print list all.
@@ -32,6 +32,7 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLive do
          year: year,
          sequences: Organization.list_sequences(scope, year),
          staff?: MarksBacklog.staff?(scope),
+         quick_entry?: StaffMarks.manage?(scope),
          today: Reference.today(),
          backlog: nil,
          seq: nil
@@ -264,6 +265,7 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLive do
             course={course}
             seq={@seq}
             own?={@own?}
+            quick_entry?={@quick_entry? and not @own?}
             shown_names={@shown_names}
           />
 
@@ -277,6 +279,7 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLive do
                 course={course}
                 seq={@seq}
                 own?={@own?}
+                quick_entry?={@quick_entry? and not @own?}
                 shown_names={@shown_names}
               />
             </div>
@@ -303,6 +306,7 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLive do
   attr :course, :map, required: true
   attr :seq, :map, required: true
   attr :own?, :boolean, required: true
+  attr :quick_entry?, :boolean, default: false
   attr :shown_names, :integer, required: true
 
   defp course_card(assigns) do
@@ -311,11 +315,22 @@ defmodule TeacherAssistantWeb.School.MarksBacklogLive do
       id={"backlog-course-#{@course.context_id}"}
       class="ta-section overflow-hidden"
     >
-      <header class="px-4 pt-3 pb-2">
-        <h2 class="font-semibold">{@course.class_label} · {@course.subject}</h2>
-        <p class="text-xs text-base-content/70">
-          {ngettext("%{count} élève", "%{count} élèves", @course.students)}
-        </p>
+      <header class="flex items-start justify-between gap-3 px-4 pt-3 pb-2">
+        <div>
+          <h2 class="font-semibold">{@course.class_label} · {@course.subject}</h2>
+          <p class="text-xs text-base-content/70">
+            {ngettext("%{count} élève", "%{count} élèves", @course.students)}
+          </p>
+        </div>
+        <.link
+          :if={@quick_entry?}
+          navigate={
+            ~p"/school/quick-entry?#{[class: @course.class_group.id, course: @course.context_id]}"
+          }
+          class="btn btn-ghost btn-sm min-h-11 shrink-0 sm:min-h-0"
+        >
+          {gettext("Saisir à sa place")}
+        </.link>
       </header>
 
       <div

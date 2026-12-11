@@ -27,6 +27,7 @@ defmodule TeacherAssistant.Modules do
       W.School.CorrectionsLive,
       W.School.CorrectionReviewLive,
       W.School.StaffMarksLive,
+      W.School.QuickEntryLive,
       W.School.StaffMarkHistoryLive,
       W.School.SequenceTrackingLive,
       W.School.MarksBacklogLive,

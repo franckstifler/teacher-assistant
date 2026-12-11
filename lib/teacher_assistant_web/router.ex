@@ -244,6 +244,7 @@ defmodule TeacherAssistantWeb.Router do
       live "/school/corrections/new", School.CorrectionsLive, :new
       live "/school/corrections/review", School.CorrectionReviewLive, :index
       live "/school/marks-management", School.StaffMarksLive, :index
+      live "/school/quick-entry", School.QuickEntryLive, :index
       live "/school/marks-history", School.StaffMarkHistoryLive, :index
       live "/school/marks-history/:id", School.StaffMarkHistoryLive, :show
       live "/school/notifications", School.NotificationsLive, :index

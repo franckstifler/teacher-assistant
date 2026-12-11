@@ -31,6 +31,7 @@ import {ScrollActiveTab} from "./hooks/scroll_active_tab"
 import {TimetableDrop} from "./hooks/timetable_drop"
 import {MemberProfileTabs} from "./hooks/member_profile_tabs"
 import {RollDraft} from "./hooks/roll_draft"
+import {QuickEntry} from "./hooks/quick_entry"
 
 const setTheme = (theme) => {
   if (theme === "system") {
@@ -62,6 +63,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
     ScrollActiveTab,
     TimetableDrop,
     RollDraft,
+    QuickEntry,
     MemberProfileTabs,
   },
 })

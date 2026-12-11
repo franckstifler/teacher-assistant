@@ -69,7 +69,7 @@
 - `grid(scope, course_id) :: {:ok, grid} | {:error, :forbidden | :invalid}`. The grid is:
   `%{course: %TeachingContext{class_group, teacher}, combined?: boolean, columns: [column], closed: [%Sequence{}], rows: [row]}`
   - A `column` is `%{key: String.t(), sequence: %Sequence{}, assessment: %Assessment{} | nil, label: String.t(), max: Decimal.t(), read_only?: boolean, filled: non_neg_integer}`.
-    - `key` is the assessment id, or `"new:" <> sequence.id` for a placeholder.
+    - `key` is the assessment id, or `"new-" <> sequence.id` for a placeholder.
     - `read_only?` is true when the class has a published bulletin for the séquence's term (or one with a nil term_id), using the same filter as `StaffMarks.publications/5`.
   - A `row` is `%{number: pos_integer, student: %Student{}, values: %{key => String.t()}}`, with values from `MarkEntry.format/2` and `""` when there is no mark.
   - Columns cover séquences from `Organization.list_sequences(scope, year)` where `Lock.entry_open?/1` holds. `closed` lists the others.
@@ -83,7 +83,7 @@
 
 - [ ] **Step 1: Write the failing tests.** Use the fixtures from `test/teacher_assistant/academics/staff_marks_test.exs` (censeur, verified school, class, course, séquences, `Reference` clock frozen as in the existing marks tests).
   - "columns are the open séquences; closed ones are listed apart": two séquences, one past its deadline. `columns` has one sequence and `closed` has the other.
-  - "a séquence without evaluation gives one placeholder « Séquence N »": `key` starts with `"new:"` and `assessment == nil`.
+  - "a séquence without evaluation gives one placeholder « Séquence N »": `key` starts with `"new-"` and `assessment == nil`.
   - "saving into a placeholder creates one evaluation, a second save reuses it": two saves for two pupils, then `Assessment.list_assessments` has exactly 1 with label `"Séquence 1"` and 2 marks.
   - "a combined course creates the evaluation for every member class": `list_assessments` for each member context has 1.
   - "« 12,5 », « abs », blank": the value becomes `"12,5"`, then `"abs"`, then `""`, and the mark is deleted.

@@ -221,6 +221,7 @@ defmodule TeacherAssistantWeb.Spaces do
           bulletins(),
           councils(),
           facts[:staff_marks?] != false && staff_marks(facts[:pending_staff_changes]),
+          facts[:staff_marks?] != false && quick_entry(),
           correction_review(facts.pending_corrections)
         ]),
         section(gettext("Scolarité"), [classes(), students(), conduct()]),
@@ -242,6 +243,7 @@ defmodule TeacherAssistantWeb.Spaces do
           bulletins(),
           councils(),
           facts[:staff_marks?] != false && staff_marks(facts[:pending_staff_changes]),
+          facts[:staff_marks?] != false && quick_entry(),
           correction_review(facts.pending_corrections)
         ]),
         section(gettext("Scolarité"), [classes(), students(), conduct()]),
@@ -469,6 +471,15 @@ defmodule TeacherAssistantWeb.Spaces do
         "hero-pencil-square",
         ~p"/school/marks-management",
         pending
+      )
+
+  defp quick_entry,
+    do:
+      item(
+        "quick-entry",
+        gettext("Saisie rapide"),
+        "hero-table-cells",
+        ~p"/school/quick-entry"
       )
 
   defp correction_review(pending),

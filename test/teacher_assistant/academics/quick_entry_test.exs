@@ -44,7 +44,7 @@ defmodule TeacherAssistant.Academics.QuickEntryTest do
   test "a séquence without evaluation gives one placeholder « Séquence N »", c do
     [_s1, s2 | _] = MarksFixtures.start_sequences!(c.head, c.year)
 
-    assert %{key: "new:" <> id, assessment: nil, label: label, read_only?: false, filled: 0} =
+    assert %{key: "new-" <> id, assessment: nil, label: label, read_only?: false, filled: 0} =
              column(grid!(c), s2)
 
     assert id == s2.id
@@ -53,7 +53,7 @@ defmodule TeacherAssistant.Academics.QuickEntryTest do
 
   test "saving into a placeholder creates one evaluation, a second save reuses it", c do
     [_s1, s2 | _] = MarksFixtures.start_sequences!(c.head, c.year)
-    key = "new:" <> s2.id
+    key = "new-" <> s2.id
 
     assert {:ok, _} = QuickEntry.save(c.head, c.tc.id, key, c.s1.id, "12")
     # The page may still send the placeholder key once the evaluation exists.
@@ -80,7 +80,7 @@ defmodule TeacherAssistant.Academics.QuickEntryTest do
 
     {:ok, _course} = Curriculum.combine_course(c.head, [c.tc, context])
 
-    assert {:ok, grid} = QuickEntry.save(c.head, c.tc.id, "new:" <> s2.id, c.s1.id, "14")
+    assert {:ok, grid} = QuickEntry.save(c.head, c.tc.id, "new-" <> s2.id, c.s1.id, "14")
     assert grid.combined?
     assert Enum.map(grid.rows, & &1.student.full_name) == ["Awa", "Beti"]
     assert [_] = Assessment.list_assessments(c.head, c.tc, s2)
@@ -111,7 +111,7 @@ defmodule TeacherAssistant.Academics.QuickEntryTest do
 
     # A placeholder creates nothing for a refused value.
     assert {:error, :out_of_range} =
-             QuickEntry.save(c.head, c.tc.id, "new:" <> s2.id, c.s1.id, "21")
+             QuickEntry.save(c.head, c.tc.id, "new-" <> s2.id, c.s1.id, "21")
 
     assert Assessment.list_assessments(c.head, c.tc, s2) == []
   end

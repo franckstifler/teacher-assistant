@@ -24,7 +24,7 @@ defmodule TeacherAssistant.Academics.QuickEntry do
     TeachingContext
   }
 
-  @placeholder "new:"
+  @placeholder "new-"
 
   @doc """
   The grid of the course `course_id` (a class course of the year):
