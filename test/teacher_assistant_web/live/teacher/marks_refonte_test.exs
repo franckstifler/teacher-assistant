@@ -105,19 +105,17 @@ defmodule TeacherAssistantWeb.Teacher.MarksRefonteTest do
   end
 
   describe "keypad" do
-    test "a phone still running the keypad script from before the deploy keeps saving", ctx do
+    test "a keypad move without an evaluation id saves nothing", ctx do
       {:ok, view, _} = live(ctx.conn, ctx.path)
       view |> element("#keypad-open") |> render_click()
 
-      # The old script sends no evaluation id: the mark goes to the evaluation on screen.
       render_hook(view, "keypad_next", %{"student" => ctx.s1.id, "value" => "12"})
 
-      assert [m] = Assessment.list_marks(ctx.t, ctx.a)
-      assert Decimal.equal?(m.score, Decimal.new(12))
-      assert has_element?(view, "#marks-keypad[data-student='#{ctx.s2.id}']")
+      assert Assessment.list_marks(ctx.t, ctx.a) == []
+      assert has_element?(view, "#marks-keypad[data-student='#{ctx.s1.id}']")
 
-      render_hook(view, "keypad_close", %{"student" => ctx.s2.id, "value" => "9"})
-      assert length(Assessment.list_marks(ctx.t, ctx.a)) == 2
+      render_hook(view, "keypad_close", %{"student" => ctx.s1.id, "value" => "9"})
+      assert Assessment.list_marks(ctx.t, ctx.a) == []
       refute has_element?(view, "#marks-keypad")
     end
 
