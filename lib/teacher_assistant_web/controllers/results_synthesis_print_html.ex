@@ -9,7 +9,41 @@ defmodule TeacherAssistantWeb.ResultsSynthesisPrintHTML do
   defp period_label({:trimester, t}), do: gettext("Trimestre %{n}", n: t.position)
   defp period_label({:annual, _}), do: gettext("Année")
 
-  # Every line of a sheet as `{row class, row}`: classes, group totals, the grand total.
+  # The printed pages: one per section, then the whole-school recap (when there is one).
+  defp pages(sheets, recap) do
+    sections =
+      sheets
+      |> Enum.with_index()
+      |> Enum.map(fn {sheet, i} ->
+        %{
+          id: "synthesis-sheet-#{i}",
+          conclusion_id: "synthesis-conclusion-#{i}",
+          template: sheet.template,
+          first_column: gettext("Classe"),
+          title: "#{gettext("Synthèse statistique des taux de réussite")} — #{sheet.name}",
+          rows: rows(sheet)
+        }
+      end)
+
+    sections ++ recap_page(recap)
+  end
+
+  defp recap_page(nil), do: []
+
+  defp recap_page(recap) do
+    [
+      %{
+        id: "synthesis-recap",
+        conclusion_id: "synthesis-conclusion-recap",
+        template: recap.template,
+        first_column: gettext("Section"),
+        title: gettext("Récapitulatif — Synthèse des taux de réussite"),
+        rows: Enum.map(recap.lines, &{"total", &1}) ++ [{"grand", recap.total}]
+      }
+    ]
+  end
+
+  # Every line of a sheet as `{row class, row}`: classes, group totals, the section total.
   defp rows(sheet) do
     Enum.map(sheet.lines, fn
       {:class, row} -> {nil, row}

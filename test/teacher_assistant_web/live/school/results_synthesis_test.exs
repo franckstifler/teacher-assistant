@@ -2,7 +2,15 @@ defmodule TeacherAssistantWeb.School.ResultsSynthesisTest do
   use TeacherAssistantWeb.ConnCase, async: true
   import Phoenix.LiveViewTest
 
-  alias TeacherAssistant.{Accounts, Assessment, MarksFixtures, Organization, TeacherFixtures}
+  alias TeacherAssistant.{
+    Accounts,
+    Assessment,
+    Enrollment,
+    MarksFixtures,
+    Organization,
+    TeacherFixtures
+  }
+
   alias TeacherAssistant.Academics.ResultsSynthesis
 
   setup do
@@ -22,13 +30,38 @@ defmodule TeacherAssistantWeb.School.ResultsSynthesisTest do
       assert html =~ "Synthèse statistique des taux de réussite"
       assert html =~ "Enseignement général"
       assert html =~ c.cg.label
-      assert html =~ "Total général"
+      assert html =~ "Total Enseignement général"
+      # A single section: no recap page.
+      refute html =~ "synthesis-recap"
       # Best and lowest: the only pupil with an average.
       assert html =~ "12,00"
       assert html =~ c.s1.full_name
       assert html =~ "100 %"
       assert html =~ "Le Responsable de la pédagogie"
       assert html =~ ~s(contenteditable="true")
+    end
+
+    test "a school with two sections gets a recap page", %{conn: conn} = c do
+      {:ok, _} =
+        Enrollment.create_class_group(c.head, c.year, %{label: "Tle C", level: "Tle", serie: "C"})
+
+      {:ok, _} =
+        Accounts.update_results_layout(c.head, [
+          %{name: "Section A", groups: [%{name: "A", keys: [ResultsSynthesis.class_key(c.cg)]}]},
+          %{name: "Section B", groups: [%{name: "B", keys: ["C"]}]}
+        ])
+
+      html =
+        conn
+        |> school_conn(c.head)
+        |> get(~p"/school/results/synthesis/print?#{[period: c.period]}")
+        |> html_response(200)
+
+      assert html =~ "Total Section A"
+      assert html =~ ~s(id="synthesis-recap")
+      assert html =~ "Récapitulatif"
+      assert html =~ "TOTAL GÉNÉRAL"
+      assert html =~ ~s(id="synthesis-conclusion-recap")
     end
 
     test "a teacher or a bad period is sent away", %{conn: conn} = c do

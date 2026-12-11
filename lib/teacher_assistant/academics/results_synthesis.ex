@@ -99,24 +99,29 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
   end
 
   @doc """
-  The sheets for `period` (`{:ok, sheets}`, or `{:error, :forbidden}` for whoever may
-  not open « Résultats de l'établissement »), one per section of the school's layout
-  with classes this year (then
-  « Autres classes » for keys no group lists): `[%{name, lines, total}]`, `lines` being
-  `{:class, row}` and `{:total, group_name, row}` (none for a group of one class) in print order, `total` the section's.
+  The sheets for `period` and their recap (`{:ok, %{sheets: sheets, recap: recap}}`, or
+  `{:error, :forbidden}` for whoever may not open « Résultats de l'établissement »).
+
+  One sheet per section of the school's layout with classes this year (then « Autres
+  classes » for keys no group lists): `[%{name, class_group, lines, total}]`, `lines`
+  being `{:class, row}` and `{:total, group_name, row}` (none for a group of one class)
+  in print order, `total` the section's (« Total <section> »).
+
+  The recap (2026-12-11), nil for a single sheet: `%{lines, total}`, `lines` each sheet's
+  total under the section's name, `total` the whole school's (« TOTAL GÉNÉRAL »).
   A row is `%{label, g, f, t, with_average, passed, rate, best, lowest, mean}`;
   `best` / `lowest` are `%{average, names}` (every pupil at that average) or nil, `rate` whole percent or nil.
   """
   def sheets(%Scope{} = scope, %AcademicYear{} = year, period) do
     if ReportCards.can_publish?(scope) do
       classes = Enrollment.list_class_groups(scope, year)
-      {:ok, build_sheets(scope, year, classes, period, layout(scope, classes))}
+      {:ok, build(scope, year, classes, period, layout(scope, classes))}
     else
       {:error, :forbidden}
     end
   end
 
-  defp build_sheets(scope, year, classes, period, layout) do
+  defp build(scope, year, classes, period, layout) do
     sources = ReportCards.class_pupils(scope, classes, period)
     names = names(scope, sources)
 
@@ -152,9 +157,28 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
           [%{name: gettext("Autres classes"), groups: [%{name: gettext("Autres"), keys: keys}]}]
       end
 
-    (layout ++ others)
-    |> Enum.map(&sheet(&1, by_key, {sources, counted}, class_rows))
-    |> Enum.reject(&(&1.lines == []))
+    sheets =
+      (layout ++ others)
+      |> Enum.map(&sheet(&1, by_key, {sources, counted}, class_rows))
+      |> Enum.reject(&(&1.lines == []))
+
+    %{
+      sheets: Enum.map(sheets, &Map.delete(&1, :classes)),
+      recap: recap(sheets, {sources, counted}, class_rows)
+    }
+  end
+
+  # The whole school, from the same pupils and rules as the sheets: one line per
+  # section, then « TOTAL GÉNÉRAL ». A single section would only repeat its sheet.
+  defp recap(sheets, _sources, _class_rows) when length(sheets) < 2, do: nil
+
+  defp recap(sheets, sources, class_rows) do
+    all = sheets |> Enum.flat_map(& &1.classes) |> Enum.uniq_by(& &1.id)
+
+    %{
+      lines: Enum.map(sheets, &%{&1.total | label: &1.name}),
+      total: total(gettext("TOTAL GÉNÉRAL"), all, sources, class_rows)
+    }
   end
 
   # --- Default layout ---------------------------------------------------------------
@@ -260,7 +284,8 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
       name: section.name,
       class_group: List.first(all),
       lines: lines,
-      total: total(gettext("Total général"), all, sources, class_rows)
+      classes: all,
+      total: total(gettext("Total %{group}", group: section.name), all, sources, class_rows)
     }
   end
 

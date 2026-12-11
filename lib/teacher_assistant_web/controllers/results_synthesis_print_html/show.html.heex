@@ -61,20 +61,14 @@
       {gettext("Aucune classe cette année.")}
     </p>
 
-    <section
-      :for={{sheet, i} <- Enum.with_index(@sheets)}
-      class="sheet"
-      id={"synthesis-sheet-#{i}"}
-    >
+    <section :for={page <- pages(@sheets, @recap)} class="sheet" id={page.id}>
       <.official_header
-        :if={sheet.template}
-        header={sheet.template.header}
-        logo?={sheet.template.header.logo?}
+        :if={page.template}
+        header={page.template.header}
+        logo?={page.template.header.logo?}
       />
 
-      <h1>
-        {gettext("Synthèse statistique des taux de réussite")} — {sheet.name}
-      </h1>
+      <h1>{page.title}</h1>
       <p class="meta">
         {period_label(@period)} — {gettext("Année scolaire")} {@year}
       </p>
@@ -82,7 +76,7 @@
       <table>
         <thead>
           <tr>
-            <th rowspan="2">{gettext("Classe")}</th>
+            <th rowspan="2">{page.first_column}</th>
             <th colspan="3">{gettext("Effectif")}</th>
             <th rowspan="2">{gettext("Moy. ≥ 10")}</th>
             <th rowspan="2">{gettext("Taux de réussite")}</th>
@@ -101,7 +95,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr :for={{kind, row} <- rows(sheet)} class={kind}>
+          <tr :for={{kind, row} <- page.rows} class={kind}>
             <td class="l">{row.label}</td>
             <td>{row.g}</td>
             <td>{row.f}</td>
@@ -119,7 +113,7 @@
 
       <div class="conclusion">
         <strong>{gettext("Conclusion :")}</strong>
-        <div class="box" contenteditable="true" id={"synthesis-conclusion-#{i}"}></div>
+        <div class="box" contenteditable="true" id={page.conclusion_id}></div>
       </div>
 
       <div class="foot">
