@@ -230,7 +230,7 @@ msgstr "Année"
 #: lib/teacher_assistant_web/controllers/receipt_verify_html/show.html.heex:39
 #: lib/teacher_assistant_web/controllers/receipt_verify_html/show.html.heex:51
 #: lib/teacher_assistant_web/controllers/receipt_verify_html/show.html.heex:77
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:85
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html.ex:22
 #: lib/teacher_assistant_web/controllers/timetable_print_html/general.html.heex:46
 #: lib/teacher_assistant_web/controllers/timetable_print_html/show.html.heex:60
 #: lib/teacher_assistant_web/live/school/absence_totals_live.ex:104
@@ -405,7 +405,7 @@ msgstr "Discipline"
 #: lib/teacher_assistant_web/controllers/class_list_print_html/roster.html.heex:89
 #: lib/teacher_assistant_web/controllers/class_list_print_html/working.html.heex:74
 #: lib/teacher_assistant_web/controllers/council_print_html/show.html.heex:77
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:86
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:80
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:74
 #: lib/teacher_assistant_web/live/school/council_live.ex:598
 #: lib/teacher_assistant_web/live/school/results_live.ex:206
@@ -422,7 +422,7 @@ msgstr "Effectif"
 #: lib/teacher_assistant_web/controllers/council_print_html/show.html.heex:53
 #: lib/teacher_assistant_web/controllers/entry_report_print_html/show.html.heex:69
 #: lib/teacher_assistant_web/controllers/marks_backlog_print_html/show.html.heex:55
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:79
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:73
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:66
 #: lib/teacher_assistant_web/controllers/timetable_print_html/general.html.heex:36
 #: lib/teacher_assistant_web/controllers/timetable_print_html/show.html.heex:54
@@ -624,8 +624,8 @@ msgstr "Membres"
 msgid "Membres"
 msgstr "Membres"
 
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:98
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:100
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:92
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:94
 #: lib/teacher_assistant_web/live/school/evaluations_live.ex:301
 #: lib/teacher_assistant_web/live/school/new_year_live.ex:312
 #: lib/teacher_assistant_web/live/school/rooms_live.ex:257
@@ -1175,13 +1175,13 @@ msgstr "Note"
 msgid "Note×Coef"
 msgstr "Note×Coef"
 
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:90
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:84
 #: lib/teacher_assistant_web/live/school/results_live.ex:193
 #, elixir-autogen, elixir-format
 msgid "Plus faible moyenne"
 msgstr "Plus faible moyenne"
 
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:89
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:83
 #: lib/teacher_assistant_web/live/school/results_live.ex:192
 #, elixir-autogen, elixir-format
 msgid "Plus forte moyenne"
@@ -1194,7 +1194,7 @@ msgstr "Tableau d'honneur"
 
 #: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:398
 #: lib/teacher_assistant_web/controllers/council_print_html/show.html.heex:79
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:88
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:82
 #: lib/teacher_assistant_web/live/school/council_live.ex:606
 #: lib/teacher_assistant_web/live/school/results_live.ex:191
 #, elixir-autogen, elixir-format
@@ -6689,7 +6689,7 @@ msgstr "Aucune autre classe à ce niveau."
 msgid "Aucune classe ne correspond à ce filtre."
 msgstr "Aucune classe ne correspond à ce filtre."
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:152
+#: lib/teacher_assistant/academics/results_synthesis.ex:157
 #: lib/teacher_assistant_web/components/ui_components.ex:493
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:779
 #: lib/teacher_assistant_web/live/school/classes_live.ex:719
@@ -7217,7 +7217,7 @@ msgid "Erreur"
 msgstr ""
 
 #: lib/teacher_assistant_web/controllers/class_list_print_html/working.html.heex:74
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:95
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:89
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:76
 #: lib/teacher_assistant_web/live/school/enroll_import_live.ex:291
 #: lib/teacher_assistant_web/live/teacher/statistics_live.ex:244
@@ -7231,7 +7231,7 @@ msgid "Format attendu · une ligne par élève"
 msgstr ""
 
 #: lib/teacher_assistant_web/controllers/class_list_print_html/working.html.heex:74
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:94
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:88
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:75
 #: lib/teacher_assistant_web/live/school/enroll_import_live.ex:290
 #: lib/teacher_assistant_web/live/teacher/statistics_live.ex:243
@@ -9171,8 +9171,8 @@ msgstr ""
 msgid "Mercredi après-midi libre"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:97
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:99
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:91
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:93
 #: lib/teacher_assistant_web/live/school/council_live.ex:481
 #, elixir-autogen, elixir-format
 msgid "Moy."
@@ -11118,7 +11118,7 @@ msgid "Le Directeur"
 msgstr "Le Directeur"
 
 #: lib/teacher_assistant/accounts/head_title.ex:15
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:131
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:125
 #, elixir-autogen, elixir-format
 msgid "Le Proviseur"
 msgstr "Le Proviseur"
@@ -15744,7 +15744,7 @@ msgstr ""
 #: lib/teacher_assistant_web/controllers/entry_report_print_html/show.html.heex:144
 #: lib/teacher_assistant_web/controllers/mark_sheet_print_html/show.html.heex:112
 #: lib/teacher_assistant_web/controllers/marks_backlog_print_html/show.html.heex:110
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:135
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:129
 #: lib/teacher_assistant_web/controllers/statistics_print_html/show.html.heex:110
 #, elixir-autogen, elixir-format
 msgid "Imprimé le %{date}"
@@ -18069,7 +18069,7 @@ msgstr ""
 msgid "Aucune série ou filière : choisissez ce groupe dans la liste d’une classe."
 msgstr ""
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:152
+#: lib/teacher_assistant/academics/results_synthesis.ex:157
 #, elixir-autogen, elixir-format
 msgid "Autres classes"
 msgstr ""
@@ -18079,7 +18079,7 @@ msgstr ""
 msgid "Ces classes s’impriment sous « Autres classes » tant qu’elles n’ont pas de groupe."
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:121
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:115
 #, elixir-autogen, elixir-format
 msgid "Conclusion :"
 msgstr ""
@@ -18090,7 +18090,7 @@ msgstr ""
 msgid "Enregistrement impossible."
 msgstr ""
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:208
+#: lib/teacher_assistant/academics/results_synthesis.ex:232
 #, elixir-autogen, elixir-format
 msgid "Enseignement général"
 msgstr ""
@@ -18100,37 +18100,37 @@ msgstr ""
 msgid "Groupe de %{key}"
 msgstr ""
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:223
+#: lib/teacher_assistant/academics/results_synthesis.ex:247
 #, elixir-autogen, elixir-format
 msgid "Génie civil"
 msgstr ""
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:224
+#: lib/teacher_assistant/academics/results_synthesis.ex:248
 #, elixir-autogen, elixir-format
 msgid "Génie mécanique"
 msgstr ""
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:222
+#: lib/teacher_assistant/academics/results_synthesis.ex:246
 #, elixir-autogen, elixir-format
 msgid "Génie électrique"
 msgstr ""
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:225
+#: lib/teacher_assistant/academics/results_synthesis.ex:249
 #, elixir-autogen, elixir-format
 msgid "Habillement"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:127
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "Le Responsable de la pédagogie"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:91
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:85
 #, elixir-autogen, elixir-format
 msgid "Moy. générale"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:87
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:81
 #, elixir-autogen, elixir-format
 msgid "Moy. ≥ 10"
 msgstr ""
@@ -18185,32 +18185,33 @@ msgstr ""
 msgid "Revenir aux regroupements proposés ? Vos changements seront perdus."
 msgstr ""
 
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html.ex:39
 #: lib/teacher_assistant_web/live/school/results_layout_live.ex:425
 #, elixir-autogen, elixir-format
 msgid "Section"
 msgstr ""
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:217
+#: lib/teacher_assistant/academics/results_synthesis.ex:241
 #, elixir-autogen, elixir-format
 msgid "Section Industrielle"
 msgstr ""
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:218
+#: lib/teacher_assistant/academics/results_synthesis.ex:242
 #, elixir-autogen, elixir-format
 msgid "Section STT"
 msgstr ""
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:220
+#: lib/teacher_assistant/academics/results_synthesis.ex:244
 #, elixir-autogen, elixir-format
 msgid "Section anglophone"
 msgstr ""
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:219
+#: lib/teacher_assistant/academics/results_synthesis.ex:243
 #, elixir-autogen, elixir-format
 msgid "Section francophone"
 msgstr ""
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:227
+#: lib/teacher_assistant/academics/results_synthesis.ex:251
 #, elixir-autogen, elixir-format
 msgid "Social"
 msgstr ""
@@ -18225,29 +18226,25 @@ msgstr ""
 msgid "Synthèse par section"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:76
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html.ex:23
 #, elixir-autogen, elixir-format
 msgid "Synthèse statistique des taux de réussite"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:96
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:90
 #, elixir-autogen, elixir-format
 msgid "T"
 msgstr ""
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:226
+#: lib/teacher_assistant/academics/results_synthesis.ex:250
 #, elixir-autogen, elixir-format
 msgid "Tertiaire"
 msgstr ""
 
-#: lib/teacher_assistant/academics/results_synthesis.ex:252
+#: lib/teacher_assistant/academics/results_synthesis.ex:276
+#: lib/teacher_assistant/academics/results_synthesis.ex:288
 #, elixir-autogen, elixir-format
 msgid "Total %{group}"
-msgstr ""
-
-#: lib/teacher_assistant/academics/results_synthesis.ex:263
-#, elixir-autogen, elixir-format
-msgid "Total général"
 msgstr ""
 
 #: lib/teacher_assistant_web/live/school/results_layout_live.ex:293
@@ -18481,4 +18478,14 @@ msgstr ""
 #: lib/teacher_assistant_web/live/school/quick_entry_live.ex:394
 #, elixir-autogen, elixir-format
 msgid "créée à la 1re note"
+msgstr ""
+
+#: lib/teacher_assistant_web/controllers/results_synthesis_print_html.ex:40
+#, elixir-autogen, elixir-format
+msgid "Récapitulatif — Synthèse des taux de réussite"
+msgstr ""
+
+#: lib/teacher_assistant/academics/results_synthesis.ex:180
+#, elixir-autogen, elixir-format
+msgid "TOTAL GÉNÉRAL"
 msgstr ""
