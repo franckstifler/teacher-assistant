@@ -2,9 +2,10 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
   @moduledoc """
   « Synthèse statistique des taux de réussite » (2026-12-09): the paper form a school
   hands the delegation, one sheet per section. Per class, then per group of classes
-  (« Total Génie électrique ») and for the section (« Total général »): effectif G/F/T,
-  pupils at 10 or more, success rate, best and lowest average with the pupil's name,
-  general average.
+  (« Total Génie électrique ») and for the section (« Total Section Industrielle »):
+  effectif G/F/T, pupils at 10 or more, success rate, best and lowest average with the
+  pupils' names (every one at that average), general average. Then, with several
+  sections, a recap page: each section's total and the school's « TOTAL GÉNÉRAL ».
 
   The pupils and averages are those of « Résultats de l'établissement »
   (`ReportCards.class_pupils/4`, `PassCounts`). The groupings are the school's
@@ -110,7 +111,7 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
   The recap (2026-12-11), nil for a single sheet: `%{lines, total}`, `lines` each sheet's
   total under the section's name, `total` the whole school's (« TOTAL GÉNÉRAL »).
   A row is `%{label, g, f, t, with_average, passed, rate, best, lowest, mean}`;
-  `best` / `lowest` are `%{average, names}` (every pupil at that average) or nil, `rate` whole percent or nil.
+  `best` / `lowest` are `%{average, ids, names}` (every pupil at that average) or nil, `rate` whole percent or nil.
   """
   def sheets(%Scope{} = scope, %AcademicYear{} = year, period) do
     if ReportCards.can_publish?(scope) do
@@ -318,11 +319,19 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
       list ->
         %{average: average} = pick.(list, & &1.average, Decimal)
 
-        %{
-          average: average,
-          names:
-            for(e <- list, Decimal.equal?(e.average, average), n <- e.names, uniq: true, do: n)
-        }
+        # A pupil listed in two of the classes (moved) once; two pupils who share a
+        # name both.
+        {ids, names} =
+          for(
+            e <- list,
+            Decimal.equal?(e.average, average),
+            pair <- Enum.zip(e.ids, e.names),
+            uniq: true,
+            do: pair
+          )
+          |> Enum.unzip()
+
+        %{average: average, ids: ids, names: names}
     end
   end
 
@@ -357,7 +366,12 @@ defmodule TeacherAssistant.Academics.ResultsSynthesis do
 
   defp extreme(graded, pick, names) do
     pupils = at_extreme(graded, pick)
-    %{average: hd(pupils).average, names: Enum.map(pupils, &Map.get(names, &1.id, ""))}
+
+    %{
+      average: hd(pupils).average,
+      ids: Enum.map(pupils, & &1.id),
+      names: Enum.map(pupils, &Map.get(names, &1.id, ""))
+    }
   end
 
   # Every graded pupil at the best (or lowest) average: ties all print.

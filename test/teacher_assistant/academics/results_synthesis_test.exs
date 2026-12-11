@@ -112,7 +112,8 @@ defmodule TeacherAssistant.Academics.ResultsSynthesisTest do
                industrielle.lines
 
       assert %{label: "ELEQ 1", g: 1, f: 1, t: 2, with_average: 2, passed: 1, rate: 50} = eleq
-      assert eleq.best == %{average: Decimal.new("14.00"), names: ["Élève ELEQ 1 1"]}
+      assert %{average: %Decimal{} = top, names: ["Élève ELEQ 1 1"]} = eleq.best
+      assert Decimal.equal?(top, 14)
       assert eleq.lowest.names == ["Élève ELEQ 1 2"]
       assert Decimal.equal?(eleq.mean, 11)
 
@@ -140,7 +141,8 @@ defmodule TeacherAssistant.Academics.ResultsSynthesisTest do
       assert %{label: "TOTAL GÉNÉRAL", g: 3, f: 3, t: 6, with_average: 4, passed: 2, rate: 50} =
                recap.total
 
-      assert recap.total.best == %{average: Decimal.new("14.00"), names: ["Élève ELEQ 1 1"]}
+      assert %{average: %Decimal{} = best, names: ["Élève ELEQ 1 1"]} = recap.total.best
+      assert Decimal.equal?(best, 14)
       assert recap.total.lowest.names == ["Élève 2nde F3 2"]
       assert Decimal.equal?(recap.total.lowest.average, 6)
       assert Decimal.equal?(recap.total.mean, Decimal.new("9.5"))
@@ -174,6 +176,16 @@ defmodule TeacherAssistant.Academics.ResultsSynthesisTest do
 
       assert recap.total.lowest.names ==
                ["Élève 2nde F3 2", "Élève MACO 1 1", "Élève MACO 1 2"]
+    end
+
+    test "two pupils with the same name both print on a total line", c do
+      class!(c.scope, c.head, c.year, c.seq, "MACO 1", "1ère Année", "MACO", [
+        {:m, 6, "Élève 2nde F3 2"}
+      ])
+
+      assert {:ok, %{sheets: [industrielle | _], recap: recap}} = sheets(c)
+      assert industrielle.total.lowest.names == ["Élève 2nde F3 2", "Élève 2nde F3 2"]
+      assert recap.total.lowest.names == ["Élève 2nde F3 2", "Élève 2nde F3 2"]
     end
 
     test "a saved layout wins; a key it misses prints under « Autres classes »", c do
@@ -250,9 +262,14 @@ defmodule TeacherAssistant.Academics.ResultsSynthesisTest do
     {:ok, context} = Curriculum.assign_teacher(scope, class, head, %{subject: "Mathématiques"})
     {:ok, assessment} = Assessment.create_assessment(scope, context, seq, %{label: "Devoir 1"})
 
-    for {{sex, score}, i} <- Enum.with_index(entries, 1) do
-      {:ok, student} =
-        Enrollment.add_student(scope, class, %{full_name: "Élève #{label} #{i}", sex: sex})
+    for {entry, i} <- Enum.with_index(entries, 1) do
+      {sex, score, name} =
+        case entry do
+          {sex, score} -> {sex, score, "Élève #{label} #{i}"}
+          named -> named
+        end
+
+      {:ok, student} = Enrollment.add_student(scope, class, %{full_name: name, sex: sex})
 
       if score,
         do:
