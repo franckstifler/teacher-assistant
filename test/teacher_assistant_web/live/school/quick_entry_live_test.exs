@@ -41,6 +41,8 @@ defmodule TeacherAssistantWeb.School.QuickEntryLiveTest do
     assert length(Assessment.list_marks(c.head, c.a)) == 1
     assert has_element?(view, "#qe-cell-#{c.s2.id}-#{c.a.id}.input-error[value='25']")
     assert has_element?(view, "#quick-entry-error", "Beti")
+    assert_push_event(view, "qe-focus", %{id: id})
+    assert id == "qe-cell-#{c.s2.id}-#{c.a.id}"
   end
 
   test "a placeholder column creates « Séquence N » on the first mark", c do

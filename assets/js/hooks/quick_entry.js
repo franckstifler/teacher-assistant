@@ -52,6 +52,8 @@ export const QuickEntry = {
     }
 
     this.el.addEventListener("keydown", this.onKey)
+    // A refused value: the server sends the cursor back to its cell.
+    this.handleEvent("qe-focus", ({id}) => focusCell(document.getElementById(id)))
   },
 
   destroyed() {

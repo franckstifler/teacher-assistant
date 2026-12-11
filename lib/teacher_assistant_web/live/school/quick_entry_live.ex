@@ -7,7 +7,7 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
   """
   use TeacherAssistantWeb, :live_view
 
-  alias TeacherAssistant.Academics.{MarkEntry, QuickEntry, StaffMarks}
+  alias TeacherAssistant.Academics.{MarkEntry, QuickEntry, SchoolTemplates, StaffMarks}
   alias TeacherAssistant.Organization
 
   def mount(_params, _session, socket) do
@@ -20,7 +20,11 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
        assign(socket,
          page_title: gettext("Saisie rapide"),
          courses: courses,
-         classes: courses |> Enum.map(& &1.class_group) |> Enum.uniq_by(& &1.id),
+         classes:
+           courses
+           |> Enum.map(& &1.class_group)
+           |> Enum.uniq_by(& &1.id)
+           |> Enum.sort_by(&SchoolTemplates.class_sort_key/1),
          class_id: nil,
          course_id: nil,
          grid: nil,
@@ -97,11 +101,14 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
          assign(socket, grid: grid, typed: Map.delete(typed, {student_id, key}), error: nil)}
 
       {:error, reason} when reason in [:unreadable, :out_of_range] ->
+        # The keyboard flow has moved on: bring the cursor back to the refused cell.
         {:noreply,
-         assign(socket,
+         socket
+         |> assign(
            typed: Map.put(typed, {student_id, key}, raw),
            error: cell_error(reason, socket.assigns.grid, student_id, raw)
-         )}
+         )
+         |> push_event("qe-focus", %{id: "qe-cell-#{student_id}-#{key}"})}
 
       {:error, reason} ->
         grid =
@@ -336,6 +343,12 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
                     class="px-2 pb-2 text-center font-medium"
                   >
                     <span class="block truncate">{col.label}</span>
+                    <span
+                      :if={is_nil(col.assessment)}
+                      class="block text-[0.7rem] text-base-content/60"
+                    >
+                      {gettext("créée à la 1re note")}
+                    </span>
                     <span class="ta-num block text-xs text-base-content/60">
                       {max_label(col.max)} · {col.filled}/{length(@grid.rows)}
                     </span>
