@@ -130,17 +130,21 @@ defmodule TeacherAssistantWeb.Teacher.MarksLiveTest do
     refute has_element?(view, "#new-eval-empty")
   end
 
-  test "shows the calendar séquence read-only when no entry window is open", c do
+  test "shows the last séquence opened, read-only, when no entry window is open", c do
     today = TeacherAssistant.Academics.Reference.today()
     {first, second} = overlap_sequences!(c)
     update_sequence!(c.scope, first, %{entry_deadline: Date.add(today, -1)})
     update_sequence!(c.scope, second, %{entry_opening_date: Date.add(today, 1)})
 
+    # Not the calendar's séquence, which is not open for entry yet.
     {:ok, view, _html} = live(c.conn, ~p"/teacher/contexts/#{c.ctx.id}/marks")
-    assert has_element?(view, "#seq-tab-#{second.id}[aria-current='page']")
-    assert has_element?(view, "#upcoming-banner")
+    assert has_element?(view, "#seq-tab-#{first.id}[aria-current='page']")
+    assert has_element?(view, "#locked-banner")
     refute has_element?(view, "#marks-sequence-choice")
     refute has_element?(view, "#new-eval-empty")
+
+    view |> element("#seq-tab-#{second.id}") |> render_click()
+    assert has_element?(view, "#upcoming-banner")
   end
 
   test "opens a direct assessment link and refuses a stale assessment target", c do

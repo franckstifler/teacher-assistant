@@ -9,7 +9,7 @@ defmodule TeacherAssistant.Academics.RollCallHistory do
   require Ash.Query
 
   alias TeacherAssistant.{Assessment, Curriculum, Enrollment, Organization, Scope}
-  alias TeacherAssistant.Academics.{AttendanceEntry, Reference}
+  alias TeacherAssistant.Academics.{AttendanceEntry, EntryProgress, Reference}
 
   def load(
         %Scope{current_workspace: %{}, current_academic_year: %{} = year, current_user: %{}} =
@@ -26,7 +26,7 @@ defmodule TeacherAssistant.Academics.RollCallHistory do
 
       sequence =
         Enum.find(sequences, &(&1.id == params["seq"])) ||
-          Assessment.default_sequence(sequences, Reference.today())
+          EntryProgress.default_sequence(sequences, Reference.today())
 
       date = selected_date(params["date"], year)
       entries = read_entries(query, sequence, date, scope)

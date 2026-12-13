@@ -22,6 +22,7 @@ defmodule TeacherAssistant.Academics.EntryProgress do
     Assessment,
     ClassGroup,
     Enrollment,
+    Lock,
     Mark,
     Reference,
     Sequence,
@@ -230,6 +231,29 @@ defmodule TeacherAssistant.Academics.EntryProgress do
     Enum.find(sequences, &within?(&1, today)) ||
       sequences |> Enum.filter(&started?(&1, today)) |> List.last() ||
       hd(sequences)
+  end
+
+  @doc """
+  The séquence to show by default for mark entry: of those open for entry on `today`,
+  the one with the nearest deadline; else the last whose entry has opened (so a
+  séquence started but not yet open for entry is never the default while an earlier
+  one can be shown); else the first. Without the deadlines loaded, `default_sequence/2`.
+  """
+  def entry_sequence([], _today), do: nil
+
+  def entry_sequence(sequences, %Date{} = today) do
+    if Enum.all?(sequences, &match?(%Date{}, &1.grade_entry_deadline)) do
+      open = Enum.filter(sequences, &Lock.entry_open?(&1, today))
+
+      # On a tie, the earlier séquence (the sort is stable).
+      if open != [],
+        do: open |> Enum.sort_by(& &1.grade_entry_deadline, Date) |> hd(),
+        else:
+          sequences |> Enum.reject(&Lock.entry_not_open?(&1, today)) |> List.last() ||
+            hd(sequences)
+    else
+      default_sequence(sequences, today)
+    end
   end
 
   defp within?(seq, today), do: started?(seq, today) and Date.compare(today, seq.end_date) != :gt

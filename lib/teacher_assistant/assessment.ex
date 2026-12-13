@@ -342,9 +342,13 @@ defmodule TeacherAssistant.Assessment do
   def teacher_statistics(%Scope{} = scope, teacher, period),
     do: TeacherAssistant.Academics.TeacherStatistics.table(scope, teacher, period)
 
-  @doc "The séquence shown by default on `today` (current, else last started, else first)."
+  @doc """
+  The séquence shown by default on mark pages on `today`: the one open for entry with
+  the nearest deadline (`EntryProgress.entry_sequence/2`). Pages about dates (absences,
+  roll calls) use `EntryProgress.default_sequence/2`, the séquence `today` falls in.
+  """
   def default_sequence(sequences, %Date{} = today),
-    do: EntryProgress.default_sequence(sequences, today)
+    do: EntryProgress.entry_sequence(sequences, today)
 
   # --- Entry reminders (spec KLM8, N06) ------------------------------------------
 

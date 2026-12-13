@@ -245,18 +245,50 @@ defmodule TeacherAssistant.Academics.EntryProgressTest do
 
   test "default_sequence picks the current, else last started, else first" do
     seqs = [seq(~D[2026-09-07], ~D[2026-10-02]), seq(~D[2026-10-05], ~D[2026-11-06])]
-    assert Assessment.default_sequence(seqs, ~D[2026-09-20]) == hd(seqs)
-    assert Assessment.default_sequence(seqs, ~D[2026-10-03]) == hd(seqs)
+    assert EntryProgress.default_sequence(seqs, ~D[2026-09-20]) == hd(seqs)
+    assert EntryProgress.default_sequence(seqs, ~D[2026-10-03]) == hd(seqs)
+    assert EntryProgress.default_sequence(seqs, ~D[2026-10-10]) == List.last(seqs)
+    assert EntryProgress.default_sequence(seqs, ~D[2026-12-10]) == List.last(seqs)
+    assert EntryProgress.default_sequence(seqs, ~D[2026-08-01]) == hd(seqs)
+    assert EntryProgress.default_sequence([], ~D[2026-08-01]) == nil
+    # Without deadlines loaded, the marks default is the same.
     assert Assessment.default_sequence(seqs, ~D[2026-10-10]) == List.last(seqs)
-    assert Assessment.default_sequence(seqs, ~D[2026-12-10]) == List.last(seqs)
-    assert Assessment.default_sequence(seqs, ~D[2026-08-01]) == hd(seqs)
-    assert Assessment.default_sequence([], ~D[2026-08-01]) == nil
   end
 
-  defp seq(from, to),
+  test "the marks default is the séquence open for entry with the nearest deadline" do
+    # Séquences 1–2 close on 13 Dec; séquence 3 started on 5 Dec but opens on 19 Jan.
+    [s1, s2, s3] =
+      seqs = [
+        seq(~D[2026-09-07], ~D[2026-10-16], deadline: ~D[2026-12-13]),
+        seq(~D[2026-10-19], ~D[2026-12-04], deadline: ~D[2026-12-13]),
+        seq(~D[2026-12-05], ~D[2027-02-09], deadline: ~D[2027-02-20], opens: ~D[2027-01-19])
+      ]
+
+    assert Assessment.default_sequence(seqs, ~D[2026-12-13]) == s1
+    earlier = %{s1 | grade_entry_deadline: ~D[2026-12-06]}
+    assert Assessment.default_sequence([earlier, s2, s3], ~D[2026-12-10]) == s2
+    # None open: the last one whose entry opened, not the one not open yet.
+    assert Assessment.default_sequence(seqs, ~D[2026-12-20]) == s2
+    assert Assessment.default_sequence(seqs, ~D[2027-01-19]) == s3
+    # Before any opens: the first.
+    assert Assessment.default_sequence(seqs, ~D[2026-09-01]) == s1
+
+    # No opening date: a séquence opens on its start, and the older deadline goes first.
+    [a, b] = [
+      seq(~D[2026-09-07], ~D[2026-10-16], deadline: ~D[2026-10-23]),
+      seq(~D[2026-10-19], ~D[2026-12-04], deadline: ~D[2026-12-11])
+    ]
+
+    assert Assessment.default_sequence([a, b], ~D[2026-10-20]) == a
+    assert Assessment.default_sequence([a, b], ~D[2026-10-24]) == b
+  end
+
+  defp seq(from, to, opts \\ []),
     do: %TeacherAssistant.Academics.Sequence{
       start_date: from,
       end_date: to,
+      grade_entry_deadline: Keyword.get(opts, :deadline, %Ash.NotLoaded{}),
+      entry_opening_date: opts[:opens],
       id: Ecto.UUID.generate()
     }
 
