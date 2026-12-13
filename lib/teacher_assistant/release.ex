@@ -133,6 +133,39 @@ defmodule TeacherAssistant.Release do
     end
   end
 
+  @doc """
+  One-time repair (2026-12-13, see `TeacherAssistant.Academics.MistakenDepartures`):
+  in one school, as the member `actor_id` (Proviseur or Censeur), moves every
+  departure dated `left_on` (ISO date) to the school year's first day, so those
+  pupils count in no séquence. Without `apply: true` it only prints, per class, how
+  many it would move:
+
+      bin/teacher_assistant rpc 'TeacherAssistant.Release.backdate_departures("<school id>", "<member id>", "2026-11-24", apply: true)'
+  """
+  def backdate_departures(workspace_id, actor_id, left_on, opts \\ []) do
+    alias TeacherAssistant.Academics.MistakenDepartures
+
+    mode = if opts[:apply] == true, do: :apply, else: :preview
+
+    with {:ok, actor} <- Ash.get(TeacherAssistant.Accounts.User, actor_id, authorize?: false),
+         {:ok, scope} <- TeacherAssistant.Accounts.Workspaces.scope_for(actor, workspace_id),
+         {:ok, date} <- Date.from_iso8601(left_on) do
+      results = MistakenDepartures.backdate(scope, date, mode)
+
+      for {{outcome, class}, n} <-
+            Enum.frequencies(results) |> Enum.sort_by(&elem(elem(&1, 0), 1)),
+          do: IO.puts("#{inspect(outcome)}  #{class}: #{n}")
+
+      IO.puts(
+        "#{Enum.count(results, &(elem(&1, 0) == :would_apply))} would move (preview), " <>
+          "#{Enum.count(results, &(elem(&1, 0) == :applied))} moved, " <>
+          "#{Enum.count(results, &match?({{:error, _}, _}, &1))} refused"
+      )
+
+      :ok
+    end
+  end
+
   defp repos do
     Application.fetch_env!(@app, :ecto_repos)
   end
