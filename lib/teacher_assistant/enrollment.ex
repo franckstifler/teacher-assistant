@@ -910,9 +910,22 @@ defmodule TeacherAssistant.Enrollment do
     end
   end
 
+  @doc """
+  Moves the enrollment to `cg` (same year). The pupil's marks of a course shared with
+  the new class follow them to its evaluations (`StrandedMarks.move/2`).
+  """
   def transfer(%Scope{} = scope, %Enrollment{} = e, %ClassGroup{} = cg) do
     if cg.academic_year_id == e.academic_year_id do
-      update_enrollment(e, %{class_group_id: cg.id}, scope: scope)
+      TeacherAssistant.Repo.transaction(fn ->
+        case update_enrollment(e, %{class_group_id: cg.id}, scope: scope) do
+          {:ok, moved} ->
+            TeacherAssistant.Academics.StrandedMarks.move(e.workspace_id, [e.student_id])
+            moved
+
+          {:error, error} ->
+            TeacherAssistant.Repo.rollback(error)
+        end
+      end)
     else
       {:error, :different_year}
     end
