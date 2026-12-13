@@ -23,8 +23,15 @@ defmodule TeacherAssistantWeb.School.CorrectionsLive do
   @first_students 5
 
   def mount(_params, _session, socket) do
-    scope = socket.assigns.current_scope
-    :ok = Assessment.mark_corrections_seen(scope)
+    :ok = Assessment.mark_corrections_seen(socket.assigns.current_scope)
+    # The menu badge was counted before: the decisions are seen now.
+    scope =
+      TeacherAssistantWeb.Spaces.clear_badge(
+        socket.assigns.current_scope,
+        "nav-school-corrections"
+      )
+
+    socket = assign(socket, :current_scope, scope)
 
     labels =
       if scope.current_workspace,

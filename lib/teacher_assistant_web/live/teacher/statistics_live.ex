@@ -259,8 +259,18 @@ defmodule TeacherAssistantWeb.Teacher.StatisticsLive do
                 class={row.class_label && "text-base-content/80"}
               >
                 <td class="sticky left-0 z-10 min-w-36 max-w-44 bg-base-100 font-sans">
-                  <span :if={is_nil(row.class_label)} class="font-medium">{row.course.title}</span>
-                  <span :if={row.class_label} class="pl-4">↳ {row.class_label}</span>
+                  <span :if={is_nil(row.class_label)} class="font-medium">
+                    <%!-- The class never breaks (« 6e » / « A »); a long subject may. --%>
+                    <%= if row.course.name != row.course.title do %>
+                      {row.course.subject}
+                      <span class="whitespace-nowrap">· {row.course.name}</span>
+                    <% else %>
+                      {row.course.title}
+                    <% end %>
+                  </span>
+                  <span :if={row.class_label} class="whitespace-nowrap pl-4">
+                    ↳ {row.class_label}
+                  </span>
                   <details
                     :if={row.mentions != []}
                     id={"stats-mentions-#{row_id(row)}"}

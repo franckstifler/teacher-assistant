@@ -180,7 +180,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
   attr :compact, :boolean, default: false, doc: "plain coloured text (phone row)"
 
   def appreciation(%{entry: {:ok, :absent}} = assigns),
-    do: ~H|<span class="text-error">{gettext("Absent — rattrapage possible")}</span>|
+    do: ~H|<span class="text-error">{absent_mention(@grading_rules)}</span>|
 
   def appreciation(%{entry: {:ok, :excused}} = assigns),
     do: ~H|<span class="text-base-content/70">{gettext("Absence justifiée")}</span>|
@@ -494,7 +494,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
       data-value={@value}
       data-max={Decimal.to_string(@column.max_score, :normal)}
       data-bands={bands_json(@grading_rules)}
-      data-absent={gettext("Absent — rattrapage possible")}
+      data-absent={absent_mention(@grading_rules)}
       data-excused={gettext("Absence justifiée")}
       class="fixed inset-0 z-50 flex flex-col bg-base-100 sm:hidden"
     >
@@ -565,7 +565,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
           <p id="keypad-student" class="line-clamp-2 text-[1.375rem] font-semibold leading-tight">
             {@focus.student.full_name}
           </p>
-          <%!-- A long mention (« Absent — rattrapage possible ») next to ABS does not fit
+          <%!-- A long mention (« Absent — rattrapage attendu ») next to ABS does not fit
                a narrow phone: it moves under the mark, right-aligned, instead of being
                cut, and « / 20 » never breaks. --%>
           <div class="ta-num flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
@@ -726,7 +726,7 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
     """
   end
 
-  defp keypad_mention({:ok, :absent}, _max, _rules), do: gettext("Absent — rattrapage possible")
+  defp keypad_mention({:ok, :absent}, _max, rules), do: absent_mention(rules)
   defp keypad_mention({:ok, :excused}, _max, _rules), do: gettext("Absence justifiée")
 
   defp keypad_mention({:ok, {:graded, _}} = entry, max, rules) do
@@ -737,6 +737,12 @@ defmodule TeacherAssistantWeb.Teacher.MarksComponents do
   end
 
   defp keypad_mention(_entry, _max, _rules), do: ""
+
+  # What an unjustified absence counts for, by the school's rule (« Évaluations »).
+  defp absent_mention(%{absence: :zero}), do: gettext("Absent — compte zéro")
+  defp absent_mention(%{absence: :makeup}), do: gettext("Absent — rattrapage attendu")
+  defp absent_mention(%{absence: :excluded}), do: gettext("Absent — hors moyenne")
+  defp absent_mention(_rules), do: gettext("Absent")
 
   defp display_value(value) when value in [nil, ""], do: "—"
   defp display_value(value) when value in ["abs", "abj"], do: String.upcase(value)

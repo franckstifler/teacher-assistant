@@ -107,6 +107,24 @@ defmodule TeacherAssistantWeb.School.CorrectionsLiveTest do
     assert Assessment.unseen_decisions_count(ctx.t) == 0
   end
 
+  test "opening the list clears its menu badge at once, even by live navigation", ctx do
+    {:ok, c} =
+      Assessment.request_correction(ctx.t, %{
+        assessment_id: ctx.a.id,
+        student_id: ctx.s1.id,
+        requested_status: :absent,
+        motive: :reclamation_eleve
+      })
+
+    {:ok, _} = Assessment.approve_correction(ctx.censeur, c)
+    {:ok, view, _} = live(ctx.conn, ~p"/school/courses")
+    assert has_element?(view, "#nav-school-corrections .badge", "1")
+
+    {:ok, view, _} = live_redirect(view, to: ~p"/school/corrections")
+    assert has_element?(view, "#nav-school-corrections")
+    refute has_element?(view, "#nav-school-corrections .badge")
+  end
+
   test ":index shows the form on phones only, until « Nouvelle demande »", ctx do
     {:ok, view, _} = live(ctx.conn, ~p"/school/corrections")
     assert has_element?(view, "#new-correction-panel.sm\\:hidden #new-correction-form")

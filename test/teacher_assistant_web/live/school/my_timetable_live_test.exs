@@ -55,10 +55,17 @@ defmodule TeacherAssistantWeb.School.MyTimetableLiveTest do
     cg: cg,
     period: period
   } do
-    {:ok, _view, html} = live(conn, ~p"/school/timetable/me")
+    {:ok, view, html} = live(conn, ~p"/school/timetable/me")
 
     assert html =~ "Mon emploi du temps"
     assert html =~ period.label
+
+    # The desktop grid gives each period its hours.
+    hours =
+      Calendar.strftime(period.start_time, "%H:%M") <>
+        "–" <> Calendar.strftime(period.end_time, "%H:%M")
+
+    assert has_element?(view, "#period-time-#{period.id}", hours)
     assert html =~ "Lundi"
     assert html =~ "Samedi"
     assert html =~ cg.label

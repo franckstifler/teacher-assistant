@@ -62,6 +62,8 @@ defmodule TeacherAssistantWeb.Teacher.StatisticsLiveTest do
     assert has_element?(view, "#stats-table")
     assert has_element?(view, "#stats-table tbody tr[data-course]", "Maths")
     assert has_element?(view, "#stats-table tbody tr[data-course]", "Physique")
+    # The class stays on one line next to a subject that may wrap.
+    assert has_element?(view, "#stats-table tr[data-course] span.whitespace-nowrap", "· 6e A")
 
     stats = Assessment.course_statistics(ctx.scope, ctx.maths, {:sequence, ctx.seq})
     assert Decimal.equal?(stats.summary.class_average, 11)

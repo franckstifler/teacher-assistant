@@ -73,6 +73,25 @@ defmodule TeacherAssistantWeb.Spaces do
   def put_space(scope, _stored, _opts), do: scope
 
   @doc """
+  The scope with the badge of menu item `id` cleared: for a page that settles what the
+  badge counted (« Corrections de notes » marks decisions seen) after `put_space/3`
+  counted it on mount.
+  """
+  def clear_badge(%{capabilities: %{space: %{sections: sections} = space}} = scope, id) do
+    sections =
+      Enum.map(sections, fn section ->
+        %{
+          section
+          | items: Enum.map(section.items, &if(&1.id == id, do: %{&1 | badge: nil}, else: &1))
+        }
+      end)
+
+    put_in(scope.capabilities.space, %{space | sections: sections})
+  end
+
+  def clear_badge(scope, _id), do: scope
+
+  @doc """
   Whether `path` leads to a screen the scope's school has: core, or a module it has
   (operator console spec §1). Paths that are not routes count as allowed.
   """

@@ -265,11 +265,17 @@ defmodule TeacherAssistantWeb.School.MyTimetableLive do
                       colspan={length(@days) + 1}
                       class="bg-base-200/60 py-1 text-center text-xs italic text-base-content/70"
                     >
-                      {period.label}
+                      {period.label} · {hm(period.start_time)}–{hm(period.end_time)}
                     </td>
                   <% else %>
                     <td class="ta-num text-xs font-semibold text-base-content/70">
                       {period.label}
+                      <span
+                        id={"period-time-#{period.id}"}
+                        class="block whitespace-nowrap font-normal text-base-content/60"
+                      >
+                        {hm(period.start_time)}–{hm(period.end_time)}
+                      </span>
                     </td>
                     <%= for day <- @days do %>
                       <%= if SchoolCalendar.open_cell?(@calendar, day, period) do %>
