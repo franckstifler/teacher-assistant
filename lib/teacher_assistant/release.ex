@@ -47,6 +47,64 @@ defmodule TeacherAssistant.Release do
     :ok
   end
 
+  @doc """
+  One-time tidying of misfiled evaluations in one school (2026-12-13, see
+  `TeacherAssistant.Academics.SequenceCleanup`), as the member `actor_id`: each change
+  is in that school's « Gestion des notes » history, can be undone there, and tells the
+  teacher. Runs in the live app (rpc), so the teachers' bells update:
+
+      bin/teacher_assistant rpc 'TeacherAssistant.Release.tidy_sequences("<school id>", "<member id>", archive: 3, move_named: true, move: [{"<evaluation id>", 1}])'
+
+  In that order: `move_named: true` moves the evaluations named « Séquence N » to
+  séquence N when it has none of their course; `move: [{id, n}]` moves those
+  evaluations to séquence n; `archive: n` then archives every evaluation left in
+  séquence n. Prints one line per evaluation. Safe to run again: what is done is not
+  found again.
+  """
+  def tidy_sequences(workspace_id, actor_id, opts) do
+    alias TeacherAssistant.Academics.SequenceCleanup
+
+    with {:ok, actor} <- Ash.get(TeacherAssistant.Accounts.User, actor_id, authorize?: false),
+         {:ok, scope} <- TeacherAssistant.Accounts.Workspaces.scope_for(actor, workspace_id) do
+      named =
+        if opts[:move_named],
+          do:
+            SequenceCleanup.move_named(
+              scope,
+              "Évaluation nommée d'après une autre séquence : remise dans sa séquence."
+            ),
+          else: []
+
+      moved =
+        for {id, n} <- opts[:move] || [],
+            result <-
+              SequenceCleanup.move(scope, id, n, "Évaluation saisie dans la mauvaise séquence."),
+            do: result
+
+      archived =
+        if n = opts[:archive],
+          do:
+            SequenceCleanup.archive_sequence(
+              scope,
+              n,
+              "Séquence #{n} saisie par erreur avant son ouverture : évaluation archivée (récupérable ici)."
+            ),
+          else: []
+
+      results = named ++ moved ++ archived
+
+      for {outcome, description} <- results, do: IO.puts("#{inspect(outcome)}  #{description}")
+
+      IO.puts(
+        "#{Enum.count(results, &(elem(&1, 0) == :applied))} applied, " <>
+          "#{Enum.count(results, &(elem(&1, 0) == :pending))} awaiting approval, " <>
+          "#{Enum.count(results, &match?({{:error, _}, _}, &1))} refused"
+      )
+
+      :ok
+    end
+  end
+
   defp repos do
     Application.fetch_env!(@app, :ecto_repos)
   end
