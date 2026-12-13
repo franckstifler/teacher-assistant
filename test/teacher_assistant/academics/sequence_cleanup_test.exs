@@ -97,6 +97,18 @@ defmodule TeacherAssistant.Academics.SequenceCleanupTest do
              SequenceCleanup.move(c.head, Ecto.UUID.generate(), 1, "x")
   end
 
+  test "a preview lists what would change and changes nothing", c do
+    {:ok, _} = Assessment.create_assessment(c.head, c.history, c.q3, %{label: "Devoir 1"})
+    {:ok, named} = Assessment.create_assessment(c.head, c.history, c.q2, %{label: "Séquence 1"})
+
+    assert [{:would_apply, _}] = SequenceCleanup.archive_sequence(c.head, 3, :preview)
+    assert [{:would_apply, _}] = SequenceCleanup.move_named(c.head, :preview)
+    assert [{:would_apply, _}] = SequenceCleanup.move(c.head, named.id, 1, :preview)
+    assert labels(c, c.history, c.q3) == ["Devoir 1"]
+    assert labels(c, c.history, c.q2) == ["Séquence 1"]
+    assert {:ok, []} = StaffMarks.history(c.head)
+  end
+
   test "a teacher cannot use it", c do
     {:ok, _} = Assessment.create_assessment(c.head, c.history, c.q3, %{label: "Devoir 1"})
     assert [{{:error, :forbidden}, _}] = SequenceCleanup.archive_sequence(c.t, 3, "Non")

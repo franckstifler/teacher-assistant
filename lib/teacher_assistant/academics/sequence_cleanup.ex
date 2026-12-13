@@ -12,9 +12,10 @@ defmodule TeacherAssistant.Academics.SequenceCleanup do
   (« Annuler »). Nothing is deleted. A combined course's evaluation is handled once,
   with all its classes.
 
-  Each function returns one `{outcome, description}` per evaluation, `outcome` being
+  Each function takes the change's reason, or `:preview` to change nothing, and returns
+  one `{outcome, description}` per evaluation, `outcome` being `:would_apply` (preview),
   `:applied`, `:pending` (a published bulletin needs a second approver) or
-  `{:error, reason}`.
+  `{:error, reason}` (a preview also says what would be refused).
   """
   require Ash.Query
 
@@ -97,12 +98,17 @@ defmodule TeacherAssistant.Academics.SequenceCleanup do
       })
 
     outcome =
-      with {:ok, preview} <- StaffMarks.preview(scope, request),
-           {:ok, change} <- StaffMarks.submit(scope, preview, reason) do
-        change.status
+      with {:ok, preview} <- StaffMarks.preview(scope, request) do
+        submit(scope, preview, reason)
       end
 
     {outcome, describe(evaluation, seq)}
+  end
+
+  defp submit(_scope, _preview, :preview), do: :would_apply
+
+  defp submit(scope, preview, reason) do
+    with {:ok, change} <- StaffMarks.submit(scope, preview, reason), do: change.status
   end
 
   defp describe(evaluation, seq) do

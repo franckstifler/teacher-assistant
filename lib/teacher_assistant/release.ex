@@ -55,6 +55,9 @@ defmodule TeacherAssistant.Release do
 
       bin/teacher_assistant rpc 'TeacherAssistant.Release.tidy_sequences("<school id>", "<member id>", archive: 3, move_named: true, move: [{"<evaluation id>", 1}])'
 
+  Without `apply: true` it changes nothing and prints what it would do on today's data
+  (a listed move out of the archived séquence then shows in both lists).
+
   In that order: `move_named: true` moves the evaluations named « Séquence N » to
   séquence N when it has none of their course; `move: [{id, n}]` moves those
   evaluations to séquence n; `archive: n` then archives every evaluation left in
@@ -64,6 +67,8 @@ defmodule TeacherAssistant.Release do
   def tidy_sequences(workspace_id, actor_id, opts) do
     alias TeacherAssistant.Academics.SequenceCleanup
 
+    reason = fn text -> if opts[:apply] == true, do: text, else: :preview end
+
     with {:ok, actor} <- Ash.get(TeacherAssistant.Accounts.User, actor_id, authorize?: false),
          {:ok, scope} <- TeacherAssistant.Accounts.Workspaces.scope_for(actor, workspace_id) do
       named =
@@ -71,14 +76,19 @@ defmodule TeacherAssistant.Release do
           do:
             SequenceCleanup.move_named(
               scope,
-              "Évaluation nommée d'après une autre séquence : remise dans sa séquence."
+              reason.("Évaluation nommée d'après une autre séquence : remise dans sa séquence.")
             ),
           else: []
 
       moved =
         for {id, n} <- opts[:move] || [],
             result <-
-              SequenceCleanup.move(scope, id, n, "Évaluation saisie dans la mauvaise séquence."),
+              SequenceCleanup.move(
+                scope,
+                id,
+                n,
+                reason.("Évaluation saisie dans la mauvaise séquence.")
+              ),
             do: result
 
       archived =
@@ -87,7 +97,9 @@ defmodule TeacherAssistant.Release do
             SequenceCleanup.archive_sequence(
               scope,
               n,
-              "Séquence #{n} saisie par erreur avant son ouverture : évaluation archivée (récupérable ici)."
+              reason.(
+                "Séquence #{n} saisie par erreur avant son ouverture : évaluation archivée (récupérable ici)."
+              )
             ),
           else: []
 
@@ -96,7 +108,8 @@ defmodule TeacherAssistant.Release do
       for {outcome, description} <- results, do: IO.puts("#{inspect(outcome)}  #{description}")
 
       IO.puts(
-        "#{Enum.count(results, &(elem(&1, 0) == :applied))} applied, " <>
+        "#{Enum.count(results, &(elem(&1, 0) == :would_apply))} would apply (preview), " <>
+          "#{Enum.count(results, &(elem(&1, 0) == :applied))} applied, " <>
           "#{Enum.count(results, &(elem(&1, 0) == :pending))} awaiting approval, " <>
           "#{Enum.count(results, &match?({{:error, _}, _}, &1))} refused"
       )
