@@ -109,6 +109,71 @@ defmodule TeacherAssistant.Academics.SequenceCleanupTest do
     assert {:ok, []} = StaffMarks.history(c.head)
   end
 
+  test "each pupil keeps their best mark in one evaluation, the others are archived", c do
+    # The séquence 1 evaluation « Devoir 1 » (/20) and a later one on /10, as many marks.
+    {:ok, retake} =
+      Assessment.create_assessment(c.head, c.tc, c.q1, %{label: "Rattrapage", max_score: 10})
+
+    :ok =
+      Assessment.upsert_marks(c.head, c.a, [
+        %{student_id: c.s1.id, score: Decimal.new(8)},
+        %{student_id: c.s2.id, score: Decimal.new(2)}
+      ])
+
+    :ok =
+      Assessment.upsert_marks(c.head, retake, [
+        %{student_id: c.s1.id, score: Decimal.new("6.5")},
+        %{student_id: c.s2.id, status: :absent}
+      ])
+
+    # Another teacher's course and an archived séquence are left alone.
+    {:ok, _} = Assessment.create_assessment(c.head, c.history, c.q2, %{label: "A"})
+    {:ok, _} = Assessment.create_assessment(c.head, c.history, c.q2, %{label: "B"})
+    {:ok, _} = Assessment.create_assessment(c.head, c.tc, c.q3, %{label: "A"})
+    {:ok, _} = Assessment.create_assessment(c.head, c.tc, c.q3, %{label: "B"})
+    other = Ecto.UUID.generate()
+    assert SequenceCleanup.keep_best(c.head, [other], "x") == []
+
+    assert [{:would_apply, _}, {:would_apply, _}] =
+             SequenceCleanup.keep_best(c.head, [c.t.current_user.id], :preview, [2, 3])
+
+    assert [{:applied, _}, {:applied, archived}] =
+             SequenceCleanup.keep_best(c.head, [c.t.current_user.id], "Meilleure note", [2, 3])
+
+    assert archived =~ "Rattrapage"
+    assert labels(c, c.tc, c.q1) == ["Devoir 1"]
+
+    scores = c.head |> Assessment.list_marks(c.a) |> Map.new(&{&1.student_id, &1.score})
+    # Awa: 6,5/10 = 13/20 beats 8/20. Beti: an absence does not replace her 2.
+    assert Decimal.equal?(scores[c.s1.id], 13)
+    assert Decimal.equal?(scores[c.s2.id], 2)
+    assert length(labels(c, c.history, c.q2)) == 2
+    assert length(labels(c, c.tc, c.q3)) == 2
+
+    assert SequenceCleanup.keep_best(c.head, [c.t.current_user.id], "Encore", [2, 3]) == []
+  end
+
+  test "the evaluation named after its séquence is the one kept, even with fewer marks", c do
+    {:ok, named} = Assessment.create_assessment(c.head, c.history, c.q2, %{label: "Séquence 2"})
+    {:ok, other} = Assessment.create_assessment(c.head, c.history, c.q2, %{label: "Séquence 1"})
+
+    :ok =
+      Assessment.upsert_marks(c.head, other, [
+        %{student_id: c.s1.id, score: Decimal.new(11)},
+        %{student_id: c.s2.id, score: Decimal.new(9)}
+      ])
+
+    :ok = Assessment.upsert_marks(c.head, named, [%{student_id: c.s1.id, score: Decimal.new(14)}])
+
+    assert [{:applied, _}, {:applied, _}] =
+             SequenceCleanup.keep_best(c.head, [c.t.current_user.id], "Meilleure note", [1, 3])
+
+    assert labels(c, c.history, c.q2) == ["Séquence 2"]
+    scores = c.head |> Assessment.list_marks(named) |> Map.new(&{&1.student_id, &1.score})
+    assert Decimal.equal?(scores[c.s1.id], 14)
+    assert Decimal.equal?(scores[c.s2.id], 9)
+  end
+
   test "a teacher cannot use it", c do
     {:ok, _} = Assessment.create_assessment(c.head, c.history, c.q3, %{label: "Devoir 1"})
     assert [{{:error, :forbidden}, _}] = SequenceCleanup.archive_sequence(c.t, 3, "Non")

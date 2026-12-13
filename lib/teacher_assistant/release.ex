@@ -61,8 +61,10 @@ defmodule TeacherAssistant.Release do
   In that order: `move_named: true` moves the evaluations named « Séquence N » to
   séquence N when it has none of their course; `move: [{id, n}]` moves those
   evaluations to séquence n; `archive: n` then archives every evaluation left in
-  séquence n. Prints one line per evaluation. Safe to run again: what is done is not
-  found again.
+  séquence n; `best_of: [teacher id]` then, in those teachers' courses with several
+  evaluations in a séquence, gives each pupil their best mark in one of them and
+  archives the others. Prints one line per change. Safe to run again: what is done is
+  not found again.
   """
   def tidy_sequences(workspace_id, actor_id, opts) do
     alias TeacherAssistant.Academics.SequenceCleanup
@@ -103,7 +105,20 @@ defmodule TeacherAssistant.Release do
             ),
           else: []
 
-      results = named ++ moved ++ archived
+      best =
+        if teachers = opts[:best_of],
+          do:
+            SequenceCleanup.keep_best(
+              scope,
+              teachers,
+              reason.(
+                "Plusieurs évaluations pour une séquence : chaque élève garde sa meilleure note."
+              ),
+              List.wrap(opts[:archive])
+            ),
+          else: []
+
+      results = named ++ moved ++ archived ++ best
 
       for {outcome, description} <- results, do: IO.puts("#{inspect(outcome)}  #{description}")
 
