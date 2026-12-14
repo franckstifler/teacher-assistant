@@ -179,11 +179,14 @@ defmodule TeacherAssistantWeb.School.QuickEntryLiveTest do
 
       assert has_element?(view, ~s|#qe-competence-#{c.seq.id}[value="Lire un texte"]|)
 
-      view
-      |> element("#qe-competence-#{c.seq.id}")
-      |> render_blur(%{"value" => "Écrire une lettre"})
+      html =
+        view
+        |> element("#qe-competence-#{c.seq.id}")
+        |> render_blur(%{"value" => "Écrire une lettre"})
 
       assert competence(c) == "Écrire une lettre"
+      assert html =~ "Compétence enregistrée."
+      refute html =~ "Compétence non enregistrée."
       assert has_element?(view, ~s|#qe-competence-#{c.seq.id}[value="Écrire une lettre"]|)
     end
 

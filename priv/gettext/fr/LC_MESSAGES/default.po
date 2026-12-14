@@ -18509,7 +18509,7 @@ msgstr ""
 #: lib/teacher_assistant_web/live/school/quick_entry_live.ex:128
 #, elixir-autogen, elixir-format
 msgid "Compétence enregistrée."
-msgstr "Compétence non enregistrée."
+msgstr ""
 
 #: lib/teacher_assistant_web/live/school/quick_entry_live.ex:544
 #, elixir-autogen, elixir-format
