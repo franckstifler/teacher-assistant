@@ -3,7 +3,7 @@ defmodule TeacherAssistantWeb.School.QuickEntryLiveTest do
   import Phoenix.LiveViewTest
 
   alias TeacherAssistant.{Assessment, Enrollment, MarksFixtures, Notifications, Organization}
-  alias TeacherAssistant.TeacherFixtures
+  alias TeacherAssistant.{Curriculum, TeacherFixtures}
   alias TeacherAssistant.Academics.Reference
 
   setup %{conn: conn} do
@@ -164,6 +164,15 @@ defmodule TeacherAssistantWeb.School.QuickEntryLiveTest do
         })
     end
 
+    defp stored(c) do
+      [record] =
+        TeacherAssistant.Academics.SequenceCompetence
+        |> Ash.read!(scope: c.head)
+        |> Enum.filter(&(&1.teaching_context_id == c.tc.id and &1.sequence_id == c.seq.id))
+
+      record
+    end
+
     defp competence(c),
       do: Assessment.sequence_competences(c.head, [c.tc.id], [c.seq.id])[{c.tc.id, c.seq.id}]
 
@@ -198,6 +207,54 @@ defmodule TeacherAssistantWeb.School.QuickEntryLiveTest do
       view |> element("#qe-competence-#{c.seq.id}") |> render_blur(%{"value" => "  "})
 
       assert competence(c) == nil
+    end
+
+    test "a combined course saves the competence for every member class", c do
+      apc_on(c)
+
+      {:ok, other} =
+        Enrollment.create_class_group(c.head, c.year, %{label: "4e B", level: c.cg.level})
+
+      {:ok, context} =
+        Curriculum.assign_teacher(c.head, other, c.t.current_user, %{subject: c.tc.subject})
+
+      {:ok, _course} = Curriculum.combine_course(c.head, [c.tc, context])
+      {:ok, view, _} = live(c.conn, path(c))
+
+      view |> element("#qe-competence-#{c.seq.id}") |> render_blur(%{"value" => "Lire"})
+
+      texts = Assessment.sequence_competences(c.head, [c.tc.id, context.id], [c.seq.id])
+      assert texts[{c.tc.id, c.seq.id}] == "Lire"
+      assert texts[{context.id, c.seq.id}] == "Lire"
+    end
+
+    test "an unchanged text writes nothing", c do
+      apc_on(c)
+      :ok = Assessment.put_sequence_competence(c.head, c.tc, c.seq, "Lire un texte")
+      before = stored(c)
+      {:ok, view, _} = live(c.conn, path(c))
+
+      html =
+        view
+        |> element("#qe-competence-#{c.seq.id}")
+        |> render_blur(%{"value" => "  Lire un texte "})
+
+      refute html =~ "Compétence enregistrée."
+      assert stored(c).updated_at == before.updated_at
+    end
+
+    test "each open séquence saves its own competence; Entrée saves too", c do
+      apc_on(c)
+      [s1, s2 | _] = MarksFixtures.start_sequences!(c.head, c.year)
+      {:ok, view, _} = live(c.conn, path(c))
+
+      view
+      |> element("#qe-competence-#{s2.id}")
+      |> render_keydown(%{"key" => "Enter", "value" => "Compter"})
+
+      texts = Assessment.sequence_competences(c.head, [c.tc.id], [s1.id, s2.id])
+      assert texts[{c.tc.id, s2.id}] == "Compter"
+      assert texts[{c.tc.id, s1.id}] == nil
     end
 
     test "a published séquence shows the text read-only", c do
