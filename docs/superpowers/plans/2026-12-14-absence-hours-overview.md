@@ -115,7 +115,7 @@ Expected: 4 failures.
   - **Mount:** like `AbsenceTotalsLive`: needs a current year and `Discipline.can_manage_conduct?/1`, else flash « Access denied. » and redirect to `/school`.
   - **Séquence:** from `?seq=`; the default is `EntryProgress.default_sequence(sequences, Reference.today())`, as in `AbsenceHoursLive`.
   - **Picker:** labels « Séquence 2 (Trimestre 1) ».
-  - **Rows:** grouped with `Enum.chunk_by(& &1.class_group.level)`, with headings per level.
+  - **Rows:** grouped with `Enum.chunk_by(& &1.class_group.level)`, with headings per level; a per-term row's status is labelled « Trimestre n ».
   - **Header:** « x / y classes faites ».
   - **Empty state:** when the year has no séquence.
   - **Look:** a card list in the style of « Bilan des absences »; phone first.
@@ -192,7 +192,7 @@ git commit -m "feat(absences): save and next class, back link and name box when 
 ### Task 4: Precommit and browser check
 
 - [ ] **Step 1:** `MIX_TEST_PARTITION=7 mix precommit` → exit 0, every test passes. If `mix format` moved lines, re-run `mix gettext.extract --merge` and precommit.
-- [ ] **Step 2:** On the demo school (dev server on port 4010, prof@demo.test), with two classes set to « par séquence »:
+- [ ] **Step 2:** On the demo school (dev server on port 4010, signed in as a proviseur or surveillant from the demo seed, since prof@demo.test is a teacher), with two classes set to « par séquence »:
   - open « Heures d'absence » from the Vie scolaire menu;
   - type one class with « Enregistrer et classe suivante »;
   - check the name box on a phone viewport;
