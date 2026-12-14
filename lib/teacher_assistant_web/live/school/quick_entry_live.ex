@@ -8,7 +8,7 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
   use TeacherAssistantWeb, :live_view
 
   alias TeacherAssistant.Academics.{MarkEntry, QuickEntry, SchoolTemplates, StaffMarks}
-  alias TeacherAssistant.Organization
+  alias TeacherAssistant.{Assessment, Organization}
 
   def mount(_params, _session, socket) do
     scope = socket.assigns.current_scope
@@ -31,7 +31,8 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
          q: "",
          missing_only?: false,
          typed: %{},
-         error: nil
+         error: nil,
+         competences: %{}
        )}
     else
       _ ->
@@ -64,7 +65,12 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
         {:noreply, assign(socket, :grid, nil)}
 
       {:ok, grid} ->
-        {:noreply, assign(socket, grid: grid, class_id: grid.course.class_group_id)}
+        {:noreply,
+         assign(socket,
+           grid: grid,
+           class_id: grid.course.class_group_id,
+           competences: competences(socket.assigns.current_scope, grid)
+         )}
 
       {:error, _} ->
         {:noreply,
@@ -101,6 +107,35 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
   end
 
   def handle_event("save", _params, socket), do: {:noreply, socket}
+
+  # Blur and Entrée both send the séquence's text; an unchanged one writes nothing.
+  def handle_event("save_competence", %{"seq" => seq_id, "value" => text}, socket) do
+    %{grid: grid, competences: competences, current_scope: scope} = socket.assigns
+    text = String.trim(text)
+
+    with %{} <- grid,
+         true <- Map.has_key?(competences, seq_id),
+         [%{sequence: seq, read_only?: false} | _] <-
+           Enum.filter(grid.columns, &(&1.sequence.id == seq_id)),
+         false <- text == (competences[seq_id] || "") do
+      case Assessment.put_sequence_competence(scope, grid.course, seq, text) do
+        :ok ->
+          {:noreply,
+           socket
+           |> assign(
+             competences: Map.put(competences, seq_id, if(text == "", do: nil, else: text))
+           )
+           |> put_flash(:info, gettext("Compétence enregistrée."))}
+
+        {:error, _} ->
+          {:noreply, put_flash(socket, :error, gettext("Compétence non enregistrée."))}
+      end
+    else
+      _ -> {:noreply, socket}
+    end
+  end
+
+  def handle_event("save_competence", _params, socket), do: {:noreply, socket}
 
   defp save(socket, key, student_id, raw) do
     %{current_scope: scope, course_id: course_id, typed: typed} = socket.assigns
@@ -247,6 +282,20 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
 
   defp groups(columns), do: Enum.chunk_by(columns, & &1.sequence.id)
 
+  # The grid's séquences whose competence is due (APC on, séquence started):
+  # `%{sequence_id => text | nil}`; empty when the report card has no APC.
+  defp competences(scope, grid) do
+    grid.columns
+    |> Enum.map(& &1.sequence)
+    |> Enum.uniq_by(& &1.id)
+    |> Enum.reduce(%{}, fn seq, acc ->
+      case Assessment.competences_due(scope, seq, [grid.course.id]) do
+        nil -> acc
+        texts -> Map.put(acc, seq.id, texts[grid.course.id])
+      end
+    end)
+  end
+
   defp max_label(max), do: "/" <> MarkEntry.format(:graded, max)
 
   defp management_path(grid, seq),
@@ -378,6 +427,12 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
                     >
                       {gettext("Bulletin publié — Gestion des notes")}
                     </.link>
+                    <.competence_line
+                      :if={Map.has_key?(@competences, hd(group).sequence.id)}
+                      seq_id={hd(group).sequence.id}
+                      text={@competences[hd(group).sequence.id]}
+                      read_only?={hd(group).read_only?}
+                    />
                   </th>
                 </tr>
                 <tr class="border-b border-base-content/10">
@@ -461,6 +516,43 @@ defmodule TeacherAssistantWeb.School.QuickEntryLive do
         </div>
       </section>
     </Layouts.app>
+    """
+  end
+
+  attr :seq_id, :string, required: true
+  attr :text, :string, default: nil
+  attr :read_only?, :boolean, required: true
+
+  # Spec 2026-12-14: the séquence's APC competence, as the teacher's marks page writes it.
+  defp competence_line(assigns) do
+    ~H"""
+    <div class="mx-auto mt-1.5 max-w-xs normal-case tracking-normal">
+      <p
+        :if={@read_only?}
+        id={"qe-competence-text-#{@seq_id}"}
+        class="truncate text-[0.75rem] font-normal text-base-content/70"
+        title={@text}
+      >
+        {@text || gettext("Aucune compétence")}
+      </p>
+      <input
+        :if={!@read_only?}
+        id={"qe-competence-#{@seq_id}"}
+        type="text"
+        value={@text}
+        maxlength="140"
+        placeholder={gettext("Compétence à écrire")}
+        aria-label={gettext("Compétence évaluée")}
+        phx-blur="save_competence"
+        phx-keydown="save_competence"
+        phx-key="Enter"
+        phx-value-seq={@seq_id}
+        class={[
+          "input input-xs w-full text-[0.75rem] font-normal transition-colors",
+          @text in [nil, ""] && "input-warning"
+        ]}
+      />
+    </div>
     """
   end
 end

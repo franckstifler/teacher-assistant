@@ -2,7 +2,8 @@ defmodule TeacherAssistantWeb.School.QuickEntryLiveTest do
   use TeacherAssistantWeb.ConnCase, async: true
   import Phoenix.LiveViewTest
 
-  alias TeacherAssistant.{Assessment, Enrollment, MarksFixtures, Notifications}
+  alias TeacherAssistant.{Assessment, Enrollment, MarksFixtures, Notifications, Organization}
+  alias TeacherAssistant.TeacherFixtures
   alias TeacherAssistant.Academics.Reference
 
   setup %{conn: conn} do
@@ -152,6 +153,64 @@ defmodule TeacherAssistantWeb.School.QuickEntryLiveTest do
              "#backlog-course-#{c.tc.id} a[href='/school/quick-entry?class=#{c.cg.id}&course=#{c.tc.id}']",
              "Saisir à sa place"
            )
+  end
+
+  describe "APC competences" do
+    defp apc_on(c) do
+      {:ok, _} =
+        Assessment.update_bulletin_settings(c.head, %{
+          "language" => "by_class",
+          "elements" => ["apc", "rank"]
+        })
+    end
+
+    defp competence(c),
+      do: Assessment.sequence_competences(c.head, [c.tc.id], [c.seq.id])[{c.tc.id, c.seq.id}]
+
+    test "APC off: no competence line", c do
+      {:ok, view, _} = live(c.conn, path(c))
+      refute has_element?(view, "#qe-competence-#{c.seq.id}")
+    end
+
+    test "APC on: the saved text shows and a blur saves a new one", c do
+      apc_on(c)
+      :ok = Assessment.put_sequence_competence(c.head, c.tc, c.seq, "Lire un texte")
+      {:ok, view, _} = live(c.conn, path(c))
+
+      assert has_element?(view, ~s|#qe-competence-#{c.seq.id}[value="Lire un texte"]|)
+
+      view
+      |> element("#qe-competence-#{c.seq.id}")
+      |> render_blur(%{"value" => "Écrire une lettre"})
+
+      assert competence(c) == "Écrire une lettre"
+      assert has_element?(view, ~s|#qe-competence-#{c.seq.id}[value="Écrire une lettre"]|)
+    end
+
+    test "an emptied competence is cleared", c do
+      apc_on(c)
+      :ok = Assessment.put_sequence_competence(c.head, c.tc, c.seq, "Lire un texte")
+      {:ok, view, _} = live(c.conn, path(c))
+
+      view |> element("#qe-competence-#{c.seq.id}") |> render_blur(%{"value" => "  "})
+
+      assert competence(c) == nil
+    end
+
+    test "a published séquence shows the text read-only", c do
+      apc_on(c)
+      :ok = Assessment.put_sequence_competence(c.head, c.tc, c.seq, "Lire un texte")
+      :ok = Assessment.upsert_marks(c.t, c.a, [%{student_id: c.s1.id, score: Decimal.new(9)}])
+      term = Enum.find(Organization.list_terms(c.head, c.year), &(&1.id == c.seq.term_id))
+      {:ok, _} = TeacherFixtures.publish_trimester(c.head, c.cg, term)
+      {:ok, view, _} = live(c.conn, path(c))
+
+      assert has_element?(view, "#qe-competence-text-#{c.seq.id}", "Lire un texte")
+      refute has_element?(view, "#qe-competence-#{c.seq.id}")
+
+      render_hook(view, "save_competence", %{"seq" => c.seq.id, "value" => "Autre"})
+      assert competence(c) == "Lire un texte"
+    end
   end
 
   defp school_conn(conn, scope) do
