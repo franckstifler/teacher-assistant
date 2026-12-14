@@ -796,6 +796,81 @@ defmodule TeacherAssistant.Attendance do
   end
 
   @doc """
+  Spec 2026-12-14 « Heures d'absence »: every class of the current year, in the class
+  list's order, with its typed figures for `seq`. A class typed per séquence reads `seq`,
+  one typed per trimester reads `seq`'s trimester; `missing` counts as
+  `typed_absences_missing/3` does. A roll-call class has no period and no count. Rosters
+  and typed figures are read once for the whole school.
+  """
+  def typed_absence_overview(%Scope{current_academic_year: %AcademicYear{} = year} = scope, seq) do
+    term = scope |> Organization.list_terms(year) |> Enum.find(&(&1.id == seq.term_id))
+
+    classes =
+      for cg <- TeacherAssistant.Enrollment.list_class_groups(scope, year) do
+        case effective_absence_source(scope, cg) do
+          :roll_call -> {cg, :roll_call, nil}
+          :typed_per_term when term != nil -> {cg, :typed_per_term, {:trimester, term}}
+          _sequence -> {cg, :typed_per_sequence, {:sequence, seq}}
+        end
+      end
+
+    rosters = overview_rosters(scope, classes)
+
+    records =
+      typed_records_by_enrollment(
+        scope,
+        for({_id, roster} <- rosters, entry <- roster, do: entry.enrollment.id)
+      )
+
+    Enum.map(classes, fn
+      {cg, :roll_call, nil} ->
+        %{class_group: cg, source: :roll_call, period: nil, missing: nil, total: nil}
+
+      {cg, rhythm, period} ->
+        roster = Map.fetch!(rosters, cg.id)
+        span = typed_span(scope, period)
+
+        %{
+          class_group: cg,
+          source: rhythm,
+          period: period,
+          missing:
+            Enum.count(
+              roster,
+              &(not TypedAbsences.complete?(records[&1.enrollment.id], span, rhythm))
+            ),
+          total: length(roster)
+        }
+    end)
+  end
+
+  def typed_absence_overview(%Scope{}, _seq), do: []
+
+  @doc """
+  The class to type after `current_id` for `seq` (`typed_absence_overview/2` rows): the
+  first one after it still missing a figure, else the first such one before it, else nil.
+  """
+  def next_typed_class(%Scope{} = scope, seq, current_id) do
+    rows = typed_absence_overview(scope, seq)
+    {before, rest} = Enum.split_while(rows, &(&1.class_group.id != current_id))
+    left? = &(&1.class_group.id != current_id and (&1.missing || 0) > 0)
+    Enum.find(rest, left?) || Enum.find(before, left?)
+  end
+
+  # One roster read per distinct first day (the séquence's, its trimester's).
+  defp overview_rosters(scope, classes) do
+    classes
+    |> Enum.reject(fn {_cg, _rhythm, period} -> period == nil end)
+    |> Enum.group_by(
+      fn {_cg, _rhythm, period} -> Organization.period_first_day(scope, period) end,
+      fn {cg, _rhythm, _period} -> cg.id end
+    )
+    |> Enum.reduce(%{}, fn {day, ids}, acc ->
+      Map.merge(acc, TeacherAssistant.Enrollment.list_rosters(scope, ids, on: day))
+    end)
+  end
+
+  @doc """
   Spec 2026-10-30 §4: the typing screen's rows for `period` (a séquence or a trimester),
   in roll order. `hours` is the saved figure (`prefilled?: false`), else a suggestion:
   for a trimester the sum of its séquences' records, else — with the « Appel » module —

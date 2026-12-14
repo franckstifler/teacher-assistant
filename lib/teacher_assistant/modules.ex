@@ -49,6 +49,7 @@ defmodule TeacherAssistant.Modules do
     discipline: [
       W.School.DisciplineLive,
       W.School.AbsenceHoursLive,
+      W.School.AbsenceHoursOverviewLive,
       W.School.AbsenceTotalsLive,
       W.School.ConductLive,
       W.School.SanctionsLive,

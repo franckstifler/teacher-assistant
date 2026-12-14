@@ -282,6 +282,7 @@ defmodule TeacherAssistantWeb.Spaces do
           school_day(facts[:missed_calls]),
           absences(facts[:unjustified_absences]),
           absence_totals(),
+          absence_hours(),
           conduct(),
           sanctions(facts[:parents_to_notify]),
           classes(),
@@ -545,6 +546,15 @@ defmodule TeacherAssistantWeb.Spaces do
         gettext("Bilan des absences"),
         "hero-chart-bar",
         ~p"/school/absence-totals"
+      )
+
+  defp absence_hours,
+    do:
+      item(
+        "absence-hours",
+        gettext("Heures d'absence"),
+        "hero-clock",
+        ~p"/school/absence-hours"
       )
 
   defp absences(unjustified),
