@@ -325,6 +325,37 @@ defmodule TeacherAssistantWeb.BulletinPrintControllerTest do
     assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "vérification"
   end
 
+  test "a subject with no marks prints « — » as its coefficient, outside the total", %{
+    conn: conn,
+    cg: cg,
+    seq: seq,
+    head: head,
+    scope: scope
+  } do
+    {:ok, _} =
+      Curriculum.assign_teacher(scope, cg, head, %{
+        subject: "Biologie",
+        coefficient: Decimal.new(3)
+      })
+
+    html =
+      conn
+      |> get(~p"/school/classes/#{cg.id}/bulletin/print?period=seq:#{seq.id}")
+      |> html_response(200)
+      |> LazyHTML.from_document()
+
+    cells = fn subject ->
+      html
+      |> LazyHTML.query("tr")
+      |> Enum.find(&(LazyHTML.text(&1) =~ subject))
+      |> LazyHTML.query("td.num")
+      |> Enum.map(&String.trim(LazyHTML.text(&1)))
+    end
+
+    assert ["—", "—", "—" | _] = cells.("Biologie")
+    assert ["14,00", "4,00", "56,00" | _] = cells.("Maths")
+  end
+
   test "print lists subjects under their bulletin group; subtotals only when enabled", %{
     conn: conn,
     cg: cg,

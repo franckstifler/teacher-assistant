@@ -172,7 +172,8 @@ defmodule TeacherAssistantWeb.BulletinPrintHTML do
     <td class="num" rowspan={@rowspan}>
       {fmt(@row.average)}<sup :if={@row.makeup_pending}>R</sup>
     </td>
-    <td class="num" rowspan={@rowspan}>{fmt(@row.coefficient)}</td>
+    <%!-- A subject without an average stays out of « Total coef. »: print it so. --%>
+    <td class="num" rowspan={@rowspan}>{fmt(@row.average && @row.coefficient)}</td>
     <td class="num" rowspan={@rowspan}>{fmt(@row.note_x_coef)}</td>
     <td :if={cote?(@template)} class="num" rowspan={@rowspan}>
       {@row.mention && Map.get(@row.mention, :code)}
