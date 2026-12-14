@@ -183,7 +183,7 @@ msgid "Roster"
 msgstr ""
 
 #: lib/teacher_assistant_web/controllers/entry_report_print_html/show.html.heex:54
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:176
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:243
 #: lib/teacher_assistant_web/live/school/bulletin_live.ex:150
 #: lib/teacher_assistant_web/live/school/conduct_live.ex:272
 #: lib/teacher_assistant_web/live/school/discipline_live.ex:228
@@ -552,7 +552,7 @@ msgstr ""
 
 #: lib/teacher_assistant_web/components/ui_components.ex:48
 #: lib/teacher_assistant_web/live/admin/school_live.ex:413
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:320
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:425
 #: lib/teacher_assistant_web/live/school/appreciations_live.ex:404
 #: lib/teacher_assistant_web/live/school/assignments_live.ex:449
 #: lib/teacher_assistant_web/live/school/bulletin_template_live.ex:174
@@ -1047,7 +1047,7 @@ msgstr ""
 msgid "Aucune donnée"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:242
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:318
 #: lib/teacher_assistant_web/live/school/absence_hours_overview_live.ex:75
 #: lib/teacher_assistant_web/live/school/absence_totals_live.ex:83
 #: lib/teacher_assistant_web/live/school/discipline_live.ex:240
@@ -1288,7 +1288,7 @@ msgstr ""
 msgid "Séquences"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:179
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:246
 #: lib/teacher_assistant_web/live/school/bulletin_live.ex:152
 #: lib/teacher_assistant_web/live/school/discipline_live.ex:230
 #: lib/teacher_assistant_web/live/school/results_live.ex:138
@@ -1481,7 +1481,7 @@ msgstr ""
 msgid "Absent"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:40
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:41
 #: lib/teacher_assistant_web/live/school/absence_hours_overview_live.ex:28
 #: lib/teacher_assistant_web/live/school/absence_totals_live.ex:22
 #: lib/teacher_assistant_web/live/school/attendance_live.ex:31
@@ -3070,7 +3070,7 @@ msgstr ""
 msgid "Modifiable depuis la page de la classe."
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:69
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:80
 #: lib/teacher_assistant_web/live/school/appreciations_live.ex:600
 #: lib/teacher_assistant_web/live/school/bulletin_template_live.ex:114
 #: lib/teacher_assistant_web/live/school/coefficients_live.ex:264
@@ -3190,7 +3190,7 @@ msgstr ""
 msgid "Rang ex æquo"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:65
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:76
 #: lib/teacher_assistant_web/live/school/appreciations_live.ex:565
 #: lib/teacher_assistant_web/live/school/assignments_live.ex:106
 #: lib/teacher_assistant_web/live/school/bulletin_template_live.ex:100
@@ -5430,6 +5430,7 @@ msgid "Séq. %{n}"
 msgstr ""
 
 #: lib/teacher_assistant_web/controllers/absence_totals_print_html/show.html.heex:62
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:260
 #: lib/teacher_assistant_web/live/school/absence_totals_live.ex:107
 #: lib/teacher_assistant_web/live/school/absences_live.ex:240
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:876
@@ -6337,7 +6338,8 @@ msgstr ""
 
 #: lib/teacher_assistant_web/components/ui_components.ex:46
 #: lib/teacher_assistant_web/live/account/password_live.ex:107
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:318
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:423
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:434
 #: lib/teacher_assistant_web/live/school/classes_live.ex:202
 #: lib/teacher_assistant_web/live/school/conduct_live.ex:431
 #: lib/teacher_assistant_web/live/school/members_components.ex:366
@@ -11984,7 +11986,7 @@ msgid_plural "%{count} élèves sans heures d'absence saisies"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:253
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:329
 #, elixir-autogen, elixir-format
 msgid "Bulletin publié : les heures imprimées ne changent qu'après retrait et nouvelle publication."
 msgstr ""
@@ -12004,7 +12006,7 @@ msgstr ""
 msgid "Heures d'absence : toutes saisies"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:206
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:282
 #: lib/teacher_assistant_web/live/school/discipline_live.ex:209
 #: lib/teacher_assistant_web/live/school/register_live.ex:290
 #: lib/teacher_assistant_web/live/school/school_life_settings_live.ex:344
@@ -12012,37 +12014,38 @@ msgstr ""
 msgid "Heures d'absence au bulletin"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:87
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:106
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:151
 #, elixir-autogen, elixir-format
 msgid "Heures d'absence enregistrées."
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:100
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:119
 #, elixir-autogen, elixir-format
 msgid "Heures d'absence non enregistrées."
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:266
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:364
 #, elixir-autogen, elixir-format
 msgid "Heures d'absence non justifiées, comptées sur les feuilles d'appel."
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:306
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:407
 #, elixir-autogen, elixir-format
 msgid "Heures de %{name}"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:236
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:312
 #, elixir-autogen, elixir-format
 msgid "Les heures du bulletin viennent de l'appel."
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:295
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:396
 #, elixir-autogen, elixir-format
 msgid "Nombre d'heures invalide"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:97
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:116
 #, elixir-autogen, elixir-format
 msgid "Rien n'a été enregistré : corrigez les heures en rouge."
 msgstr ""
@@ -12057,17 +12060,17 @@ msgstr ""
 msgid "Saisies à la main, par trimestre"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:225
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:301
 #, elixir-autogen, elixir-format
 msgid "Une seule source par classe : les heures saisies à la main ne s'ajoutent jamais à celles de l'appel."
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:281
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:382
 #, elixir-autogen, elixir-format
 msgid "dans l'app : %{hours}"
 msgstr ""
 
-#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:288
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:389
 #, elixir-autogen, elixir-format
 msgid "pré-rempli"
 msgstr ""
@@ -18331,6 +18334,7 @@ msgstr ""
 msgid "Cette séquence n'est plus ouverte à la saisie : rien n'a été enregistré."
 msgstr ""
 
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:352
 #: lib/teacher_assistant_web/live/school/quick_entry_live.ex:319
 #, elixir-autogen, elixir-format
 msgid "Chercher un élève"
@@ -18396,6 +18400,7 @@ msgstr ""
 msgid "Ne créez pas d'établissement : c'est votre établissement qui vous ajoute. Donnez ceci à votre censeur ou à votre proviseur :"
 msgstr ""
 
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:349
 #: lib/teacher_assistant_web/live/school/quick_entry_live.ex:316
 #, elixir-autogen, elixir-format
 msgid "Nom de l'élève…"
@@ -18535,4 +18540,14 @@ msgstr[1] ""
 #: lib/teacher_assistant_web/live/school/absence_hours_overview_live.ex:121
 #, elixir-autogen, elixir-format
 msgid "fait"
+msgstr ""
+
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:436
+#, elixir-autogen, elixir-format
+msgid "Enregistrer et classe suivante"
+msgstr ""
+
+#: lib/teacher_assistant_web/live/school/absence_hours_live.ex:156
+#, elixir-autogen, elixir-format
+msgid "Toutes les classes sont saisies."
 msgstr ""
