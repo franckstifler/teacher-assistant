@@ -194,6 +194,7 @@ defmodule TeacherAssistantWeb.SpacesTest do
                "nav-school-day",
                "nav-school-absences",
                "nav-school-absence-totals",
+               "nav-school-absence-hours",
                "nav-school-conduct",
                "nav-school-sanctions",
                "nav-school-classes",
