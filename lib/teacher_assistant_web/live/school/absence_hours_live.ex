@@ -51,7 +51,7 @@ defmodule TeacherAssistantWeb.School.AbsenceHoursLive do
   end
 
   def handle_event("select_period", %{"period" => param}, socket),
-    do: {:noreply, push_patch(socket, to: page_path(socket.assigns.cg, param, from_id(socket)))}
+    do: {:noreply, push_patch(socket, to: page_path(socket.assigns.cg, param, nil))}
 
   # Typed text is kept as it is typed, so the name box can re-render the list.
   def handle_event("edit", %{"hours" => %{} = hours}, socket),
@@ -130,9 +130,6 @@ defmodule TeacherAssistantWeb.School.AbsenceHoursLive do
   defp page_path(cg, param, from),
     do: ~p"/school/classes/#{cg.id}/absence-hours?period=#{param}&from=#{from}"
 
-  defp from_id(%{assigns: %{overview_seq: %{id: id}}}), do: id
-  defp from_id(_socket), do: nil
-
   # Spec 2026-12-14: the séquence the school overview shows — `from` when it came from
   # there, else the period's séquence or its trimester's first.
   defp overview_seq(%{sequences: sequences, period: period}, from) do
@@ -152,9 +149,22 @@ defmodule TeacherAssistantWeb.School.AbsenceHoursLive do
         |> push_navigate(to: page_path(next, Organization.period_param(period), seq.id))
 
       _none ->
-        socket
-        |> put_flash(:info, gettext("Toutes les classes sont saisies."))
-        |> push_navigate(to: overview_path(seq))
+        if Attendance.typed_absences_missing(scope, cg, socket.assigns.period) > 0 do
+          socket
+          |> clear_flash(:error)
+          |> put_flash(
+            :info,
+            gettext(
+              "Heures enregistrées. Il manque encore des heures dans cette classe ; les autres classes sont saisies."
+            )
+          )
+          |> assign(errors: %{})
+          |> load(Organization.period_param(socket.assigns.period))
+        else
+          socket
+          |> put_flash(:info, gettext("Toutes les classes sont saisies."))
+          |> push_navigate(to: overview_path(seq))
+        end
     end
   end
 
@@ -369,7 +379,7 @@ defmodule TeacherAssistantWeb.School.AbsenceHoursLive do
                 id={"absence-row-#{row.enrollment.id}"}
                 class={[
                   "flex items-center gap-3 px-4 py-2 transition-colors hover:bg-base-200/50",
-                  !shown_row?(row, @q) && "hidden"
+                  (!shown_row?(row, @q) and !Map.has_key?(@errors, row.enrollment.id)) && "hidden"
                 ]}
               >
                 <span class="w-6 text-right text-xs tabular-nums text-base-content/50">

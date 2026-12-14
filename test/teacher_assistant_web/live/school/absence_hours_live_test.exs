@@ -233,5 +233,62 @@ defmodule TeacherAssistantWeb.School.AbsenceHoursLiveTest do
       refute has_element?(view, "#overview-link")
       refute has_element?(view, "#typed-absences-save-next")
     end
+
+    test "changing the period follows the new séquence, not the overview's old one",
+         %{conn: conn} = ctx do
+      typed(ctx, :typed_per_sequence)
+      {:ok, view, _} = live(conn, class_href(ctx.cg, "seq:#{ctx.s2.id}", ctx.s2))
+
+      view
+      |> form("#absence-hours-period-form", %{"period" => "seq:#{ctx.s1.id}"})
+      |> render_change()
+
+      assert has_element?(
+               view,
+               ~s|#overview-link[href="#{~p"/school/absence-hours?seq=#{ctx.s1.id}"}"]|
+             )
+    end
+
+    test "save and next stays on a class still missing a figure when no other is left",
+         %{conn: conn} = ctx do
+      typed(ctx, :typed_per_sequence)
+      {:ok, _} = Enrollment.add_student(ctx.scope, ctx.cg, %{full_name: "Élodie Mba", sex: :f})
+      # The roll call pre-fills « 0 »: Élodie's box is emptied, as an unreadable line would be.
+      elodie =
+        Enum.find(Enrollment.list_roster(ctx.scope, ctx.cg), &(&1.enrollment.id != ctx.awa.id))
+
+      {:ok, view, _} = live(conn, page_path(ctx, "seq:#{ctx.s1.id}"))
+
+      html =
+        view
+        |> form("#typed-absences-form", %{
+          "hours" => %{ctx.awa.id => "2", elodie.enrollment.id => ""}
+        })
+        |> render_submit(%{"next" => "1"})
+
+      assert html =~ "Il manque encore des heures dans cette classe"
+      refute html =~ "Toutes les classes sont saisies."
+      assert has_element?(view, "#typed-absences-form")
+    end
+
+    test "a refused save shows its red rows even when the name box hides them",
+         %{conn: conn} = ctx do
+      typed(ctx, :typed_per_sequence)
+      {:ok, _} = Enrollment.add_student(ctx.scope, ctx.cg, %{full_name: "Élodie Mba", sex: :f})
+      {:ok, view, _} = live(conn, page_path(ctx, "seq:#{ctx.s1.id}"))
+
+      view
+      |> form("#typed-absences-form", %{"hours" => %{ctx.awa.id => "-2"}})
+      |> render_change()
+
+      view |> form("#absence-search-form", %{"q" => "elo"}) |> render_change()
+
+      view
+      |> form("#typed-absences-form", %{"hours" => %{ctx.awa.id => "-2"}})
+      |> render_submit()
+
+      assert has_element?(view, "#hours-error-#{ctx.awa.id}")
+      refute has_element?(view, "#absence-row-#{ctx.awa.id}.hidden")
+    end
   end
 end
