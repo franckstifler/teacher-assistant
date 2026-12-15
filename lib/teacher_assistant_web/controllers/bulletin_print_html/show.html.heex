@@ -13,9 +13,18 @@
         -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
       @page { size: A4; margin: 10mm; }
-      @media print { body { padding: 0; } tr { break-inside: avoid; } }
-      .bulletin-page { page-break-after: always; position: relative; font-size: 8pt; }
-      .bulletin-page:last-child { page-break-after: auto; }
+      @media print {
+        body { padding: 0; }
+        tr { break-inside: avoid; }
+        .bulletin-page { zoom: var(--bulletin-print-scale, 1); }
+        .bulletin-page + .bulletin-page { break-before: page; }
+      }
+      .bulletin-page {
+        display: flow-root;
+        width: 190mm; margin-inline: auto;
+        position: relative; font-size: 8pt; overflow-wrap: anywhere;
+      }
+      .measuring-bulletins .bulletin-page { zoom: var(--bulletin-print-scale, 1); }
       .density-compact { font-size: 7.4pt; }
       .density-dense, .density-overflow { font-size: 6.4pt; }
       .watermark {
@@ -48,7 +57,7 @@
       .student-photo { width: 24mm; height: 30mm; object-fit: cover; border: 0.3mm solid #000; }
       table.body { margin-top: 1.5mm; }
       table.body th { background: #eee; font-weight: 700; text-align: center; font-size: 0.9em; }
-      table.body td.num, table.body th.num { text-align: center; }
+      table.body td.num, table.body th.num { text-align: center; overflow-wrap: normal; }
       table.body .comp { font-size: 0.9em; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       table.body th.comp { width: 30%; }
       table.body tfoot th { background: #f6f6f6; }
@@ -81,7 +90,11 @@
   </head>
   <body>
     <TeacherAssistantWeb.PrintComponents.print_bar />
-    <section :for={b <- @bundles} class={["bulletin-page", "density-#{b.density}"]}>
+    <section
+      :for={b <- @bundles}
+      class={["bulletin-page", "density-#{b.density}"]}
+      data-fit-bulletin
+    >
       <div :if={@draft?} class="watermark">{tr(@lang, fn -> gettext("BROUILLON") end)}</div>
       <p :if={@published_on} class="published">
         {tr(@lang, fn -> gettext("Publié le %{date}", date: @published_on) end)}

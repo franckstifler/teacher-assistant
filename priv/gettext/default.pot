@@ -225,7 +225,7 @@ msgid "Année"
 msgstr ""
 
 #: lib/teacher_assistant_web/components/ui_components.ex:489
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:116
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:129
 #: lib/teacher_assistant_web/controllers/bulletin_verify_html/show.html.heex:24
 #: lib/teacher_assistant_web/controllers/card_print_html/show.html.heex:134
 #: lib/teacher_assistant_web/controllers/card_verify_html/show.html.heex:24
@@ -313,7 +313,7 @@ msgstr ""
 msgid "Garçons"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:145
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:158
 #: lib/teacher_assistant_web/controllers/card_print_html/show.html.heex:150
 #: lib/teacher_assistant_web/controllers/class_list_print_html/roster.html.heex:66
 #: lib/teacher_assistant_web/controllers/receipt_print_html/show.html.heex:46
@@ -341,8 +341,8 @@ msgid "Moyenne"
 msgstr ""
 
 #: lib/teacher_assistant/academics/bulletin_element.ex:42
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:207
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:343
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:220
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:356
 #: lib/teacher_assistant_web/controllers/council_print_html/show.html.heex:117
 #: lib/teacher_assistant_web/live/school/bulletins_live.ex:999
 #: lib/teacher_assistant_web/live/school/council_live.ex:458
@@ -352,7 +352,7 @@ msgstr ""
 msgid "Rang"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:134
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:147
 #: lib/teacher_assistant_web/controllers/card_print_html/show.html.heex:138
 #: lib/teacher_assistant_web/controllers/class_list_print_html/roster.html.heex:68
 #: lib/teacher_assistant_web/live/school/enroll_drawer.ex:233
@@ -408,7 +408,7 @@ msgid "Discipline"
 msgstr ""
 
 #: lib/teacher_assistant/academics/bulletin_element.ex:46
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:148
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:161
 #: lib/teacher_assistant_web/controllers/class_list_print_html/roster.html.heex:89
 #: lib/teacher_assistant_web/controllers/class_list_print_html/working.html.heex:74
 #: lib/teacher_assistant_web/controllers/council_print_html/show.html.heex:77
@@ -422,7 +422,7 @@ msgid "Effectif"
 msgstr ""
 
 #: lib/teacher_assistant_web/controllers/absence_totals_print_html/show.html.heex:60
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:94
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:107
 #: lib/teacher_assistant_web/controllers/bulletin_verify_html.ex:8
 #: lib/teacher_assistant_web/controllers/card_verify_html/show.html.heex:25
 #: lib/teacher_assistant_web/controllers/class_list_print_html/roster.html.heex:55
@@ -673,7 +673,7 @@ msgid "Paramètres"
 msgstr ""
 
 #: lib/teacher_assistant/academics/bulletin_element.ex:59
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:172
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:185
 #: lib/teacher_assistant_web/controllers/class_list_print_html/roster.html.heex:57
 #: lib/teacher_assistant_web/live/school/class_overview_live.ex:368
 #: lib/teacher_assistant_web/live/school/class_overview_live.ex:378
@@ -898,7 +898,7 @@ msgstr ""
 msgid "Masculin"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:190
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:203
 #: lib/teacher_assistant_web/controllers/class_list_print_html/working.html.heex:49
 #: lib/teacher_assistant_web/controllers/entry_report_print_html/show.html.heex:123
 #: lib/teacher_assistant_web/controllers/marks_backlog_print_html/show.html.heex:72
@@ -1032,7 +1032,7 @@ msgstr ""
 msgid "L'année scolaire n'a pas encore été créée."
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:410
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:423
 #, elixir-autogen, elixir-format
 msgid "Appréciation du conseil de classe"
 msgstr ""
@@ -1140,7 +1140,7 @@ msgid "Imprimer toute la classe"
 msgstr ""
 
 #: lib/teacher_assistant/academics/bulletin_element.ex:43
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:381
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:394
 #: lib/teacher_assistant_web/controllers/council_print_html/show.html.heex:78
 #: lib/teacher_assistant_web/live/school/council_live.ex:602
 #: lib/teacher_assistant_web/live/school/results_live.ex:186
@@ -1148,19 +1148,19 @@ msgstr ""
 msgid "Moyenne de la classe"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:339
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:352
 #: lib/teacher_assistant_web/live/school/results_live.ex:236
 #, elixir-autogen, elixir-format
 msgid "Moyenne générale"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:287
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:300
 #: lib/teacher_assistant_web/live/school/bulletin_live.ex:193
 #, elixir-autogen, elixir-format
 msgid "No marks for this séquence yet."
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:106
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:119
 #: lib/teacher_assistant_web/live/school/enroll_drawer.ex:222
 #: lib/teacher_assistant_web/live/school/members_components.ex:178
 #: lib/teacher_assistant_web/live/school/results_live.ex:235
@@ -1178,7 +1178,7 @@ msgstr ""
 msgid "Note"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:201
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:214
 #, elixir-autogen, elixir-format
 msgid "Note×Coef"
 msgstr ""
@@ -1200,7 +1200,7 @@ msgstr ""
 msgid "Tableau d'honneur"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:398
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:411
 #: lib/teacher_assistant_web/controllers/council_print_html/show.html.heex:79
 #: lib/teacher_assistant_web/controllers/results_synthesis_print_html/show.html.heex:82
 #: lib/teacher_assistant_web/live/school/council_live.ex:606
@@ -1214,12 +1214,12 @@ msgstr ""
 msgid "Total des coefficients"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:490
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:503
 #, elixir-autogen, elixir-format
 msgid "Visa Chef d'établissement"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:457
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:470
 #, elixir-autogen, elixir-format
 msgid "Visa Professeur Principal"
 msgstr ""
@@ -1460,13 +1460,13 @@ msgstr ""
 msgid "A"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:306
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:319
 #: lib/teacher_assistant_web/live/school/student_live.ex:1032
 #, elixir-autogen, elixir-format
 msgid "Absences justifiées"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:300
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:313
 #, elixir-autogen, elixir-format
 msgid "Absences non justifiées"
 msgstr ""
@@ -1620,7 +1620,7 @@ msgid "Retard"
 msgstr ""
 
 #: lib/teacher_assistant_web/controllers/absence_totals_print_html/show.html.heex:82
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:310
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:323
 #: lib/teacher_assistant_web/live/school/day_live.ex:195
 #: lib/teacher_assistant_web/live/school/register_live.ex:416
 #: lib/teacher_assistant_web/live/school/student_live.ex:1034
@@ -1662,7 +1662,7 @@ msgstr ""
 msgid "Consigne"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:317
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:330
 #: lib/teacher_assistant_web/live/school/student_live.ex:1035
 #, elixir-autogen, elixir-format
 msgid "Consignes"
@@ -1709,7 +1709,7 @@ msgstr ""
 msgid "Motif"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:321
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:334
 #: lib/teacher_assistant_web/live/school/discipline_live.ex:379
 #: lib/teacher_assistant_web/live/school/discipline_live.ex:395
 #, elixir-autogen, elixir-format
@@ -1726,7 +1726,7 @@ msgstr ""
 msgid "Sanction removed."
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:326
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:339
 #: lib/teacher_assistant_web/controllers/page_html.ex:291
 #: lib/teacher_assistant_web/live/school/sanctions_live.ex:23
 #: lib/teacher_assistant_web/live/school/sanctions_live.ex:287
@@ -1797,7 +1797,7 @@ msgstr ""
 msgid "Supprimer cette tranche ?"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:273
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:286
 #: lib/teacher_assistant_web/controllers/receipt_print_html/show.html.heex:69
 #: lib/teacher_assistant_web/live/school/fee_settings_live.ex:584
 #: lib/teacher_assistant_web/live/school/fees_live.ex:649
@@ -3124,7 +3124,7 @@ msgstr ""
 msgid "Revenir au modèle"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:262
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:275
 #, elixir-autogen, elixir-format
 msgid "Total groupe"
 msgstr ""
@@ -3154,7 +3154,7 @@ msgstr ""
 msgid "Désactivé : départage par la moyenne non arrondie, puis par le nom."
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:356
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:369
 #: lib/teacher_assistant_web/live/school/evaluations_live.ex:526
 #, elixir-autogen, elixir-format
 msgid "Moyenne annuelle"
@@ -3281,7 +3281,7 @@ msgstr ""
 msgid "Élèves concernés"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:284
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:297
 #, elixir-autogen, elixir-format
 msgid "R : rattrapage attendu"
 msgstr ""
@@ -3813,7 +3813,7 @@ msgstr ""
 msgid "+ Scinder la dernière tranche"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:214
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:227
 #: lib/teacher_assistant_web/controllers/council_print_html/show.html.heex:122
 #: lib/teacher_assistant_web/live/school/appreciations_live.ex:214
 #: lib/teacher_assistant_web/live/school/council_live.ex:656
@@ -3966,7 +3966,7 @@ msgstr ""
 msgid "Absent des bulletins publiés de cette période."
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:85
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:98
 #, elixir-autogen, elixir-format
 msgid "BROUILLON"
 msgstr ""
@@ -4062,7 +4062,7 @@ msgstr ""
 msgid "Publié"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:87
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:100
 #: lib/teacher_assistant_web/live/school/bulletin_live.ex:167
 #: lib/teacher_assistant_web/live/school/results_live.ex:163
 #, elixir-autogen, elixir-format
@@ -4748,8 +4748,8 @@ msgstr ""
 msgid "Délégation régionale des Enseignements secondaires du Sud-Ouest"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:211
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:430
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:224
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:443
 #: lib/teacher_assistant_web/live/school/bulletin_template_live.ex:186
 #, elixir-autogen, elixir-format
 msgid "Grade"
@@ -4775,7 +4775,7 @@ msgstr ""
 msgid "QR de vérification"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:212
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:225
 #: lib/teacher_assistant_web/live/school/bulletin_template_live.ex:187
 #, elixir-autogen, elixir-format
 msgid "Remarque"
@@ -5390,7 +5390,7 @@ msgstr ""
 msgid "Mère"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:122
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:135
 #: lib/teacher_assistant_web/controllers/card_print_html/show.html.heex:142
 #: lib/teacher_assistant_web/live/school/class_live.ex:241
 #, elixir-autogen, elixir-format
@@ -5454,7 +5454,7 @@ msgstr ""
 msgid "Élève introuvable."
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:127
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:140
 #: lib/teacher_assistant_web/controllers/card_print_html/show.html.heex:146
 #: lib/teacher_assistant_web/controllers/class_list_print_html.ex:22
 #, elixir-autogen, elixir-format
@@ -5466,7 +5466,7 @@ msgstr ""
 msgid "Parent mis à jour."
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:296
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:309
 #: lib/teacher_assistant_web/live/school/school_life_settings_live.ex:22
 #: lib/teacher_assistant_web/live/school/school_life_settings_live.ex:180
 #: lib/teacher_assistant_web/spaces.ex:619
@@ -6838,7 +6838,7 @@ msgstr ""
 msgid "NOM Prénoms"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:131
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:144
 #: lib/teacher_assistant_web/live/school/classes_live.ex:454
 #: lib/teacher_assistant_web/live/school/fee_settings_live.ex:582
 #, elixir-autogen, elixir-format
@@ -8240,7 +8240,7 @@ msgstr ""
 msgid "Planifié"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:386
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:399
 #, elixir-autogen, elixir-format
 msgid "Plus forte"
 msgstr ""
@@ -8276,7 +8276,7 @@ msgid "Rang par matière"
 msgstr ""
 
 #: lib/teacher_assistant/academics/bulletin_element.ex:58
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:161
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:174
 #, elixir-autogen, elixir-format
 msgid "Redoublant(e)"
 msgstr ""
@@ -8332,7 +8332,7 @@ msgid "Toute modification après verrouillage est tracée."
 msgstr ""
 
 #: lib/teacher_assistant/academics/bulletin_element.ex:60
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:454
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:467
 #, elixir-autogen, elixir-format
 msgid "Visa du parent"
 msgstr ""
@@ -8352,7 +8352,7 @@ msgstr ""
 msgid "Voir le PV"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:495
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:508
 #, elixir-autogen, elixir-format
 msgid "Vérifiable en ligne"
 msgstr ""
@@ -8372,12 +8372,12 @@ msgstr ""
 msgid "moyenne"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:165
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:178
 #, elixir-autogen, elixir-format
 msgid "non"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:164
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:177
 #, elixir-autogen, elixir-format
 msgid "oui"
 msgstr ""
@@ -8387,7 +8387,7 @@ msgstr ""
 msgid "par %{name}"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:387
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:400
 #, elixir-autogen, elixir-format
 msgid "plus faible"
 msgstr ""
@@ -11025,7 +11025,7 @@ msgstr ""
 msgid "Code invalide"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:200
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:213
 #, elixir-autogen, elixir-format
 msgid "Coef."
 msgstr ""
@@ -11060,7 +11060,7 @@ msgstr[1] ""
 msgid "Compétences : toutes renseignées"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:192
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:205
 #, elixir-autogen, elixir-format
 msgid "Compétences évaluées"
 msgstr ""
@@ -11085,24 +11085,24 @@ msgstr ""
 msgid "Conseil de fin d'année non tenu."
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:202
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:215
 #: lib/teacher_assistant_web/live/school/appreciations_live.ex:214
 #: lib/teacher_assistant_web/live/school/appreciations_live.ex:245
 #, elixir-autogen, elixir-format
 msgid "Cote"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:368
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:381
 #, elixir-autogen, elixir-format
 msgid "Cotes"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:422
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:435
 #, elixir-autogen, elixir-format
 msgid "Distinction · Décision"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:464
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:477
 #, elixir-autogen, elixir-format
 msgid "Fait à %{town}, le %{date}"
 msgstr ""
@@ -11113,7 +11113,7 @@ msgid "Français (à gauche)"
 msgstr ""
 
 #: lib/teacher_assistant/academics/bulletin_element.ex:66
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:139
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:152
 #: lib/teacher_assistant_web/controllers/card_print_html/show.html.heex:159
 #: lib/teacher_assistant_web/live/school/student_live.ex:610
 #: lib/teacher_assistant_web/live/school/student_live.ex:637
@@ -11132,12 +11132,12 @@ msgstr ""
 msgid "Le Proviseur"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:204
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:217
 #, elixir-autogen, elixir-format
 msgid "Min – Max"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:349
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:362
 #, elixir-autogen, elixir-format
 msgid "Moyenne trim. %{n}"
 msgstr ""
@@ -11147,7 +11147,7 @@ msgstr ""
 msgid "Moyennes des trimestres précédents"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:394
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:407
 #, elixir-autogen, elixir-format
 msgid "Moyennes ≥ 10"
 msgstr ""
@@ -11158,12 +11158,12 @@ msgid "Nom en anglais"
 msgstr ""
 
 #: lib/teacher_assistant/academics/bulletin_element.ex:65
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:180
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:193
 #, elixir-autogen, elixir-format
 msgid "Parents / tuteurs"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:378
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:391
 #, elixir-autogen, elixir-format
 msgid "Profil de la classe"
 msgstr ""
@@ -11173,13 +11173,13 @@ msgstr ""
 msgid "Profil de la classe (moyennes ≥ 10, taux de réussite)"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:360
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:373
 #, elixir-autogen, elixir-format
 msgid "Rang annuel"
 msgstr ""
 
 #: lib/teacher_assistant_web/controllers/bulletin_print_html.ex:73
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:236
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:249
 #, elixir-autogen, elixir-format
 msgid "Séq %{n}"
 msgstr ""
@@ -11194,7 +11194,7 @@ msgstr ""
 msgid "Tient sur une page"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:336
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:349
 #, elixir-autogen, elixir-format
 msgid "Travail de l'élève"
 msgstr ""
@@ -11204,7 +11204,7 @@ msgstr ""
 msgid "Trim %{n}"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:218
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:231
 #: lib/teacher_assistant_web/controllers/roll_sheet_print_html/show.html.heex:94
 #, elixir-autogen, elixir-format
 msgid "Visa"
@@ -16042,7 +16042,7 @@ msgstr ""
 msgid "Parti le"
 msgstr ""
 
-#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:112
+#: lib/teacher_assistant_web/controllers/bulletin_print_html/show.html.heex:125
 #: lib/teacher_assistant_web/live/school/student_live.ex:924
 #, elixir-autogen, elixir-format
 msgid "Parti(e) le %{date}"
